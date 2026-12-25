@@ -13,7 +13,7 @@ func TestExamplePreferencesParse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !p.Apply.RequireGate || p.Ranking.TopN != 10 || p.Salary.Currency != "EUR" {
+	if len(p.RemovedKeys()) != 0 || p.Salary.Currency != "EUR" {
 		t.Errorf("unexpected values: %+v", p)
 	}
 	if p.Contact.Email == "" || len(p.Sources.Portals) == 0 {
@@ -26,27 +26,17 @@ func TestPreferencesDefaultsWhenOmitted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !p.Apply.RequireGate || p.Apply.FollowUpDays != 21 || p.Apply.DeadlineWarningDays != 7 {
+	if p.Apply.FollowUpDays != 21 || p.Apply.DeadlineWarningDays != 7 {
 		t.Errorf("apply defaults not applied: %+v", p.Apply)
-	}
-}
-
-func TestPreferencesExplicitGateFalseIsKept(t *testing.T) {
-	p, err := ParsePreferences("p.yml", []byte("apply: {require_gate: false}\n"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if p.Apply.RequireGate {
-		t.Error("require_gate: false must be reported, not overridden")
 	}
 }
 
 func TestPreferencesErrors(t *testing.T) {
 	cases := map[string]string{
 		"apply:\n  require_gat: true\n": "p.yml: yaml: unmarshal errors:\n  line 2",
+		"rankings: {top_n: 1}\n":        "field rankings not found",
 		"work_mode: [remote]\n":         "work_mode",
 		"salary: {period: week}\n":      "salary.period",
-		"ranking: {top_n: 0}\n":         "top_n",
 		"salary: [\n":                   "p.yml: yaml: line",
 	}
 	for input, want := range cases {

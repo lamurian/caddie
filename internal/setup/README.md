@@ -6,7 +6,8 @@ First-run setup behind `caddie init` and `caddie validate`
 - **`questions.go`**: the default question set, shared by the terminal Q&A
   and the agent (`caddie init --questions`). A question's `ID` is the
   dotted YAML path it fills; `File` is `preferences` or `answers`.
-  `apply.require_gate` is never asked: it is always `true`.
+  `navigator.go` holds the optional visa, family and career questions; the
+  `family.needs` answer is stored as `required` needs.
 - **`values.go`**: `Parse` reads typed text (empty means the default;
   lists are comma-separated; choices must be options); `FromJSON` reads
   the agent's `--answers` JSON and rejects unknown ids. Errors wrap
@@ -16,8 +17,8 @@ First-run setup behind `caddie init` and `caddie validate`
   `memory.ParseAnswers`.
 - **`prompt.go`**: `Ask`, the line-based prompt loop; it re-asks until a
   reply fits.
-- **`check.go`**: `CheckPreferences` (also refusing `require_gate: false`),
-  `CheckAnswers`, and `Write`, which never overwrites a file.
+- **`check.go`**: `CheckPreferences`, `Notices` (removed keys that can be
+  deleted), `CheckAnswers`, and `Write`, which never overwrites a file.
 
 ## Contributing
 

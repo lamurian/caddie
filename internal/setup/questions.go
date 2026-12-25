@@ -1,6 +1,9 @@
 package setup
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Kind says how an answer is read: free text, a whole number, a
 // comma-separated list, one option, or an ordered list of options.
@@ -23,6 +26,7 @@ const (
 
 // Question is one default setup question. ID is the dotted YAML path of
 // the answer inside File; Default uses the same text a user would type.
+// Max, when set, is the largest number an int question takes.
 type Question struct {
 	ID       string   `json:"id"`
 	File     string   `json:"file"`
@@ -31,12 +35,13 @@ type Question struct {
 	Default  string   `json:"default,omitempty"`
 	Options  []string `json:"options,omitempty"`
 	Required bool     `json:"required,omitempty"`
+	Max      int      `json:"max,omitempty"`
 }
 
 // Questions is the default question set for both files. portals are the
 // organisation portal configs available (portals/*.yml); all are offered
-// and enabled by default. apply.require_gate is never asked: it is
-// always written as true (ADR 0003).
+// and enabled by default. The visa, family and career questions are all
+// optional.
 func Questions(portals []string) []Question {
 	p := func(id, prompt string, k Kind, def string) Question {
 		return Question{ID: id, File: FilePreferences, Prompt: prompt, Kind: k, Default: def}
@@ -52,7 +57,7 @@ func Questions(portals []string) []Question {
 	modes.Options = []string{"wfo", "hybrid", "wfh", "wfa"}
 	srcs := p("sources.portals", "Organisation portals to search", KindChoices, strings.Join(portals, ", "))
 	srcs.Options = portals
-	return []Question{
+	return slices.Concat([]Question{
 		p("contact.email", "Email for applications (kept private)", KindText, ""),
 		p("contact.phone", "Phone for applications (kept private)", KindText, ""),
 		roles,
@@ -70,14 +75,14 @@ func Questions(portals []string) []Question {
 		p("sources.adzuna.countries", "Adzuna country codes (needs keys in .env; empty: off)", KindList, ""),
 		p("sources.greenhouse_boards", "Greenhouse board slugs (from boards.greenhouse.io/<slug>)", KindList, ""),
 		p("sources.lever_boards", "Lever board slugs (from jobs.lever.co/<slug>)", KindList, ""),
-		p("ranking.top_n", "How many ranked jobs to show per search", KindInt, "10"),
 		p("apply.follow_up_days", "Days after applying before a follow-up is due", KindInt, "21"),
 		p("apply.deadline_warning_days", "Warn this many days before a deadline", KindInt, "7"),
+	}, navigatorQuestions(), []Question{
 		a("notice_period", "Notice period at your current job (e.g. 1 month)", ""),
 		a("right_to_work", "Right to work / visa status for your target countries", ""),
 		a("earliest_start", "Earliest start date", ""),
 		a("referees", "Referees", "Available on request"),
-	}
+	})
 }
 
 // For keeps the questions of the given files.

@@ -89,9 +89,9 @@ func checkPrefs(t *testing.T, v Values) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, prefs)
 	}
-	if !p.Apply.RequireGate || p.Salary.Minimum != 70000 || p.Contact.Email != "me@example.org" ||
+	if p.Salary.Minimum != 70000 || p.Contact.Email != "me@example.org" ||
 		!reflect.DeepEqual(p.WorkMode, []string{"wfa", "hybrid"}) || p.Sources.Adzuna.Enabled ||
-		!reflect.DeepEqual(p.Sources.Portals, portals) || p.Ranking.TopN != 10 || p.Apply.FollowUpDays != 21 {
+		!reflect.DeepEqual(p.Sources.Portals, portals) || p.Apply.FollowUpDays != 21 || len(p.RemovedKeys()) != 0 {
 		t.Errorf("preferences: %+v", p)
 	}
 }
@@ -146,8 +146,11 @@ func TestChecksAndWrite(t *testing.T) {
 	if err := Write(prefs, []byte("x")); err == nil {
 		t.Error("Write overwrote an existing file")
 	}
-	if err := CheckPreferences(prefs); !errors.Is(err, config.ErrConfig) || !strings.Contains(err.Error(), "require_gate") {
-		t.Errorf("gate off: %v", err)
+	if err := CheckPreferences(prefs); err != nil {
+		t.Errorf("removed key: %v", err)
+	}
+	if n := Notices(prefs); len(n) != 1 || !strings.HasPrefix(n[0], "apply.require_gate no longer") {
+		t.Errorf("notices: %q", n)
 	}
 	if err := os.WriteFile(answers, []byte("global:\n  k: [a]\n"), 0o600); err != nil {
 		t.Fatal(err)

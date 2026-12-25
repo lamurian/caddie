@@ -16,7 +16,7 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 `profile`, `search`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
 `render`, `browse`, `move`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
 phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
-`profile [--json] [--with-contact]` and `doctor [--json]` (phase 01);
+`profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
 `search [--source s] [--limit n] [--include-seen]`,
 `seen add <id…> --shown|--rejected`, `seen list [--rejected]` and
 `posting save <url>` (phase 02); `search --source portal[:<org>]` and `posting save` for portal URLs

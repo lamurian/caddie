@@ -9,11 +9,13 @@ import (
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
-// profileOutput is what `caddie profile` prints. Contact is set only with
-// --with-contact; Preferences never serialises its own contact block.
+// profileOutput is what `caddie profile` prints. Contact and Family are set
+// only with --with-contact and --with-family; Preferences never serialises
+// its own copy of either.
 type profileOutput struct {
 	profile.Profile
 	Contact     *config.Contact    `json:"contact,omitempty"`
+	Family      *config.Family     `json:"family,omitempty"`
 	Preferences config.Preferences `json:"preferences"`
 }
 
@@ -21,6 +23,7 @@ func cmdProfile(args []string, e env) error {
 	fs := newFlags("profile", e)
 	fs.Bool("json", true, "print JSON (always on for profile)")
 	withContact := fs.Bool("with-contact", false, "include email and phone from preferences.yml")
+	withFamily := fs.Bool("with-family", false, "include the private family section from preferences.yml")
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
@@ -40,6 +43,9 @@ func cmdProfile(args []string, e env) error {
 	out := profileOutput{Profile: hist, Preferences: prefs}
 	if *withContact {
 		out.Contact = &prefs.Contact
+	}
+	if *withFamily {
+		out.Family = &prefs.Family
 	}
 	return writeJSON(e.stdout, out)
 }

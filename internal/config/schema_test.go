@@ -8,6 +8,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"go.yaml.in/yaml/v3"
 )
 
 // schemaNode is the part of a JSON Schema node this test compares.
@@ -53,14 +55,20 @@ func compareStruct(t *testing.T, root, n schemaNode, typ reflect.Type, path stri
 	n = resolve(root, n)
 	var keys []string
 	for f := range typ.Fields() {
+		if f.Type == reflect.TypeFor[yaml.Node]() {
+			continue // a removed key, accepted but no longer documented
+		}
 		key := strings.Split(f.Tag.Get("yaml"), ",")[0]
 		keys = append(keys, key)
 		child, ok := n.Properties[key]
 		if !ok {
 			continue
 		}
-		if f.Type.Kind() == reflect.Struct {
+		switch {
+		case f.Type.Kind() == reflect.Struct:
 			compareStruct(t, root, child, f.Type, path+"."+key)
+		case f.Type.Kind() == reflect.Slice && f.Type.Elem().Kind() == reflect.Struct:
+			compareStruct(t, root, *resolve(root, child).Items, f.Type.Elem(), path+"."+key+"[]")
 		}
 	}
 	got := make([]string, 0, len(n.Properties))
@@ -79,10 +87,17 @@ func TestSchemaEnums(t *testing.T) {
 	root := loadSchema(t)
 	modes := root.Properties["work_mode"].Items.Enum
 	period := root.Properties["salary"].Properties["period"].Enum
+	sponsorship := root.Properties["visa"].Properties["sponsorship"].Enum
+	importance := root.Properties["family"].Properties["needs"].Items.Properties["importance"].Enum
 	for _, c := range []struct {
 		name      string
 		got, want []string
-	}{{"work_mode", modes, workModes}, {"salary.period", period, periods}} {
+	}{
+		{"work_mode", modes, workModes},
+		{"salary.period", period, periods},
+		{"visa.sponsorship", sponsorship, append(Sponsorships(), "")},
+		{"family.needs.importance", importance, importances},
+	} {
 		got, want := slices.Sorted(slices.Values(c.got)), slices.Sorted(slices.Values(c.want))
 		if !slices.Equal(got, want) {
 			t.Errorf("%s: schema %v, Go %v", c.name, got, want)

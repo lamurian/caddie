@@ -14,8 +14,8 @@ import (
 // ErrNoPreferences means preferences.yml does not exist yet.
 var ErrNoPreferences = errors.New("preferences file not found")
 
-// Preferences mirrors preferences.yml (PRD §12.7). Contact is never
-// serialised to JSON; callers add it explicitly when asked to.
+// Preferences mirrors preferences.yml (PRD §12.7). Contact and Family are
+// never serialised to JSON; callers add them explicitly when asked to.
 type Preferences struct {
 	Contact   Contact   `yaml:"contact" json:"-"`
 	Salary    Salary    `yaml:"salary" json:"salary"`
@@ -23,9 +23,13 @@ type Preferences struct {
 	Locations Locations `yaml:"locations" json:"locations"`
 	Roles     Roles     `yaml:"roles" json:"roles"`
 	Companies Companies `yaml:"companies" json:"companies"`
+	Visa      Visa      `yaml:"visa" json:"visa"`
+	Family    Family    `yaml:"family" json:"-"`
+	Career    Career    `yaml:"career" json:"career"`
 	Sources   Sources   `yaml:"sources" json:"sources"`
-	Ranking   Ranking   `yaml:"ranking" json:"ranking"`
 	Apply     Apply     `yaml:"apply" json:"apply"`
+	// OldRanking accepts a removed key; see RemovedKeys.
+	OldRanking yaml.Node `yaml:"ranking,omitempty" json:"-"`
 }
 
 // Contact holds private details, merged in only when explicitly requested.
@@ -81,38 +85,25 @@ type Toggle struct {
 	Enabled bool `yaml:"enabled" json:"enabled"`
 }
 
-// Ranking holds the ranking hints given to the agent.
-type Ranking struct {
-	TopN    int     `yaml:"top_n" json:"top_n"`
-	Weights Weights `yaml:"weights" json:"weights"`
-}
-
-// Weights are the relative ranking weights.
-type Weights struct {
-	SkillsMatch float64 `yaml:"skills_match" json:"skills_match"`
-	SalaryFit   float64 `yaml:"salary_fit" json:"salary_fit"`
-	WorkModeFit float64 `yaml:"work_mode_fit" json:"work_mode_fit"`
-	LocationFit float64 `yaml:"location_fit" json:"location_fit"`
-}
-
-// Apply holds the application rules. RequireGate must stay true.
+// Apply holds the follow-up and deadline settings.
 type Apply struct {
-	RequireGate         bool `yaml:"require_gate" json:"require_gate"`
-	FollowUpDays        int  `yaml:"follow_up_days" json:"follow_up_days"`
-	DeadlineWarningDays int  `yaml:"deadline_warning_days" json:"deadline_warning_days"`
+	FollowUpDays        int `yaml:"follow_up_days" json:"follow_up_days"`
+	DeadlineWarningDays int `yaml:"deadline_warning_days" json:"deadline_warning_days"`
+	// OldRequireGate accepts a removed key; see RemovedKeys.
+	OldRequireGate yaml.Node `yaml:"require_gate,omitempty" json:"-"`
 }
 
 // DefaultPreferences are used for keys absent from preferences.yml.
 func DefaultPreferences() Preferences {
 	return Preferences{
-		Salary:  Salary{Period: "year"},
-		Ranking: Ranking{TopN: 10},
-		Apply:   Apply{RequireGate: true, FollowUpDays: 21, DeadlineWarningDays: 7},
+		Salary: Salary{Period: "year"},
+		Apply:  Apply{FollowUpDays: 21, DeadlineWarningDays: 7},
 	}
 }
 
 // LoadPreferences reads and validates a preferences file. Unknown keys are
-// errors, so typos such as `require_gat` cannot pass silently.
+// errors, so typos such as `follow_up_day` cannot pass silently; removed
+// keys are the exception (see RemovedKeys).
 func LoadPreferences(path string) (Preferences, error) {
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
@@ -153,8 +144,8 @@ func (p Preferences) validate() error {
 	if !slices.Contains(periods, p.Salary.Period) {
 		return fmt.Errorf("salary.period: %q is not one of year|month|hour", p.Salary.Period)
 	}
-	if p.Ranking.TopN < 1 {
-		return fmt.Errorf("ranking.top_n: must be at least 1")
+	if err := p.checkNavigator(); err != nil {
+		return err
 	}
 	return p.checkNonNegative()
 }

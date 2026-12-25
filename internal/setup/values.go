@@ -30,7 +30,7 @@ func Parse(q Question, raw string) (any, error) {
 	case KindList, KindChoices:
 		return checkList(q, splitList(raw))
 	case KindChoice:
-		if !slices.Contains(q.Options, raw) {
+		if raw != "" && !slices.Contains(q.Options, raw) {
 			return nil, fmt.Errorf("%w: %s: %q is not one of %s", ErrAnswer, q.ID, raw, strings.Join(q.Options, "|"))
 		}
 	}
@@ -41,6 +41,9 @@ func parseInt(q Question, raw string) (any, error) {
 	n, err := strconv.Atoi(raw)
 	if err != nil || n < 0 {
 		return nil, fmt.Errorf("%w: %s: %q is not a whole number of 0 or more", ErrAnswer, q.ID, raw)
+	}
+	if q.Max > 0 && n > q.Max {
+		return nil, fmt.Errorf("%w: %s: %d is more than %d", ErrAnswer, q.ID, n, q.Max)
 	}
 	return n, nil
 }

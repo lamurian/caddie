@@ -29,8 +29,8 @@ invalid `.env`; those are left out below unless something else causes them.
   existing `preferences.yml` or `answers.yml` is invalid (file named);
   5 the `--answers` file is missing.
 - `caddie validate [preferences|answers]`: 3 a file is missing (run the
-  first-run check in `setup.md`) or `preferences.yml` is invalid, including
-  `apply.require_gate: false`; 4 `answers.yml` is malformed.
+  first-run check in `setup.md`) or `preferences.yml` is invalid; 4
+  `answers.yml` is malformed.
 - `caddie doctor`: 1 a `fail` line: show it verbatim and stop (`warn` is
   fine).
 - `caddie profile`: 3 `preferences.yml` missing or invalid; 4 `history/`
