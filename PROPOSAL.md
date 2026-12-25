@@ -583,6 +583,8 @@ updated: 2026-12-25
 ```
 
 `status` is `checked`, `unchecked` (page not readable) or `stale`.
+A source on the domain of a `no_fetch` portal (its terms forbid automated
+collection) is not requested: exit 7, nothing stored.
 
 ### 12.10 Fit table and outcomes
 

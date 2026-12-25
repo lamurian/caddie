@@ -20,7 +20,8 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
       `checked`; quote absent → exit 7, nothing written; page unreachable →
       `unchecked`. Staleness is computed on read.
 - [ ] `findings/` exists like the other workspace directories; `portals/*.yml`
-      accept `research:` and every portal lists its official pages.
+      accept `research:` and every portal lists its official pages, except
+      `no_fetch` ones, whose sources `finding add` refuses.
 
 ### 11.2 Fit
 - [x] `fit <slug> --table <file|->` follows ADR 0035 and PRD §12.10, prints

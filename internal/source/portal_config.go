@@ -43,6 +43,8 @@ type Portal struct {
 	SkipReason   string            `yaml:"skip_reason"` // any other reason search skips it: the notice says why
 	DeadlineTZ   string            `yaml:"deadline_tz"` // IANA zone for timestamp deadlines (ADR 0029)
 	Notes        string            `yaml:"notes"`
+	Research     []string          `yaml:"research"` // official pages for `finding add` (ADR 0034)
+	NoFetch      bool              `yaml:"no_fetch"` // terms forbid automated collection (ADR 0034)
 }
 
 // PortalFields maps Job fields to selectors (HTML) or key paths (JSON).
@@ -121,7 +123,8 @@ type problem struct{ field, msg string }
 // "<file>: <field>: <problem>". A skipped config (js_rendered or
 // skip_reason) is never fetched, so it needs only name, listing_url and ats.
 func (p Portal) Validate() error {
-	checks := []func() *problem{p.checkBasics, p.checkRequest, p.checkPages, p.checkHeaders, p.checkDeadlineTZ}
+	checks := []func() *problem{p.checkBasics, p.checkRequest, p.checkPages, p.checkHeaders, p.checkDeadlineTZ,
+		p.checkResearch, p.checkNoFetch}
 	if _, skipped := p.Skip(); !skipped {
 		checks = append(checks, p.checkExtraction, p.checkJSONPaths, p.checkLinks, p.checkSelectors)
 	}
@@ -153,6 +156,15 @@ func (p Portal) checkRequest() *problem {
 		return &problem{"method", fmt.Sprintf("%q is not one of GET|POST", p.Method)}
 	case p.Body != "" && p.Method != "POST":
 		return &problem{"body", "only allowed with method: POST"}
+	}
+	return nil
+}
+
+func (p Portal) checkResearch() *problem {
+	for _, raw := range p.Research {
+		if !absoluteHTTP(raw) {
+			return &problem{"research", fmt.Sprintf("%q is not an absolute http(s) URL", raw)}
+		}
 	}
 	return nil
 }

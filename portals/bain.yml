@@ -6,6 +6,12 @@ listing_url: https://www.bain.com/careers/find-a-role/
 detail_url: https://www.bain.com/careers/find-a-role/position/?jobid={id}
 ats: bespoke
 skip_reason: the listing API refuses direct access
+# Official pages, loaded 2026-12-25 (ADR 0034): the firm, media centre and
+# press releases. Bain is private and publishes no budget or annual report.
+research:
+  - https://www.bain.com/about/
+  - https://www.bain.com/about/media-center/
+  - https://www.bain.com/about/media-center/press-releases/
 notes: >-
   Discovery-only: search skips this portal with a notice; read
   listing_url yourself and give caddie posting save the job page URL.

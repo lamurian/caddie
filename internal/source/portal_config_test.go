@@ -38,6 +38,9 @@ func TestLoadPortalInvalid(t *testing.T) {
 		"page-size-out-of-range":    "page_size: must be between 1 and 1000",
 		"page-and-offset":           "body: use {page} or {offset}, not both",
 		"bad-deadline-tz":           "deadline_tz: Mars/Olympus_Mons is not an IANA time zone",
+		"bad-research":              `research: "careers.example.org/budget" is not an absolute http(s) URL`,
+		"no-fetch-without-reason":   "no_fetch: needs a skip_reason",
+		"no-fetch-with-research":    "research: not allowed with no_fetch",
 	}
 	for name, want := range cases {
 		path := filepath.Join(portalDir, "invalid", name+".yml")

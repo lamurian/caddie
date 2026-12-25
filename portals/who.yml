@@ -19,6 +19,11 @@ fields:
   location: column.1
 detail_url: https://careers.who.int/careersection/ex/jobdetail.ftl?job={id}&lang=en
 ats: taleo
+# Official pages, loaded 2026-12-25 (ADR 0034): funding, budget, news.
+research:
+  - https://www.who.int/about/funding
+  - https://www.who.int/about/accountability/budget
+  - https://www.who.int/news
 notes: >-
   The career section page (careersection/ex/jobsearch.ftl) draws its list
   with JavaScript from the Taleo job board API in listing_url, which this
