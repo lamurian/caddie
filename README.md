@@ -30,10 +30,10 @@ mise run init     # compile caddie, then a short Q&A that writes and validates y
 
 `mise run init` installs `caddie` into mise's Go (on your PATH wherever mise
 is active; `mise run compile` alone rebuilds it), copies
-`.env.example` to `.env`, then asks a default set of questions (roles,
-salary, work mode, locations, sources, a few reusable form answers) for
-whichever of `preferences.yml` and `answers.yml` is missing. Press Enter
-to keep a default. Both files are validated against
+`.env.example` to `.env`, then asks a default set of questions (words that
+rule a job out, salary, work mode, locations, sources, a few reusable form
+answers) for whichever of `preferences.yml` and `answers.yml` is missing.
+Press Enter to keep a default. Both files are validated against
 [`schemas/`](schemas/README.md) and are git-ignored; existing files are
 validated, never overwritten.
 

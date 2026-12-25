@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/lamurian/caddie/internal/profile"
+	"github.com/lamurian/caddie/internal/workspace"
 )
 
 // requirements wraps lines in a minimal posting with frontmatter and
@@ -64,6 +65,8 @@ func TestRequirementNotices(t *testing.T) {
 	}{
 		{"no section", "---\nslug: x\n---\n\n## Description\n\n- R\n", "posting has no ## Requirements section"},
 		{"empty section", "## Requirements\n\n**What you bring**\n\n## Perks and benefits\n",
+			"the ## Requirements section is empty"},
+		{"not stated", "## Requirements\n\n" + workspace.NotStated + "\n",
 			"the ## Requirements section is empty"},
 		{"long phrase", "## Requirements\n- Ability to explain one two three four five six\n",
 			`skipped (over 5 words): "explain one two three four five six"`},

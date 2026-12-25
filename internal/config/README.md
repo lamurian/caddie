@@ -10,8 +10,8 @@ Loads Caddie's settings ([PRD §12.7–12.8](../../PROPOSAL.md)).
   except the removed v2 settings (browser, handoff), which are ignored.
 - **`preferences.yml`** (`preferences.go`, `navigator.go`):
   `LoadPreferences` parses it strictly (typos are errors; negative amounts
-  and day counts too). Removed keys (`ranking`, `apply.require_gate`) are
-  accepted, ignored and listed by `RemovedKeys`.
+  and day counts too). Removed keys (`ranking`, `roles.include`,
+  `apply.require_gate`) are accepted, ignored and listed by `RemovedKeys`.
   [`schemas/preferences.schema.json`](../../schemas/README.md) mirrors the
   struct; `schema_test.go` keeps them in step. The `contact` and `family`
   blocks never serialise to JSON, so they cannot leak by accident.

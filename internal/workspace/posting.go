@@ -42,6 +42,10 @@ type Posting struct {
 	ManualReason         string `yaml:"manual_reason" json:"manual_reason"`
 }
 
+// NotStated fills a section of a saved posting that the page has no text
+// for (ADR 0017). It is a marker, not content.
+const NotStated = "_Not stated in the posting._"
+
 var fence = []byte("---")
 
 // ParsePosting splits a posting file into its frontmatter and Markdown body

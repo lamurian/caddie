@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+
+	"github.com/lamurian/caddie/internal/workspace"
 )
 
 // maxKeywordWords: a longer phrase is prose, not a keyword; it is skipped
@@ -93,11 +95,11 @@ func requirementsLines(posting []byte) (lines []string, found bool) {
 	return lines, found
 }
 
-// isRequirementLine rejects blanks, sub-headings and labels such as
-// "**What you bring**" or "Nice to have:".
+// isRequirementLine rejects blanks, sub-headings, labels such as
+// "**What you bring**" or "Nice to have:", and the empty-section marker.
 func isRequirementLine(t string) bool {
 	bold := strings.HasPrefix(t, "**") && strings.HasSuffix(t, "**")
-	return t != "" && !strings.HasPrefix(t, "#") && !bold && !strings.HasSuffix(t, ":")
+	return t != "" && t != workspace.NotStated && !strings.HasPrefix(t, "#") && !bold && !strings.HasSuffix(t, ":")
 }
 
 var listMarker = regexp.MustCompile(`^(?:[-*+]|\d+[.)])\s+`)

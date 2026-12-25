@@ -53,10 +53,11 @@ type Locations struct {
 	Excluded   []string `yaml:"excluded" json:"excluded"`
 }
 
-// Roles lists role keywords to include and exclude.
+// Roles lists title words that rule a job out.
 type Roles struct {
-	Include []string `yaml:"include" json:"include"`
 	Exclude []string `yaml:"exclude" json:"exclude"`
+	// OldInclude accepts a removed key; see RemovedKeys.
+	OldInclude yaml.Node `yaml:"include,omitempty" json:"-"`
 }
 
 // Companies lists companies never to show.

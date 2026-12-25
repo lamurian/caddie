@@ -9,7 +9,6 @@ import (
 )
 
 const searchPrefs = `roles:
-  include: [data scientist, biostatistician]
   exclude: [sales engineer]
 companies:
   exclude: [Vandelay]

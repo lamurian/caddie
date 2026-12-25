@@ -21,5 +21,5 @@ needed at runtime.
   fail when keys or enums drift apart.
 - Keep `additionalProperties: false` on every preferences object: unknown
   keys are errors in the loader too.
-- Removed keys (`ranking`, `apply.require_gate`) are not in the schema;
+- Removed keys (`ranking`, `roles.include`, `apply.require_gate`) are not in the schema;
   the loader still accepts and ignores them.

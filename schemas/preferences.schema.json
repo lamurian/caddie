@@ -42,7 +42,6 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "include": { "$ref": "#/$defs/strings" },
         "exclude": { "$ref": "#/$defs/strings" }
       }
     },

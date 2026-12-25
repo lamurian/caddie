@@ -3,6 +3,8 @@ package posting
 import (
 	"reflect"
 	"testing"
+
+	"github.com/lamurian/caddie/internal/workspace"
 )
 
 func TestClassify(t *testing.T) {
@@ -31,7 +33,7 @@ func TestExtractMarkdown(t *testing.T) {
 		"<h2>About us</h2><p>We are fictional.</p>", "analyst")
 	want := "## Description\n\nIntro.\n\n**About us**\n\nWe are fictional.\n\n" +
 		"## Responsibilities\n\n- One\n- \\# Two\n\n" +
-		"## Requirements\n\n" + notStated + "\n\n## Perks and benefits\n\n" + notStated + "\n\n"
+		"## Requirements\n\n" + workspace.NotStated + "\n\n## Perks and benefits\n\n" + workspace.NotStated + "\n\n"
 	if got := s.Markdown(); got != want {
 		t.Errorf("Markdown:\n%s\nwant:\n%s", got, want)
 	}

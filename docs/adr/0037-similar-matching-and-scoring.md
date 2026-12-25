@@ -37,7 +37,8 @@ similar, how it is scored and which of possibly hundreds of pages are read.
 - `--limit` defaults to 20 and cuts the ordered list; there is no
   round-robin share between feeds any more. Seen IDs stay hidden unless
   `--include-seen`; `roles.exclude` and `companies.exclude` still apply.
-  `roles.include` is not used.
+  `roles.include` is not used: it is removed, and accepted and ignored like
+  the other v2 settings.
 
 ## Consequences
 

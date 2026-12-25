@@ -505,7 +505,6 @@ locations:
   excluded: [United States]
 
 roles:
-  include: [data scientist, biostatistician, epidemiologist, research scientist, statistical consultant]
   exclude: [sales engineer]
 
 companies:

@@ -19,7 +19,7 @@ M2, M3 and M4 each split in two.
 | 10 | [Intake](10-intake.md) | M7 | In progress |
 | 11 | [Briefing](11-briefing.md) | M8 | In progress |
 | 12 | [Documents and outcomes](12-documents-and-outcomes.md) | M9 | Done |
-| 13 | [Similar and consistency](13-similar-and-consistency.md) | M10 | Todo |
+| 13 | [Similar and consistency](13-similar-and-consistency.md) | M10 | In progress |
 
 Status values: `Todo` → `In progress` → `Done`. Update them in this table and
 in the phase file.

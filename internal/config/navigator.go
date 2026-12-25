@@ -81,6 +81,9 @@ func (p Preferences) RemovedKeys() []string {
 	if !p.OldRanking.IsZero() {
 		keys = append(keys, "ranking")
 	}
+	if !p.Roles.OldInclude.IsZero() {
+		keys = append(keys, "roles.include")
+	}
 	if !p.Apply.OldRequireGate.IsZero() {
 		keys = append(keys, "apply.require_gate")
 	}

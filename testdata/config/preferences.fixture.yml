@@ -18,9 +18,6 @@ locations:
     - Belgium
   excluded: []
 roles:
-  include:
-    - biostatistician
-    - data scientist
   exclude:
     - sales engineer
 companies:

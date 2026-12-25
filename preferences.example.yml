@@ -27,14 +27,8 @@ locations:
   excluded:
     - United States
 # caddie similar drops jobs whose title contains a roles.exclude entry or
-# whose company is excluded; it matches on a saved posting, not on include.
+# whose company is excluded.
 roles:
-  include:
-    - data scientist
-    - biostatistician
-    - epidemiologist
-    - research scientist
-    - statistical consultant
   exclude:
     - sales engineer
 companies:

@@ -1,7 +1,6 @@
 package similar
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -44,8 +43,7 @@ func ReadSeed(l workspace.Layout, slug string) (Seed, error) {
 		if err != nil {
 			return Seed{}, err
 		}
-		// The placeholder of an empty section is not a requirement.
-		return newSeed(p, bytes.ReplaceAll(data, []byte("_Not stated in the posting._"), nil)), nil
+		return newSeed(p, data), nil
 	}
 	return Seed{}, fmt.Errorf("%w: no %s.md in postings/, applied/ or manual/", ErrNoSeed, slug)
 }

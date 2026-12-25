@@ -1,6 +1,6 @@
 # 13. Similar positions and consistency
 
-- **Status:** Todo
+- **Status:** In progress
 - **PRD milestone:** M10
 
 ## Goal
@@ -17,12 +17,12 @@ PRD §6.6, §7, §8, §13–§14; ADRs [0033](../adr/0033-navigator-scope.md),
 ## Scope and Definition of Done
 
 ### 13.1 `caddie similar`
-- [ ] Replaces `search`. Same employer first, then the enabled sources;
+- [x] Replaces `search`. Same employer first, then the enabled sources;
       ordered by title, skills, grade or level, and location, the same way
       every run. The score is explained in the output.
-- [ ] Each result has `availability` and evidence. Closed ones are dropped
+- [x] Each result has `availability` and evidence. Closed ones are dropped
       and counted. At most 20 pages are checked per run.
-- [ ] `seen` still hides rejected jobs.
+- [x] `seen` still hides rejected jobs.
 
 ### 13.2 Skill and guides
 - [ ] `AGENTS.md` opens by sending people who want to *use* Caddie to

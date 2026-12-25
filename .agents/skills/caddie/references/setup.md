@@ -21,7 +21,7 @@ Run at the start of every session, before any other workflow.
      `options`, most preferred first.
    - `int`: a whole number, 0 or more.
 3. In the same message, add up to five questions of your own that the
-   user's `history/` and target roles make useful, for example:
+   user's `history/` makes useful, for example:
    - target countries and visa constraints for those countries;
    - which company boards (Greenhouse, Lever slugs) to watch;
    - recurring form answers (`salary_expectation`, `languages`,
@@ -34,7 +34,7 @@ Run at the start of every session, before any other workflow.
 1. Write the replies to a temporary JSON file outside the repo, keyed by
    question `id`. Lists are JSON arrays; numbers are numbers; leave out a
    question the user skipped (its default applies). For example:
-   `{"roles.include": ["epidemiologist"], "salary.minimum": 60000}`
+   `{"roles.exclude": ["intern"], "salary.minimum": 60000}`
 2. Run `caddie init --answers <file>`, then delete the file.
    - Exit 2: a reply does not fit (the message names the `id`). Ask that
      one question again and rerun.

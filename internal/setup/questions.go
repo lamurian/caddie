@@ -49,8 +49,6 @@ func Questions(portals []string) []Question {
 	a := func(key, prompt, def string) Question {
 		return Question{ID: "global." + key, File: FileAnswers, Prompt: prompt, Kind: KindText, Default: def}
 	}
-	roles := p("roles.include", "Job titles or role keywords to search for (comma-separated)", KindList, "")
-	roles.Required = true
 	period := p("salary.period", "Salary period", KindChoice, "year")
 	period.Options = []string{"year", "month", "hour"}
 	modes := p("work_mode", "Work modes you accept, most preferred first", KindChoices, "hybrid, wfh, wfo")
@@ -60,7 +58,6 @@ func Questions(portals []string) []Question {
 	return slices.Concat([]Question{
 		p("contact.email", "Email for applications (kept private)", KindText, ""),
 		p("contact.phone", "Phone for applications (kept private)", KindText, ""),
-		roles,
 		p("roles.exclude", "Title words that rule a job out", KindList, ""),
 		p("salary.currency", "Salary currency (ISO code)", KindText, "EUR"),
 		period,

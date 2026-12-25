@@ -87,6 +87,8 @@ func TestRemovedKeysAreIgnored(t *testing.T) {
 		"ranking:\n":                                {"ranking"},
 		"apply: {require_gate: false}\n":            {"apply.require_gate"},
 		"apply: {follow_up_days: 3}\n":              nil,
+		"roles: {include: [analyst]}\n":             {"roles.include"},
+		"roles: {exclude: [intern]}\n":              nil,
 		"ranking: 1\napply: {require_gate: true}\n": {"ranking", "apply.require_gate"},
 	}
 	for input, want := range cases {

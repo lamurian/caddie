@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/lamurian/caddie/internal/source"
+	"github.com/lamurian/caddie/internal/workspace"
 )
 
 // Section indexes, in the order they appear in postings/<slug>.md.
@@ -91,9 +92,6 @@ func (s Sections) Missing() []string {
 	return out
 }
 
-// notStated fills a section the posting has no text for.
-const notStated = "_Not stated in the posting._"
-
 // Markdown renders the four sections. Original sub-headings become bold
 // lines; list items stay list items.
 func (s Sections) Markdown() string {
@@ -101,7 +99,7 @@ func (s Sections) Markdown() string {
 	for i, blocks := range s {
 		b.WriteString("## " + SectionNames[i] + "\n\n")
 		if len(blocks) == 0 {
-			b.WriteString(notStated + "\n\n")
+			b.WriteString(workspace.NotStated + "\n\n")
 			continue
 		}
 		b.WriteString(renderBlocks(blocks))

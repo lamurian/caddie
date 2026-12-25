@@ -36,7 +36,7 @@ func initRoot(t *testing.T) string {
 
 func TestInitInteractive(t *testing.T) {
 	root := initRoot(t)
-	r := runInit(t, root, "me@example.org\n\ndata scientist\n", "init")
+	r := runInit(t, root, "me@example.org\n\nintern\n", "init")
 	if r.code != exitOK {
 		t.Fatalf("exit %d: %s%s", r.code, r.stdout, r.stderr)
 	}
@@ -47,7 +47,7 @@ func TestInitInteractive(t *testing.T) {
 		}
 	}
 	p, err := config.LoadPreferences(filepath.Join(root, "preferences.yml"))
-	if err != nil || p.Contact.Email != "me@example.org" || p.Roles.Include[0] != "data scientist" {
+	if err != nil || p.Contact.Email != "me@example.org" || p.Roles.Exclude[0] != "intern" {
 		t.Errorf("preferences: %+v, %v", p, err)
 	}
 	if r := runInit(t, root, "", "validate"); r.code != exitOK || strings.Count(r.stdout, "ok ") != 2 {
@@ -69,11 +69,11 @@ func TestInitQuestionsAndAnswers(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, ".env")); err == nil {
 		t.Error("--questions wrote .env")
 	}
-	r = runInit(t, root, `{"roles.include": ["epidemiologist"], "role.include": "x"}`, "init", "--answers", "-")
-	if r.code != exitUsage || !strings.Contains(r.stderr, `unknown question id "role.include"`) {
+	r = runInit(t, root, `{"roles.exclude": ["intern"], "role.exclude": "x"}`, "init", "--answers", "-")
+	if r.code != exitUsage || !strings.Contains(r.stderr, `unknown question id "role.exclude"`) {
 		t.Errorf("typo: exit %d: %s", r.code, r.stderr)
 	}
-	answers := `{"roles.include": ["epidemiologist"], "global.notice_period": "1 month",
+	answers := `{"roles.exclude": ["intern"], "global.notice_period": "1 month",
 		"visa.sponsorship": "required", "family.needs": ["partner can work"]}`
 	r = runInit(t, root, answers, "init", "--answers", "-")
 	if r.code != exitOK {
@@ -93,9 +93,10 @@ func TestInitQuestionsAndAnswers(t *testing.T) {
 	}
 }
 
-func TestInitRequiredAtEOF(t *testing.T) {
-	r := runInit(t, initRoot(t), "", "init")
-	if r.code != exitUsage || !strings.Contains(r.stderr, "roles.include: an answer is required") {
+// A reply that does not fit, with no more input, cannot be re-asked.
+func TestInitBadAnswerAtEOF(t *testing.T) {
+	r := runInit(t, initRoot(t), "\n\n\n\nweekly", "init")
+	if r.code != exitUsage || !strings.Contains(r.stderr, "salary.period") {
 		t.Errorf("exit %d: %s", r.code, r.stderr)
 	}
 }
@@ -127,10 +128,11 @@ func TestValidate(t *testing.T) {
 			t.Errorf("%q: exit %d: %s", content, r.code, r.stderr)
 		}
 	}
-	write("preferences.yml", "ranking: {top_n: 3}\napply:\n  require_gate: false\n")
+	write("preferences.yml", "ranking: {top_n: 3}\nroles: {include: [analyst]}\napply:\n  require_gate: false\n")
 	r = runInit(t, root, "", "validate", "preferences")
 	want := "ok   preferences: preferences.yml\n" +
 		"note preferences: ranking no longer does anything and can be deleted\n" +
+		"note preferences: roles.include no longer does anything and can be deleted\n" +
 		"note preferences: apply.require_gate no longer does anything and can be deleted\n"
 	if r.code != exitOK || r.stdout != want {
 		t.Errorf("removed keys: exit %d: %q %s", r.code, r.stdout, r.stderr)
