@@ -1,11 +1,10 @@
 # Caddie — Product Requirements Document
 
-**Status:** v3 (accepted, in progress) · **Date:** 2026-12-25 · **Owner:** <your name>
+**Status:** v3 (accepted, implemented) · **Date:** 2026-12-25 · **Owner:** <your name>
 **Repository:** public, MIT · **Language:** Go · **Agents:** any harness that reads `AGENTS.md`
 
-> v3 changes the product from "search and apply" to a **navigator**. The
-> code still implements v2 until milestones M6–M10 (§15) are done; v2 is in
-> this file's git history. Section and decision numbers are unchanged, so
+> v3 changes the product from "search and apply" to a **navigator**. v2
+> is in this file's git history. Section and decision numbers are unchanged, so
 > existing references still resolve.
 
 ---
@@ -245,6 +244,8 @@ In order:
    - Never put visa, family or salary-minimum details in a document or email
      unless the user asks for it in that document.
    - Never send, submit or log in to anything for the user.
+   - If `caddie` cannot be run at all, stop, say which command was blocked,
+     and give no verdict, fit, band or salary.
 4. Exit-code table.
 5. Interview guidance: at most five questions, batched, with the suggested
    keys (`why_org`, `why_role`, `lead_story`, `start_date`, `constraints`).

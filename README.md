@@ -57,9 +57,9 @@ The skill has one home: [`.agents/skills/caddie/`](.agents/skills/README.md).
   Claude Code) are sent to the skill by its first line.
 - Any other: tell it "read `.agents/skills/caddie/SKILL.md` and follow it".
 
-It needs a shell and file access. Web search is optional. Whether different
-agents and models really behave the same has not been tested yet
-([phase 13](docs/tasks/13-similar-and-consistency.md)).
+It needs a shell and file access. Web search is optional. In Claude Code, a
+large and a small model gave the same verdicts, bands and pay in ten test
+scenarios ([results](docs/harness-check/results.md)). Pi, Goose: not tried.
 
 ## Limits
 

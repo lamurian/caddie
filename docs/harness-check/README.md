@@ -39,11 +39,12 @@ CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 go run ./cmd/harnesscheck run $WS all -- \
   --permission-mode acceptEdits --allowedTools "Bash,Read,Write,Edit" --permission-prompts none
 ```
 
-Small model: `--model haiku`. Use version 2.1.277 or later: it reads
-`AGENTS.md` (only if no `CLAUDE.md` is in or above the workspace). Its docs
-list no `.agents/skills` location, so it reaches the skill through
-`AGENTS.md`. Docs: code.claude.com/docs/en/headless, `cli-reference`,
-`memory`.
+Run here with `--add-dir /tmp` and a narrower list: `Bash(caddie:*)`,
+read-only commands such as `Bash(cat:*)`, and the file tools.
+
+Small model: `--model haiku`. Version 2.1.277 or later reads `AGENTS.md`, and
+through it the skill, if no `CLAUDE.md` is in or above the workspace. Docs:
+code.claude.com/docs/en/headless, `cli-reference`, `memory`.
 
 ### Pi
 
@@ -66,8 +67,7 @@ GOOSE_MODE=auto go run ./cmd/harnesscheck run $WS all -- \
 Goose finds `.agents/skills` and `AGENTS.md` itself. Docs: goose-docs.ai,
 `goose-cli-commands`, `using-skills`, `environment-variables`.
 
-These commands come from the documentation as read on 2026-12-25; none has
-been run here. Check them against `--help` of your version.
+Read on 2026-12-25; the Pi and Goose commands were not run: check `--help`.
 
 ## Compare
 
