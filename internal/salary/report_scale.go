@@ -34,7 +34,8 @@ func portalOf(p workspace.Posting, portals []source.Portal) source.Portal {
 }
 
 // payScales looks the grade up on the scales the portal names. The scale that
-// lists the grade answers; the post's kind and place may still refuse it.
+// lists the grade answers; the post's kind and place may still refuse it. A
+// posting with two grades gets a figure for each, never one range for both.
 func (b *builder) payScales() error {
 	names := b.portal.PayScales
 	switch {
@@ -49,17 +50,25 @@ func (b *builder) payScales() error {
 	if err != nil {
 		return err
 	}
+	grades := source.SplitGrades(b.in.Posting.Grade)
+	for _, grade := range grades {
+		for _, s := range listing(scales, grade) {
+			b.scale(s, grade, len(grades) > 1)
+		}
+	}
+	return nil
+}
+
+// listing are the scales that list the grade, else all of them.
+func listing(scales []*Scale, grade string) []*Scale {
 	listed := slices.DeleteFunc(slices.Clone(scales), func(s *Scale) bool {
-		_, _, err := s.grade(b.in.Posting.Grade)
+		_, _, err := s.grade(grade)
 		return err != nil
 	})
 	if len(listed) == 0 {
-		listed = scales
+		return scales
 	}
-	for _, s := range listed {
-		b.scale(s)
-	}
-	return nil
+	return listed
 }
 
 // loadScales loads the named scales. A missing file and an unavailable scale
@@ -84,19 +93,25 @@ func (b *builder) loadScales(names []string) ([]*Scale, error) {
 	return out, nil
 }
 
-func (b *builder) scale(s *Scale) {
+// scale adds what one scale says about one grade of the posting; labelled
+// marks the figure with it, for a posting that states several.
+func (b *builder) scale(s *Scale, grade string, labelled bool) {
 	p := b.in.Posting
 	r, err := s.Lookup(Query{
-		Grade: p.Grade, Station: p.Location, Contract: p.Contract, Title: p.Title, Today: b.today,
+		Grade: grade, Station: p.Location, Contract: p.Contract, Title: p.Title, Today: b.today,
 	})
 	switch {
-	case errors.Is(err, ErrUnknownGrade) && p.Grade == "":
+	case errors.Is(err, ErrUnknownGrade) && grade == "":
 		b.miss(KindPayScale, s.Name, "the posting states no grade; the scale lists "+
 			strings.Join(slices.Sorted(maps.Keys(s.Grades)), ", "), s.Source)
 	case err != nil:
 		b.miss(KindPayScale, s.Name, err.Error(), s.Source)
 	default:
-		b.add(scaleFigure(s, r))
+		f := scaleFigure(s, r)
+		if labelled {
+			f.Grade, f.Range.Of = r.Grade, "grade "+r.Grade+", "+f.Range.Of
+		}
+		b.add(f)
 	}
 }
 

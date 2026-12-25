@@ -11,7 +11,7 @@ Openings like a saved posting, behind `caddie similar <slug>`
 | `sources.go` | The employer's portal and board, then the enabled sources |
 | `candidates.go` | What is dropped: excluded, the seed, copies, unrelated, seen |
 | `score.go` | Points per component, and what counts as related |
-| `text.go` | Title words, grades, levels, places, company names |
+| `text.go` | Title words, grades (`TI1/TI2` matches either), levels, places, company names |
 | `check.go` | `open` or `unconfirmed`, at most 20 job pages; closed ones counted |
 
 Everything is deterministic: no map is walked to build output, and ties are

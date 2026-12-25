@@ -31,8 +31,8 @@ func TestGrade(t *testing.T) {
 		"Head, G 7 Engagement":               "",
 	}
 	for title, want := range cases {
-		if got := Grade(title); got != want {
-			t.Errorf("Grade(%q) = %q, want %q", title, got, want)
+		if got := TitleGrade(title); got != want {
+			t.Errorf("TitleGrade(%q) = %q, want %q", title, got, want)
 		}
 	}
 }

@@ -1,6 +1,6 @@
 # 10. Intake
 
-- **Status:** In progress
+- **Status:** Done
 - **PRD milestone:** M7
 
 ## Goal
@@ -45,13 +45,13 @@ PRD §6.1, §10, §12.3; ADRs [0033](../adr/0033-navigator-scope.md),
 
 ### 10.3 Fields from real pages
 
-- [ ] For a real current vacancy of each of UN, WHO, World Bank, ADB and
+- [x] For a real current vacancy of each of UN, WHO, World Bank, ADB and
       IsDB, `posting save <url>` fills title, company, location, grade,
       contract, deadline and requirements whenever the page or the
       employer's own API states them; what cannot be read is listed in the
       command's output, never guessed.
-- [ ] Each has a trimmed fixture and a test, without network.
-- [ ] A field the page does not state stays empty.
+- [x] Each has a trimmed fixture and a test, without network.
+- [x] A field the page does not state stays empty.
 
 ## Out of scope
 

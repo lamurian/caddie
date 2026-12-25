@@ -38,7 +38,7 @@ func (p *picker) add(f found) {
 		return
 	}
 	p.taken[urlKey(j.URL)], p.taken[j.ID] = true, true
-	grade := gradeOf(j.Title, "")
+	grade := gradeOf(j.Title, j.Grade)
 	m := &Match{Job: j, Grade: grade, SameEmployer: f.same}
 	if p.isSeed(m) || p.isCopy(m) {
 		return

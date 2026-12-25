@@ -59,8 +59,33 @@ func hyphenate(g string) string {
 	return hyphenated.ReplaceAllString(g, "$1-$2")
 }
 
-// TitleGrade is Grade, keeping every grade of a title that states two
-// ("Officer (P3/P4)").
+// SplitGrades lists the grades a posting's grade field holds: "TI1/TI2" is
+// two, and "NO-B/C" is NO-B and NO-C. A value without a slash is kept as it is.
+func SplitGrades(value string) []string {
+	if !strings.Contains(value, "/") {
+		return []string{value}
+	}
+	out := slashed(value)
+	// The label's form expands "NO-B/C", unless it would drop a grade it
+	// does not know.
+	if known := slashed(LabelGrade(value)); len(known) >= len(out) {
+		return known
+	}
+	return out
+}
+
+func slashed(value string) []string {
+	var out []string
+	for _, g := range strings.Split(value, "/") {
+		if g = strings.TrimSpace(g); g != "" {
+			out = append(out, g)
+		}
+	}
+	return out
+}
+
+// TitleGrade is the grade a job title states, such as "P-3", or both of a
+// title that states two ("Officer (P3/P4)"), or "".
 func TitleGrade(title string) string {
 	m := gradePattern.FindStringSubmatchIndex(title)
 	if m == nil {

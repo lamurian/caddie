@@ -22,6 +22,9 @@ fields or wrote an empty posting.
 - A Taleo page is filled from the values in its own script; nothing runs.
 - **Grades** are written `P-4`, `NO-B`, `TI1`, `GF`, `E3`. Two grades are
   both kept (`TI1/TI2`). A value that is no known grade is left out.
+- A posting of two grades is never blended: `salary` gives a pay scale figure
+  per grade, labelled `grade`, `brief` shows each, and `similar` matches a
+  job of either.
 - A numeric date counts only when the page states its order.
 - A bare "Headquarters" gets the portal's `headquarters` city only when the
   text places the headquarters there.

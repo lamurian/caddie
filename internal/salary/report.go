@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -56,7 +57,8 @@ type Report struct {
 	At   string `json:"at"`
 	Job  Job    `json:"job"`
 	// Figures are in source order: the first is the one to quote, the others
-	// are for comparison. They are never merged.
+	// are for comparison. They are never merged. A posting with two grades has
+	// a pay scale figure for each, told apart by `grade`.
 	Figures []Figure `json:"figures"`
 	// Missing are the sources without a figure, and why.
 	Missing []Gap  `json:"missing"`
@@ -77,7 +79,9 @@ type Job struct {
 
 // Figure is what one source says. Absent numbers are not known.
 type Figure struct {
-	Kind   string `json:"kind"`
+	Kind string `json:"kind"`
+	// Grade is set on a pay scale figure when the posting states several.
+	Grade  string `json:"grade,omitempty"`
 	Source string `json:"source"`
 	URL    string `json:"url"`
 	// Date is when the figure took effect, was saved or was retrieved; Year
@@ -172,8 +176,12 @@ func newBuilder(in Input) (*builder, error) {
 
 func (b *builder) add(f Figure) { b.report.Figures = append(b.report.Figures, f) }
 
+// miss records a gap once: two grades of a posting may be refused alike.
 func (b *builder) miss(kind, src, reason, url string) {
-	b.report.Missing = append(b.report.Missing, Gap{Kind: kind, Source: src, Reason: reason, URL: url})
+	gap := Gap{Kind: kind, Source: src, Reason: reason, URL: url}
+	if !slices.Contains(b.report.Missing, gap) {
+		b.report.Missing = append(b.report.Missing, gap)
+	}
 }
 
 // now dates the figures paydata retrieves with the same day as the report.
