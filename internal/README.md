@@ -15,6 +15,7 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 | [`source`](source/README.md) | Adapters: adzuna, remotive, arbeitnow, greenhouse, lever, portal | §7 |
 | [`memory`](memory/README.md) | `.caddie/seen.jsonl`, the last-search cache, `answers.yml` | §12.5 |
 | [`document`](document/README.md) | `Verify`, `Keywords`, `Render` (Quarto) + verified hashes | §6.2–6.3 |
+| [`salary`](salary/README.md) | Load official pay scales, look up a grade and duty station | §12.11 |
 | [`setup`](setup/README.md) | First run: setup questions, `preferences.yml`/`answers.yml` writing and checks | §12.5, §12.7 |
 | [`fit`](fit/README.md) | Requirement table checked against `history/`, selection bands (ADR 0035) | §12.10 |
 
@@ -25,9 +26,9 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 `document` also uses `workspace` (for `Slug` in PDF names).
 `doctor` may use every package it checks. `source` uses only `config`,
 returns plain structs and never touches the filesystem layout; `memory`
-stores `source.Job` values in its search cache. `setup` uses `config` and `memory`. No cycles; no package
-imports `cmd`.
-`fit` uses only `profile`.
+stores `source.Job` values in its search cache. `setup` uses `config` and
+`memory`; `fit` uses only `profile`; `salary` uses no other package.
+No cycles; no package imports `cmd`.
 
 ## Conventions
 
