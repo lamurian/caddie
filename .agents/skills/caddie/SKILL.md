@@ -3,9 +3,9 @@ name: caddie
 description: >-
   AI-assisted job application workflow. Use when the user wants to find
   jobs, rank postings against their career history, tailor a resume or
-  cover letter, fill an application form or check follow-ups. You supply
-  judgment; the `caddie` CLI supplies parsing, checks and file mechanics.
-  The human always clicks submit.
+  cover letter or check follow-ups. You supply judgment; the `caddie` CLI
+  supplies parsing, checks and file mechanics. It never fills in or submits
+  an application form.
 ---
 
 # Caddie
@@ -14,8 +14,9 @@ description: >-
 
 This skill plus one binary, `caddie`. You supply judgment (ranking,
 tailoring, writing, what to ask); `caddie` supplies parsing, verification,
-rendering, memory, file moves and browser commands, with no LLM calls. Keep
-to its output and exit codes. The human always clicks *Submit*.
+rendering, memory and file moves, with no LLM calls. Keep to its output and
+exit codes. Caddie never opens, fills or submits an application form; the
+user applies.
 
 ## Directory layout
 
@@ -25,7 +26,7 @@ to its output and exit codes. The human always clicks *Submit*.
 | `preferences.yml`, `answers.yml` | Preferences and `apply` rules; stored interview and form answers (both private) |
 | `postings/` | Saved postings `<slug>.md` with YAML frontmatter |
 | `resumes/`, `cover-letters/` | Tailored Markdown drafts and rendered PDFs |
-| `handoff/` | Current PDFs, visible to the browser as `/handoff` |
+| `handoff/` | Copies of the current PDFs |
 | `applied/`, `manual/` | Submitted postings, and postings routed to a manual checklist |
 | `reviews/` | User-maintained `reviews/<company>.md` |
 | `.caddie/` | Caddie's own memory (`seen.jsonl`, `verified/`) |
@@ -39,12 +40,7 @@ Never edit `.caddie/`, `.env` or a posting's `status` by hand.
   cannot trace to `history/` or stored answers.
 - Before asking the user anything for a cover letter or form, run
   `caddie answers show`; never ask a question whose key already exists.
-- Never click a submit/apply button without the user replying `submit`
-  after seeing the filled-form screenshot.
-- Never enter or request a password in chat; use `auth login <name>` or
-  ask the user to relay a one-time code.
-- On login wall, CAPTCHA, unsupported portal or unverifiable confirmation:
-  write the manual checklist, move to `manual/`, stop.
+- Never send, submit or log in to anything for the user.
 
 ## Commands available now
 
@@ -57,7 +53,8 @@ Never edit `.caddie/`, `.env` or a posting's `status` by hand.
 - `caddie verify <doc.md>`: exit 1 lists untraced claims; `caddie keywords <posting.md> <doc.md>`: advisory.
 - `caddie render resume|cover-letter <slug>`: PDF + `handoff/` copy; exit 7: re-run `caddie verify`.
 - `caddie posting steps <slug> "<step>"…`: manual checklist;
-  `caddie move <slug> applied|manual [--reason "<one line>"]`: archive (JSON).
+  `caddie move <slug> applied|manual [--reason "<one line>"]`: archive (JSON),
+  `applied` only once the user says they have applied.
 - `caddie follow-ups [--json]`: overdue replies, open checklists, near deadlines.
 
 ## Workflows
@@ -69,15 +66,7 @@ Never edit `.caddie/`, `.env` or a posting's `status` by hand.
 - **Cover letter** ("cover letter <slug>"): [`references/cover-letter.md`](references/cover-letter.md).
   Interview: `caddie answers show --for <slug>` first, then at most five questions in one
   message, only for keys not stored (`why_org`, `why_role`, `lead_story`, `start_date`, `constraints`).
-- **Apply** ("apply <slug>"): [`references/apply.md`](references/apply.md)
-  (form, gate, `caddie move`); browser: [`references/browse.md`](references/browse.md).
 - **Follow-ups** ("follow-ups"), scheduled search (top N, never apply): [`references/follow-up.md`](references/follow-up.md).
-
-## Gate message
-
-After filling a form, post the screenshot and exactly this text, then stop:
-
-`Form filled. Reply "submit" or "manual".`
 
 ## Exit codes
 
@@ -93,7 +82,7 @@ Per command: [`references/exit-codes.md`](references/exit-codes.md).
 | 4 | Malformed input: `history/` or a posting breaks its schema; the message names file and line | Show the file and line to the user |
 | 5 | Not found: no job posting at a URL, an unknown slug or a missing file | Check the URL, slug or path |
 | 6 | Illegal posting status transition | Do not edit `status` by hand; follow the workflow |
-| 7 | Refused by a safety rule: `render` on an unverified or edited draft; `browse` with a bad session name, an upload outside `/handoff` or a screenshot outside `/trace` | Stop; never work around it |
-| 8 | External tool or network failure: HTTP, `quarto`, `docker` or agent-browser (whose own error is printed first) | Run `caddie doctor`, retry once, then tell the user |
+| 7 | Refused by a safety rule: `render` on an unverified or edited draft | Stop; never work around it |
+| 8 | External tool or network failure: HTTP or `quarto` | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->

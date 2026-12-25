@@ -74,8 +74,7 @@ func isRegular(path string) (bool, error) {
 }
 
 // traceFiles lists the regular files directly in src as moves into dst.
-// The directory itself stays (it is a bind-mount source); a missing src
-// yields no moves.
+// The directory itself stays; a missing src yields no moves.
 func traceFiles(src, dst string) ([]fileMove, error) {
 	entries, err := os.ReadDir(src)
 	if errors.Is(err, os.ErrNotExist) {

@@ -193,7 +193,7 @@ func absoluteHTTP(raw string) bool {
 }
 
 // Hosts lists the sorted, unique hostnames of listing_url and detail_url,
-// which seed the browser's egress allowlist (phase 06).
+// the hosts the config contacts or recognises.
 func (p Portal) Hosts() []string {
 	var hosts []string
 	for _, raw := range []string{p.ListingURL, p.DetailURL} {

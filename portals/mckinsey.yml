@@ -14,8 +14,8 @@ notes: >-
   otherwise) without McKinsey's express written permission" (read via
   tostracker.app; www.mckinsey.com itself was unreachable). So this config
   calls nothing (PRD §3) and skips search via skip_reason (the search page
-  also needs JavaScript). Browse listing_url by
-  hand and give caddie posting save the job page URL.
+  also needs JavaScript). Read listing_url
+  yourself and give caddie posting save the job page URL.
   VERIFIED live 2026-11-03 with caddie's own user agent: www.mckinsey.com
   (Akamai) resets this container's connections, robots.txt included, so
   robots.txt is unknown. The Next.js search page reads its list from
@@ -32,4 +32,4 @@ notes: >-
   page script and third-party scrapers; not fetched). With written
   permission, a JSON config would be json_path docs, fields id friendlyURL,
   title title, location cities, this detail_url. Applying needs an Avature
-  account, so it ends in the manual checklist.
+  account, which the user creates and uses.

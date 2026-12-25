@@ -23,7 +23,6 @@ in [`cmd/README.md`](../README.md) and
 | `fit.go` | `caddie fit <slug> --table <file\|->` over `internal/fit` |
 | `keywords.go` | `caddie keywords <posting.md> <doc.md> [--json]`: advisory keyword coverage |
 | `render.go` | `caddie render resume\|cover-letter <slug> [--json]` |
-| `browse.go` | `caddie browse <session> <agent-browser args…>` over `internal/browse` |
 | `followups.go` | `caddie follow-ups [--json]` over `workspace.FollowUps` (ADR 0027) |
 
 Tests run each command in-process against `testdata/` and assert both the

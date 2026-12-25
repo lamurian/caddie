@@ -28,6 +28,6 @@ notes: >-
   Job pages link "Apply for this Vacancy" to aces.adb.org?job=<number>,
   the ADB Career and Employment System, which needs an account (login
   page seen; its underlying vendor is not identified, so ats is bespoke),
-  so applying ends in the manual checklist. robots.txt does not disallow
+  so the user applies there themselves. robots.txt does not disallow
   /work-with-us/careers or /careers/; the terms of use (www.adb.org/terms-use)
   allow personal, non-commercial use and say nothing on automated access.

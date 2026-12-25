@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
 func writeFile(t *testing.T, content string) string {
@@ -37,15 +36,12 @@ func TestLoadPrecedence(t *testing.T) {
 		{"env beats default", cfg.LogLevel, "debug"},
 		{".env beats default", cfg.StateDir, "dotenv-state"},
 		{"empty falls back to default", cfg.QuartoBin, "quarto"},
-		{"default when unset", cfg.ComposeService, "browser"},
+		{"default when unset", cfg.HandoffDir, "handoff"},
 	}
 	for _, c := range cases {
 		if c.got != c.want {
 			t.Errorf("%s: got %q, want %q", c.name, c.got, c.want)
 		}
-	}
-	if cfg.BrowseTimeout != 60*time.Second {
-		t.Errorf("BrowseTimeout = %v", cfg.BrowseTimeout)
 	}
 }
 
@@ -106,9 +102,6 @@ func TestDotEnvErrorsNameFileAndLine(t *testing.T) {
 func TestLoadRejectsBadValues(t *testing.T) {
 	cases := map[string]map[string]string{
 		"unknown key":   nil,
-		"browser mode":  {"CADDIE_BROWSER_MODE": "remote"},
-		"timeout":       {"CADDIE_BROWSE_TIMEOUT": "soon"},
-		"zero timeout":  {"CADDIE_BROWSE_TIMEOUT": "0s"},
 		"log format":    {"CADDIE_LOG_FORMAT": "xml"},
 		"log level bad": {"CADDIE_LOG_LEVEL": "loud"},
 	}
@@ -120,6 +113,33 @@ func TestLoadRejectsBadValues(t *testing.T) {
 		if _, err := Load(dotenv, lookupFrom(env)); !errors.Is(err, ErrConfig) {
 			t.Errorf("%s: got %v, want ErrConfig", name, err)
 		}
+	}
+}
+
+// The browser settings a v2 .env holds, with values v2 itself refused.
+const removedSettings = "CADDIE_BROWSER_MODE=remote\nCADDIE_BROWSER_BIN=agent-browser\n" +
+	"CADDIE_COMPOSE_FILE=docker/compose.yml\nCADDIE_COMPOSE_SERVICE=browser\n" +
+	"CADDIE_BROWSE_TIMEOUT=soon\n"
+
+func TestLoadIgnoresRemovedSettings(t *testing.T) {
+	dotenv := writeFile(t, removedSettings+"CADDIE_STATE_DIR=kept\n")
+	cfg, err := Load(dotenv, lookupFrom(map[string]string{"CADDIE_BROWSER_MODE": "local"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.StateDir != "kept" {
+		t.Errorf("StateDir = %q", cfg.StateDir)
+	}
+}
+
+func TestLoadRejectsUnknownAmongRemovedSettings(t *testing.T) {
+	dotenv := writeFile(t, removedSettings+"CADDIE_BROWSER_PORT=9222\n")
+	_, err := Load(dotenv, lookupFrom(nil))
+	if !errors.Is(err, ErrConfig) {
+		t.Fatalf("got %v, want ErrConfig", err)
+	}
+	if !strings.Contains(err.Error(), "unknown setting(s) CADDIE_BROWSER_PORT (see") {
+		t.Errorf("only the unknown key must be named: %v", err)
 	}
 }
 
