@@ -1,0 +1,19 @@
+{
+  "class":"dataset",
+  "source":"ESTAT",
+  "updated":"2026-02-09T23:00:00+0100",
+  "value":{"0":67760},
+  "id":["freq","sex","indic_se","isco08","sizeclas","nace_r2","unit","geo","time"],
+  "size":[1,1,1,1,1,1,1,1,1],
+  "dimension":{
+    "freq":{"category":{"index":{"A":0}}},
+    "sex":{"category":{"index":{"T":0}}},
+    "indic_se":{"category":{"index":{"ERN":0}}},
+    "isco08":{"category":{"index":{"OC2":0}}},
+    "sizeclas":{"category":{"index":{"GE10":0}}},
+    "nace_r2":{"category":{"index":{"B-S_X_O":0}}},
+    "unit":{"category":{"index":{"EUR":0}}},
+    "geo":{"category":{"index":{"NL":0}}},
+    "time":{"category":{"index":{"2022":0}}}
+  }
+}
