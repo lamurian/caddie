@@ -62,6 +62,7 @@ var exitCodes = []struct {
 	{posting.ErrNoPosting, exitNotFound},
 	{errNotFound, exitNotFound},
 	{document.ErrNotVerified, exitRefused},
+	{posting.ErrClosed, exitRefused},
 	{browse.ErrInvalidSession, exitRefused},
 	{browse.ErrUploadOutsideHandoff, exitRefused},
 	{browse.ErrScreenshotOutsideTrace, exitRefused},

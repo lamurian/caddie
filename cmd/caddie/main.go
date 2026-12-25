@@ -62,7 +62,8 @@ Commands:
                                       JSON jobs from enabled boards and portals
   seen add <id…> --shown|--rejected   record jobs shown to or rejected by the user
   seen list [--rejected]              JSON of seen.jsonl, one entry per job
-  posting save <url>                  fetch a posting into postings/<slug>.md
+  posting save <url> [--force]        fetch a posting into postings/<slug>.md
+  posting check <slug>                re-check whether a saved posting is open
   posting steps <slug> "<step>"…      add steps to a posting's manual checklist
   answers add --key k --scope global|company:<x>|posting:<slug> "<text>"
                                       store an answer in answers.yml

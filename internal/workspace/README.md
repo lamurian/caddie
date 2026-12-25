@@ -9,7 +9,7 @@ The workspace's shape and the posting lifecycle
 | `layout.go` | `Layout`: paths of `postings/`, `applied/`, `manual/`, … and `Missing()` |
 | `slug.go` | `Slug` / `PostingSlug`: ASCII, lower-case, accents stripped (`<title>-at-<company>`) |
 | `posting.go` | `Posting`, the YAML frontmatter of `postings/<slug>.md`, and `ParsePosting` |
-| `frontmatter.go` | `Posting.Frontmatter`: writes it back in PRD §12.3 order, unset values empty |
+| `frontmatter.go` | `Posting.Frontmatter`: writes it back in PRD §12.3 order, unset values empty; `SetAvailability` rewrites only those lines |
 | `state.go` | `Status` and `Transition(from, to)`: the only legal status changes |
 | `advance.go` | `StatusPath` (the single steps from → to) and `AdvanceStatus`: rewrites a posting's `status` atomically, body byte for byte; same status → file untouched |
 | `move.go` | `Move`, `MoveOptions`, `MoveResult`, `ErrDestExists`, `ErrBadMove`: preconditions and frontmatter of `caddie move` ([ADR 0026](../../docs/adr/0026-move-archive-and-trace.md)) |

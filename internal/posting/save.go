@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/lamurian/caddie/internal/availability"
 	"github.com/lamurian/caddie/internal/memory"
 	"github.com/lamurian/caddie/internal/source"
 	"github.com/lamurian/caddie/internal/workspace"
@@ -27,6 +28,8 @@ type Options struct {
 	// Portals are the configs in portals/; a URL one of them matches is
 	// saved with that portal's source, ID, company and ats (ADR 0019).
 	Portals []source.Portal
+	// Force saves a posting even when it is closed.
+	Force bool
 }
 
 // Result is what `caddie posting save` prints.
@@ -37,33 +40,38 @@ type Result struct {
 	Created bool     `json:"created"`
 	Review  bool     `json:"review"`
 	Missing []string `json:"missing_sections"`
+	// What the posting file says, so also set for one saved earlier.
+	Availability string `json:"availability"`
+	Evidence     string `json:"availability_evidence"`
 }
 
 // Save fetches the posting at rawURL and writes postings/<slug>.md with
-// status saved, copying reviews/<company>.md into ## Reviews, then marks
-// the job saved in seen.jsonl. Saving a URL that is already saved (in
-// postings/, applied/ or manual/) rewrites nothing and returns that slug.
+// status saved and its availability, copying reviews/<company>.md into
+// ## Reviews, then marks the job saved in seen.jsonl. A closed job is
+// refused unless o.Force (ErrClosed). Saving a URL that is already saved
+// (in postings/, applied/ or manual/) rewrites nothing and returns that slug.
 func Save(ctx context.Context, rawURL string, o Options) (Result, error) {
 	portal, portalID, isPortal := source.PortalFor(o.Portals, rawURL)
 	if res, p, ok := findByURL(o.Layout, rawURL); ok {
-		j, err := o.merge(source.Job{ID: firstSet(portalID, source.ID(rawURL)), Title: p.Title,
-			Company: p.Company}, rawURL)
-		if err != nil {
-			return Result{}, err
-		}
-		res.ID = j.ID
-		return res, o.Store.Record(memory.Entry{ID: j.ID, URL: rawURL, Title: p.Title,
-			Company: p.Company, Status: memory.Saved, At: o.Today})
+		return o.again(res, p, firstSet(portalID, source.ID(rawURL)), rawURL)
 	}
-	d, err := source.Fetch(ctx, o.Client, rawURL)
+	page, err := availability.Look(ctx, o.Client, o.Portals, rawURL)
 	if err != nil {
 		return Result{}, err
 	}
+	if page.Gone != 0 {
+		return Result{}, gone(page, o.Today)
+	}
+	d := page.Detail
 	fetchedTitle := d.Job.Title
 	if isPortal {
 		fromPortal(&d.Job, portal, portalID)
 	}
 	job, err := o.merge(d.Job, rawURL)
+	if err != nil {
+		return Result{}, err
+	}
+	avail, err := o.assess(ctx, page, job)
 	if err != nil {
 		return Result{}, err
 	}
@@ -76,7 +84,10 @@ func Save(ctx context.Context, rawURL string, o Options) (Result, error) {
 		return Result{}, err
 	}
 	secs := Extract(d.HTML, job.Title, fetchedTitle)
+	// The listing may state a deadline the page does not.
+	job.Deadline = firstSet(job.Deadline, avail.Deadline)
 	p := frontmatter(job, slug, rawURL, o.Today)
+	p.Availability, p.AvailabilityEvidence, p.CheckedAt = avail.Status, avail.Evidence, o.Today
 	if isPortal {
 		p.ATS = portal.ATS
 	}
@@ -86,9 +97,20 @@ func Save(ctx context.Context, rawURL string, o Options) (Result, error) {
 		return Result{}, err
 	}
 	res := Result{Slug: slug, Path: path, ID: job.ID, Created: true, Review: reviewFile != "",
-		Missing: secs.Missing()}
+		Missing: secs.Missing(), Availability: avail.Status, Evidence: avail.Evidence}
 	return res, o.Store.Record(memory.Entry{ID: job.ID, URL: rawURL, Title: job.Title,
 		Company: job.Company, Status: memory.Saved, At: o.Today})
+}
+
+// again reports a URL that is already saved as p and marks it saved.
+func (o Options) again(res Result, p workspace.Posting, id, rawURL string) (Result, error) {
+	j, err := o.merge(source.Job{ID: id, Title: p.Title, Company: p.Company}, rawURL)
+	if err != nil {
+		return Result{}, err
+	}
+	res.ID, res.Availability, res.Evidence = j.ID, p.Availability, p.AvailabilityEvidence
+	return res, o.Store.Record(memory.Entry{ID: j.ID, URL: rawURL, Title: p.Title,
+		Company: p.Company, Status: memory.Saved, At: o.Today})
 }
 
 // merge completes the fetched job with what the last search or seen.jsonl
@@ -115,6 +137,7 @@ func (o Options) merge(j source.Job, rawURL string) (source.Job, error) {
 	j.Title, j.Company = firstSet(known.Title, j.Title), firstSet(known.Company, j.Company)
 	j.Location, j.WorkMode = firstSet(j.Location, known.Location), firstSet(j.WorkMode, known.WorkMode)
 	j.Deadline = firstSet(j.Deadline, known.Deadline)
+	j.Contract = firstSet(j.Contract, known.Contract)
 	if j.SalaryMin == 0 && known.SalaryMin > 0 {
 		j.SalaryMin, j.SalaryMax, j.SalaryCurrency, j.SalaryPeriod =
 			known.SalaryMin, known.SalaryMax, known.SalaryCurrency, known.SalaryPeriod
@@ -156,7 +179,7 @@ func frontmatter(j source.Job, slug, rawURL, today string) workspace.Posting {
 		Slug: slug, Title: j.Title, Company: j.Company, URL: rawURL, Source: j.Source,
 		Location: j.Location, WorkMode: j.WorkMode, SalaryMin: j.SalaryMin, SalaryMax: j.SalaryMax,
 		SalaryCurrency: j.SalaryCurrency, SalaryPeriod: j.SalaryPeriod, Deadline: j.Deadline,
-		Status: workspace.StatusSaved, SavedAt: today,
+		Status: workspace.StatusSaved, SavedAt: today, Grade: source.Grade(j.Title), Contract: j.Contract,
 	}
 	if u, err := url.Parse(rawURL); err == nil {
 		p.ATSHost = strings.ToLower(u.Hostname())

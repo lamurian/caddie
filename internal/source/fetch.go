@@ -18,6 +18,11 @@ const Web = "web"
 type Detail struct {
 	Job  Job
 	HTML string
+	// Text is what a reader sees on a fetched web page (see PageText);
+	// empty for a board API, whose HTML is all there is.
+	Text string
+	// ValidThrough is the page's schema.org validThrough as written.
+	ValidThrough string
 }
 
 var (
@@ -95,6 +100,7 @@ func fetchLever(ctx context.Context, c Doer, r ref, host string) (Detail, error)
 		return Detail{}, err
 	}
 	j := x.job(r.board)
+	j.Contract = x.Categories.Commitment
 	return Detail{Job: j, HTML: x.HTML()}, nil
 }
 
@@ -104,6 +110,7 @@ func fetchPage(ctx context.Context, c Doer, rawURL string) (Detail, error) {
 		return Detail{}, err
 	}
 	d := pageDetail(string(body))
+	d.Text = PageText(string(body))
 	d.Job.ID, d.Job.Source, d.Job.URL = ID(rawURL), Web, rawURL
 	if d.Job.Company == "" {
 		u, _ := url.Parse(rawURL)

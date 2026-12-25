@@ -30,6 +30,7 @@ type leverJob struct {
 		Location   string `json:"location"`
 		Team       string `json:"team"`
 		Department string `json:"department"`
+		Commitment string `json:"commitment"`
 	} `json:"categories"`
 	Lists []struct {
 		Text    string `json:"text"`

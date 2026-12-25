@@ -24,7 +24,7 @@ var fetchCases = []struct {
 		Job{ID: "lever-board:" + leverID, Source: Lever, Title: "Biostatistician", Company: "globex",
 			URL: "https://jobs.lever.co/globex/" + leverID, Location: "Remote (EU)", WorkMode: "wfh",
 			SalaryMin: 5000, SalaryMax: 6000, SalaryCurrency: "EUR", SalaryPeriod: "month",
-			Deadline: "2026-12-01", Posted: "2026-10-21"}, "<h3>Requirements</h3>"},
+			Deadline: "2026-12-01", Posted: "2026-10-21", Contract: "Full-time"}, "<h3>Requirements</h3>"},
 	{"json-ld", "https://careers.example.org/jobs/epi", "https://careers.example.org/jobs/epi", "page-jsonld.html",
 		Job{ID: ID("https://careers.example.org/jobs/epi"), Source: Web, Title: "Epidemiologist",
 			Company: "Soylent Institute", URL: "https://careers.example.org/jobs/epi", Location: "Geneva, CH",

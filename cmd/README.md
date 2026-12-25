@@ -19,7 +19,9 @@ phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 `profile [--json] [--with-contact]` and `doctor [--json]` (phase 01);
 `search [--source s] [--limit n] [--include-seen]`,
 `seen add <id…> --shown|--rejected`, `seen list [--rejected]` and
-`posting save <url>` (phase 02); `search --source portal[:<org>]` and `posting save` for portal URLs
+`posting save <url>` (phase 02); `posting save [--force]` refusing a closed
+job and `posting check <slug>` (phase 10,
+[ADR 0033](../docs/adr/0033-navigator-scope.md)); `search --source portal[:<org>]` and `posting save` for portal URLs
 (phase 03); `answers add --key k --scope s "<text>"`,
 `answers show [--for <slug>] [--form]` and `answers list` (phase 04,
 [ADR 0020](../docs/adr/0020-answers-scopes-and-form-keys.md));
@@ -57,7 +59,7 @@ Defined in `cmd/caddie/exit.go`, the contract of
 | 4 | Malformed input: `history/` or a posting breaks its schema; the message names file and line | Show the file and line to the user |
 | 5 | Not found: no job posting at a URL, an unknown slug or a missing file | Check the URL, slug or path |
 | 6 | Illegal posting status transition | Do not edit `status` by hand; follow the workflow |
-| 7 | Refused by a safety rule: `render` on an unverified or edited draft; `browse` with a bad session name, an upload outside `/handoff` or a screenshot outside `/trace` | Stop; never work around it |
+| 7 | Refused by a safety rule: `posting save` of a closed job without `--force`; `render` on an unverified or edited draft; `browse` with a bad session name, an upload outside `/handoff` or a screenshot outside `/trace` | Stop; never work around it |
 | 8 | External tool or network failure: HTTP, `quarto`, `docker` or agent-browser (whose own error is printed first) | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->
