@@ -50,10 +50,10 @@ Use only these four facts. Never invent one.
    their words with
    `caddie answers add --key competing_offer --scope posting:<slug> "<their words>"`.
 
-On a UN-type pay scale the amounts are fixed: the grade and step are the
-negotiable part. Say the employer can move step, leave or relocation only if a
-finding from an official page says so ([`research.md`](research.md)); else
-"not known, ask the recruiter". A negotiation email:
+On a pay scale the grade is set by the post and the amounts are fixed. The
+user can ask about the entry step, or the place in the range. Say the employer
+can move that, leave or relocation only if a finding from an official page says
+so ([`research.md`](research.md)); else "not known, ask the recruiter". A negotiation email:
 [`documents.md`](documents.md).
 
 ## Visa
