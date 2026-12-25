@@ -1,0 +1,7 @@
+name: Example
+listing_url: https://careers.example.org/
+ats: bespoke
+skip_reason: the terms forbid automated collection
+no_fetch: true
+research:
+  - https://careers.example.org/about

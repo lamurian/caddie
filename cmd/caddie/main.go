@@ -36,6 +36,7 @@ var commands = map[string]command{
 	"search":     cmdSearch,
 	"seen":       cmdSeen,
 	"posting":    cmdPosting,
+	"finding":    cmdFinding,
 	"answers":    cmdAnswers,
 	"verify":     cmdVerify,
 	"keywords":   cmdKeywords,
@@ -63,6 +64,9 @@ Commands:
   seen list [--rejected]              JSON of seen.jsonl, one entry per job
   posting save <url>                  fetch a posting into postings/<slug>.md
   posting steps <slug> "<step>"…      add steps to a posting's manual checklist
+  finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"
+                                      store an employer fact if its quote is on the page
+  finding show <company>              JSON findings, missing kinds, research pages
   answers add --key k --scope global|company:<x>|posting:<slug> "<text>"
                                       store an answer in answers.yml
   answers show [--for <slug>] [--form]

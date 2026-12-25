@@ -16,6 +16,7 @@ const (
 	DirCoverLetters = "cover-letters"
 	DirEmails       = "emails"
 	DirReviews      = "reviews"
+	DirFindings     = "findings"
 	DirHistory      = "history"
 	DirPortals      = "portals" // tracked configs, not runtime state
 )
@@ -49,8 +50,17 @@ func (l Layout) History() string { return l.Dir(DirHistory) }
 // Required lists the directories that must exist in a healthy workspace.
 // The state directory is not required: Caddie creates it on first write.
 func (l Layout) Required() []string {
-	dirs := []string{DirPostings, DirApplied, DirManual, DirResumes,
-		DirCoverLetters, DirEmails, DirReviews, DirHistory}
+	dirs := []string{
+		DirPostings,
+		DirApplied,
+		DirManual,
+		DirResumes,
+		DirCoverLetters,
+		DirEmails,
+		DirReviews,
+		DirFindings,
+		DirHistory,
+	}
 	out := make([]string, 0, len(dirs)+1)
 	for _, d := range dirs {
 		out = append(out, l.Dir(d))

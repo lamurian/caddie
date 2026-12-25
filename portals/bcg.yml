@@ -18,6 +18,11 @@ fields:
   location: location
 detail_url: https://careers.bcg.com/global/en/job/{id}/{slug}
 ats: phenom
+# Official pages, loaded 2026-12-25 (ADR 0034): the firm and its newsroom
+# (revenue is announced there). BCG is private and publishes no budget.
+research:
+  - https://www.bcg.com/about/overview
+  - https://www.bcg.com/about/corporate-newsroom
 notes: >-
   careers.bcg.com is a Phenom People site. The search-results page embeds
   only its first 10 openings in a phApp.ddo script and fills the list with

@@ -30,6 +30,10 @@ Agents also invent facts, and not every harness has a web search.
 - `portals/<org>.yml` gains an optional `research:` list of official pages
   (budget, annual report, newsroom). Every harness starts from these, with
   or without a web search of its own.
+- A portal whose terms forbid automated collection sets `no_fetch: true`
+  and lists no `research:` pages. `finding add` does not request a source
+  on its domain or subdomains: exit 7, nothing stored, and the user reads
+  the page (PRD §3).
 - Findings describe organisations. Never store facts about named private
   individuals, such as an interviewer's personal life.
 

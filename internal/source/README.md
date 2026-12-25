@@ -24,6 +24,7 @@ The job boards behind `caddie search` and the fetcher behind
 | `portal.go` | `portalSource`: one GET/POST per portal, items → `Job`; `PortalOrgs`, `--source portal[:<org>]` |
 | `portal_pages.go` | `pages`/`page_size` validation and the paged fetch: `{page}` = 1, 2… or `{offset}` = 0, `page_size`…, stop at a page with nothing new (ADR 0028, 0030) |
 | `portal_deadline.go` | `deadline_tz` validation and timestamp → posted-zone date (ADR 0029) |
+| `portal_nofetch.go` | `no_fetch` validation and `NoFetchDomains`, the sites `finding add` never requests (ADR 0034) |
 | `portal_headers.go` | `headers` validation: no credentials, `User-Agent`, transport headers or CR/LF |
 | `portal_match.go` | `LoadAllPortals`, `PortalFor` a URL, `PortalJobID`, `SourceOf` a Job ID |
 
