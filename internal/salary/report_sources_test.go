@@ -82,7 +82,7 @@ func TestBuildOverrides(t *testing.T) {
 		t.Errorf("got %q, %+v", kinds(r), r.Job)
 	}
 	for _, in := range []Input{{Country: "Holland"}, {ISCO: "two"}} {
-		in.Posting, in.Today, in.ScaleDir = p, "2026-12-25", "../../pay-scales"
+		in.Posting, in.Today, in.ScaleDir = p, "2026-12-25", testScales
 		if _, err := Build(context.Background(), in); !errors.Is(err, ErrInput) {
 			t.Errorf("%+v: %v", in, err)
 		}

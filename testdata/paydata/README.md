@@ -13,6 +13,12 @@ The Eurostat files are real API responses (public statistics, no personal
 data), recorded 2026-12-25 with the URLs the client builds, with labels and
 `extension` metadata trimmed off. Their values are as returned.
 
+**Source: Eurostat** (© European Union), Structure of Earnings Survey,
+`earn_ses22_49` and `earn_ses_annual`. Reuse is authorised with the source
+acknowledged and changes stated
+(<https://ec.europa.eu/eurostat/help/copyright-notice>); the change here is the
+trimming. Eurostat is not responsible for this use.
+
 The Adzuna files are **not recordings**: they follow the response shape in
 Adzuna's documentation and were never checked against the live API, which
 needs a key.

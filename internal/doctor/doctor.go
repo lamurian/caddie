@@ -3,12 +3,15 @@ package doctor
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/document"
 	"github.com/lamurian/caddie/internal/memory"
 	"github.com/lamurian/caddie/internal/profile"
+	"github.com/lamurian/caddie/internal/salary"
+	"github.com/lamurian/caddie/internal/scales"
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
@@ -68,6 +71,7 @@ func Run(opts Options) Report {
 	checkHistory(&r, layout)
 	checkQuarto(&r, opts, cfg.QuartoBin)
 	checkPDFToText(&r, opts)
+	checkPayScales(&r, layout)
 	return r
 }
 
@@ -111,12 +115,27 @@ func checkHistory(r *Report, l workspace.Layout) {
 	r.add("history", StatusOK, "%s parsed: %d sections for %s", l.History(), len(p.Sections), p.Identity.Name)
 }
 
-// checkPDFToText warns when pdftotext is missing: only linked PDFs need it.
+// checkPayScales warns while no official scale is downloaded: without one,
+// `caddie salary` has no pay scale figure.
+func checkPayScales(r *Report, l workspace.Layout) {
+	set := scales.Set{Recipes: l.Dir(salary.RecipeDir), Dir: filepath.Join(l.State, salary.FetchedDir)}
+	have, published, err := set.Downloaded()
+	switch {
+	case err != nil:
+		r.add("pay_scales", StatusWarn, "%v", err)
+	case have == 0:
+		r.add("pay_scales", StatusWarn, "no official pay scale is downloaded: run caddie scales fetch")
+	default:
+		r.add("pay_scales", StatusOK, "%d of %d official scales downloaded", have, published)
+	}
+}
+
+// checkPDFToText warns when pdftotext is missing: only PDFs need it.
 func checkPDFToText(r *Report, opts Options) {
 	path, err := opts.LookPath("pdftotext")
 	if err != nil {
-		r.add("pdftotext", StatusWarn, "not found on PATH; linked PDFs are listed as not read "+
-			"(install poppler-utils)")
+		r.add("pdftotext", StatusWarn, "not found on PATH; linked PDFs are not read and most pay "+
+			"scales cannot be fetched (install poppler-utils)")
 		return
 	}
 	r.add("pdftotext", StatusOK, "found at %s", path)

@@ -1,0 +1,49 @@
+# Downloaded by `caddie scales fetch` from the organisation's own documents,
+# for your personal use. Do not publish or redistribute it (ADR 0043).
+name: Asian Development Bank, local staff at headquarters
+source: https://www.adb.org/sites/default/files/page/1/adb-hq-local-staff-salary-structure-2026.pdf
+effective: "2026-01-01"
+fetched_at: "2026-12-25"
+note: 'Headquarters (Manila) only. Gross salaries. Some countries tax the ADB salary of their own citizens or nationals (https://www.adb.org/work-with-us/careers/what-we-offer): check your own tax position.'
+currency: PHP
+period: year
+basis: gross
+applies_to: [local-staff, national-staff, administrative-staff]
+excludes: [consultancy, individual-contractor, internship, secondment, temporary, international-staff]
+grades:
+  TL1:
+    min: 1000000
+    mid: 1200000
+    max: 1400000
+  TL2:
+    min: 1100000
+    mid: 1300000
+    max: 1500000
+  TL3:
+    min: 1200000
+    mid: 1400000
+    max: 1600000
+  TL4:
+    min: 1300000
+    mid: 1500000
+    max: 1700000
+  TL5:
+    min: 1400000
+    mid: 1600000
+    max: 1800000
+  TL6:
+    min: 1500000
+    mid: 1700000
+    max: 1900000
+  TL7:
+    min: 1600000
+    mid: 1800000
+    max: 2000000
+  TL8:
+    min: 1700000
+    mid: 1900000
+    max: 2100000
+stations:
+  covers: Manila
+  places: [Manila, Mandaluyong, ADB Headquarters, Asian Development Bank Headquarters]
+  broader: [Headquarters, Philippines]

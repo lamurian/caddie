@@ -58,6 +58,7 @@ Do every step in [`fit-table.md`](fit-table.md). It ends with `caddie fit`.
 ```sh
 caddie salary <slug>
 ```
+If `missing` names `caddie scales fetch`, run that command, then `salary` again.
 If `missing` asks for `--country` or `--isco` and the posting makes it clear,
 rerun with `--country <two letters>` or `--isco <code>` (1 manager,
 2 professional, 3 technician, 4 clerk). No figure is fine.

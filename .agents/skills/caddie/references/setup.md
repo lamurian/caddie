@@ -31,7 +31,10 @@ Run `caddie validate`.
 ## 4. Confirm
 
 1. `caddie validate` must exit 0.
-2. `caddie doctor`: show each `fail` line and stop. `warn` is fine.
-3. No `history/about.md`: ask the user to add their history first
+2. Run `caddie scales fetch` once: it downloads the official pay scales to
+   this machine, for the user's own use. Show the `reason` of any that failed,
+   and go on.
+3. `caddie doctor`: show each `fail` line and stop. `warn` is fine.
+4. No `history/about.md`: ask the user to add their history first
    ([`history/README.md`](../../../../history/README.md)). Without it no
    fit or document can be made.

@@ -115,7 +115,8 @@ func TestMissingToolsAreWarnings(t *testing.T) {
 	for _, c := range r.Checks {
 		names = append(names, c.Name)
 	}
-	want := []string{"config", "workspace", "preferences", "answers", "history", "quarto", "pdftotext"}
+	want := []string{"config", "workspace", "preferences", "answers", "history", "quarto", "pdftotext",
+		"pay_scales"}
 	if !slices.Equal(names, want) {
 		t.Errorf("checks %q, want %q", names, want)
 	}
@@ -154,6 +155,30 @@ func TestBadConfigStops(t *testing.T) {
 	r := Run(Options{DotEnv: dotenv, Lookup: func(string) (string, bool) { return "", false }})
 	if r.OK || len(r.Checks) != 1 || status(r, "config").Status != StatusFail {
 		t.Errorf("got %+v", r)
+	}
+}
+
+// Doctor warns until a scale is downloaded, and never fails for it.
+func TestPayScalesCheck(t *testing.T) {
+	root := newWorkspace(t, minimalPrefs, nil)
+	for to, from := range map[string]string{"pay-scales": "../../pay-scales", ".caddie": ""} {
+		if from != "" {
+			if err := os.CopyFS(filepath.Join(root, to), os.DirFS(from)); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	r := run(root, true)
+	if c := status(r, "pay_scales"); !r.OK || c.Status != StatusWarn ||
+		!strings.Contains(c.Message, "caddie scales fetch") {
+		t.Errorf("nothing downloaded: %+v", c)
+	}
+	dir := filepath.Join(root, ".caddie", "pay-scales")
+	if err := os.CopyFS(dir, os.DirFS("../../testdata/scales/fetched")); err != nil {
+		t.Fatal(err)
+	}
+	if c := status(run(root, true), "pay_scales"); c.Status != StatusOK || !strings.Contains(c.Message, "4 of 4") {
+		t.Errorf("downloaded: %+v", c)
 	}
 }
 

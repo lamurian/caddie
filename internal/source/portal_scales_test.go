@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-// Every scale a shipped portal names exists, and the organisations with a
-// pay-scale file name it.
+// Every scale a shipped portal names has a recipe, and the organisations with
+// a recipe name it.
 func TestPortalPayScales(t *testing.T) {
 	portals, err := LoadAllPortals("../../portals")
 	if err != nil {
@@ -17,7 +17,7 @@ func TestPortalPayScales(t *testing.T) {
 	got := map[string]string{}
 	for _, p := range portals {
 		for _, name := range p.PayScales {
-			if _, err := os.Stat("../../pay-scales/" + name + ".yml"); err != nil {
+			if _, err := os.Stat("../../pay-scales/sources/" + name + ".yml"); err != nil {
 				t.Errorf("%s: %v", p.Org, err)
 			}
 		}

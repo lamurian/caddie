@@ -20,6 +20,9 @@ const (
 	testSlug = "health-data-lead-at-globex-institute"
 	today    = "2026-10-28"
 	fixtures = "../../testdata/briefing/"
+	// The shipped recipes and fictional fetched scales.
+	testRecipes = "../../pay-scales/sources"
+	testScales  = "../../testdata/scales/fetched"
 )
 
 // offline answers every request with 404: no test touches the network.

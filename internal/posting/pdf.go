@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"strconv"
 	"time"
 )
 
@@ -20,11 +21,17 @@ type PDFText func(ctx context.Context, pdf []byte) (string, error)
 
 // PDFToText runs the pdftotext at bin, without a shell, with the PDF on its
 // standard input.
-func PDFToText(bin string) PDFText {
+func PDFToText(bin string) PDFText { return pdfToText(bin, pdfPages) }
+
+// PDFToTextUpTo is PDFToText for a known document that is longer than a
+// linked page is read: it reads at most pages pages.
+func PDFToTextUpTo(bin string, pages int) PDFText { return pdfToText(bin, strconv.Itoa(pages)) }
+
+func pdfToText(bin, pages string) PDFText {
 	return func(ctx context.Context, pdf []byte) (string, error) {
 		ctx, cancel := context.WithTimeout(ctx, pdfTimeout)
 		defer cancel()
-		cmd := exec.CommandContext(ctx, bin, "-q", "-layout", "-enc", "UTF-8", "-l", pdfPages, "-", "-")
+		cmd := exec.CommandContext(ctx, bin, "-q", "-layout", "-enc", "UTF-8", "-l", pages, "-", "-")
 		cmd.Stdin = bytes.NewReader(pdf)
 		cmd.WaitDelay = time.Second
 		out := &capped{left: pdfOutput}

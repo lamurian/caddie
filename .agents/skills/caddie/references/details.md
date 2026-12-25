@@ -30,6 +30,7 @@ percentage. The user says a line is wrong: if they have experience that
 ```sh
 caddie salary <slug>
 ```
+If `missing` names `caddie scales fetch`, run that command, then `salary` again.
 For each entry of `figures`, show source, grade, year or date, currency, period,
 gross or net (empty: "not stated"), range, mean and median if present, sample
 size, `estimated`, `conditional` and every warning. Then each `missing`

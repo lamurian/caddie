@@ -58,14 +58,23 @@ func post(title, company, portal, location, grade, contract string) workspace.Po
 	return p
 }
 
-// build runs Build with the shipped scales and portals.
+// The shipped recipes and portals, and fictional fetched scales.
+const (
+	testScales  = "../../testdata/scales/fetched"
+	testRecipes = "../../pay-scales/sources"
+)
+
+// build runs Build with them; in may name another ScaleDir.
 func build(t *testing.T, in Input) Report {
 	t.Helper()
 	portals, err := source.LoadAllPortals("../../portals")
 	if err != nil {
 		t.Fatal(err)
 	}
-	in.Today, in.ScaleDir, in.Portals = "2026-12-25", "../../pay-scales", portals
+	in.Today, in.RecipeDir, in.Portals = "2026-12-25", testRecipes, portals
+	if in.ScaleDir == "" {
+		in.ScaleDir = testScales
+	}
 	if in.Client == nil {
 		in.Client = web(t, nil)
 	}

@@ -19,6 +19,7 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 | [`document`](document/README.md) | `Verify`, `Keywords`, `Render` (Quarto) + verified hashes | §6.2–6.3 |
 | [`similar`](similar/README.md) | Openings like a saved posting: sources, score, availability (ADR 0037) | §6.6 |
 | [`salary`](salary/README.md) | Pay scales and the sourced pay report behind `caddie salary` | §12.11 |
+| [`scales`](scales/README.md) | `caddie scales`: downloads the official pay scales (ADR 0043) | §12.11 |
 | [`setup`](setup/README.md) | First run: setup questions, `preferences.yml`/`answers.yml` writing and checks | §12.5, §12.7 |
 | [`outcome`](outcome/README.md) | `.caddie/outcomes.jsonl`: order rules, archive on `applied`, counts (ADR 0035) | §6.5, §12.10 |
 | [`briefing`](briefing/README.md) | `briefings/<slug>.md`: verdict rules, page, agent slots (ADR 0039) | §6.2 |
@@ -32,7 +33,8 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 `profile` and `memory`; `posting` also uses `source`, `workspace` and
 `availability` (which uses only `source`);
 `document` also uses `workspace` (for `Slug` in PDF names).
-`doctor` may use every package it checks. `source` uses only `config`,
+`doctor` may use every package it checks.
+`scales` uses `salary`, `source` and `posting` (the `pdftotext` runner). `source` uses only `config`,
 returns plain structs and never touches the filesystem layout; `memory`
 stores `source.Job` values in its search cache. `setup` uses `config` and
 `memory`; `fit` uses only `profile`; `salary` uses `paydata`, `source` and

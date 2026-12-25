@@ -52,12 +52,12 @@ application form. Full spec: [`PROPOSAL.md`](PROPOSAL.md) (the PRD).
 |------|---------|-------|
 | `cmd/` | CLI entry point (`cmd/caddie`), exit codes | [README](cmd/README.md), [caddie](cmd/caddie/README.md) |
 | `cmd/harnesscheck/` | Development tool of the harness check, over `internal/harness` | [README](cmd/harnesscheck/README.md) |
-| `internal/` | All Go packages: config, workspace, profile, doctor, posting, availability, source, memory, document, setup, fit, salary, finding, paydata, outcome, similar | [README](internal/README.md); one per package |
+| `internal/` | All Go packages: config, workspace, profile, doctor, posting, availability, source, memory, document, setup, fit, salary, scales, finding, paydata, outcome, similar | [README](internal/README.md); one per package |
 | `.agents/skills/` | The Agent Skill the agent loads (`.agents/skills/caddie/SKILL.md`), found automatically ([ADR 0025](docs/adr/0025-skill-in-agents-dir.md)) | [.agents](.agents/README.md), [skills](.agents/skills/README.md), [caddie](.agents/skills/caddie/README.md), [references](.agents/skills/caddie/references/README.md) |
 | `schemas/` | JSON Schemas for `preferences.yml` and `answers.yml` ([ADR 0032](docs/adr/0032-setup-init-and-schemas.md)) | [README](schemas/README.md) |
 | `templates/` | Quarto templates for resume and cover letter | [README](templates/README.md) |
 | `portals/` | Per-organisation portal adapter configs | [README](portals/README.md) |
-| `pay-scales/` | Official pay scales with source and date ([ADR 0036](docs/adr/0036-salary-sources.md)) | [README](pay-scales/README.md) |
+| `pay-scales/` | Recipes for the official pay scales, no figures; downloads go to `.caddie/` ([ADR 0043](docs/adr/0043-pay-scales-not-tracked.md)) | [README](pay-scales/README.md) |
 | `testdata/` | Fictional fixtures and golden files | [README](testdata/README.md); one per subdirectory |
 | `history/` | The user's career history (tracked, public) | [README](history/README.md) |
 | `docs/adr/` | Architecture decision records | [README](docs/adr/README.md) |
@@ -83,7 +83,7 @@ nothing else in it is ever committed
 | `reviews/` | User-maintained `reviews/<company>.md` | [reviews](reviews/README.md) |
 | `findings/` | Sourced employer facts `<company>.md`, written by `caddie` only | [findings](findings/README.md) |
 | `briefings/` | One-page briefings `<slug>.md`, written by `caddie brief` | [briefings](briefings/README.md) |
-| `.caddie/` | `seen.jsonl`, `outcomes.jsonl`, `verified/`, `fit/`, `salary/` (ignored entirely) | — |
+| `.caddie/` | `seen.jsonl`, `outcomes.jsonl`, `verified/`, `fit/`, `salary/`, downloaded `pay-scales/` (ignored entirely) | — |
 
 ## Configuration files
 

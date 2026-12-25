@@ -15,7 +15,7 @@ the message. A code not listed for a command is exit 9: report it.
 | 5 | Not found: no job posting at a URL, an unknown slug, a missing file, or no `fit` or `salary` result for `brief` | Check the URL, slug or path; run the command the message names |
 | 6 | Illegal posting status transition or outcome order | Do not edit `status` by hand; follow the workflow |
 | 7 | Refused by a safety rule: `posting save` of a closed job without `--force`; `render` on an unverified or edited draft; `finding add` with a quote not on the page; `brief` with slot text it cannot keep; a request to a private address or a `no_fetch` site | Never work around it; do only what the message or the workflow says |
-| 8 | External tool or network failure: HTTP or `quarto` | Run `caddie doctor`, retry once, then tell the user |
+| 8 | External tool or network failure: HTTP, `quarto`, or no pay scale could be fetched | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->
 
@@ -48,6 +48,9 @@ invalid `.env`; those are left out below unless something else causes them.
   `history/` or `answers.yml`; 5 not in `postings/`, or no table file.
 - `caddie salary <slug>`: 2 bad `--country` or `--isco`; 3 a portal or pay
   scale file; 4 the posting; 5 not in `postings/`. No figure is exit 0.
+- `caddie scales fetch [<scale>…]`: 3 a recipe; 5 unknown scale name; 8 every
+  scale tried failed. One failure among several is exit 0: show its `reason`.
+  `caddie scales list`: 3 a recipe.
 - `caddie brief <slug>`: 3 preferences or a portal; 4 the posting, a saved
   result or a findings file; 5 no `fit` or
   `salary` result (run the command named), or not in `postings/`; 7 a slot it

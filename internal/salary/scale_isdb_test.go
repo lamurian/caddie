@@ -11,7 +11,7 @@ const isdbChecked = "https://careers.isdb.org/content/Why-work-for-IsDB/?locale=
 
 func loadIsDBScale(t *testing.T) *Scale {
 	t.Helper()
-	s, err := Load("../../pay-scales", "islamic-development-bank")
+	s, err := LoadRecipe(testRecipes, "islamic-development-bank")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -30,7 +30,7 @@ func TestCoverage(t *testing.T) {
 		{"un-common-system", "Anywhere", nil, false},
 	}
 	for _, c := range cases {
-		s, err := Load("../../pay-scales", c.scale)
+		s, err := Load(testScales, c.scale)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -70,7 +70,7 @@ func TestExcludedKinds(t *testing.T) {
 		{"asian-development-bank", "temporary", "", true},
 	}
 	for _, c := range cases {
-		s, err := Load("../../pay-scales", c.scale)
+		s, err := Load(testScales, c.scale)
 		if err != nil {
 			t.Fatal(err)
 		}

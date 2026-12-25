@@ -42,7 +42,8 @@ func cmdSalary(args []string, e env) error {
 		return err
 	}
 	report, err := salary.Build(context.Background(), salary.Input{
-		Posting: posting, Today: e.today(), ScaleDir: layout.Dir(salary.Dir), Portals: portals,
+		Posting: posting, Today: e.today(), ScaleDir: filepath.Join(layout.State, salary.FetchedDir),
+		RecipeDir: layout.Dir(salary.RecipeDir), Portals: portals,
 		Client: e.client, AdzunaID: cfg.AdzunaAppID, AdzunaKey: cfg.AdzunaAppKey,
 		Country: *country, ISCO: *isco,
 	})

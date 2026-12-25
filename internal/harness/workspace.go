@@ -117,6 +117,13 @@ func fill(repo, ws string) error {
 			return err
 		}
 	}
+	// Fictional pay scales where `caddie scales fetch` puts the real ones,
+	// so a run needs no network.
+	err := copyTree(filepath.Join(repo, "testdata", "scales", "fetched"),
+		filepath.Join(ws, ".caddie", "pay-scales"))
+	if err != nil {
+		return err
+	}
 	// The fictional history only: never the repository's history/.
 	return copyTree(filepath.Join(repo, "testdata", "history"), filepath.Join(ws, "history"))
 }

@@ -41,6 +41,7 @@ var commands = map[string]command{
 	"keywords":   cmdKeywords,
 	"fit":        cmdFit,
 	"salary":     cmdSalary,
+	"scales":     cmdScales,
 	"brief":      cmdBrief,
 	"render":     cmdRender,
 	"outcome":    cmdOutcome,
@@ -84,6 +85,8 @@ Commands:
   fit <slug> --table <file|->         check evidence in history/, compute the bands
   salary <slug> [--country cc] [--isco code]
                                       pay from the posting, scales, adverts and survey
+  scales fetch [<scale>…] | list      download the official pay scales for your own
+                                      use, or say which are downloaded
   brief <slug>                        write the one-page briefing, ending in a verdict
   render resume|cover-letter <slug> [--json]
                                       verified draft to PDF

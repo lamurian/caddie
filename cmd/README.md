@@ -14,8 +14,8 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 ## Subcommands
 
 `init`, `validate`, `doctor`, `profile`, `posting`, `finding`, `fit`, `salary`,
-`brief`, `answers`, `verify`, `keywords`, `render`, `outcome`, `follow-ups`,
-`similar`, `seen`. Syntax, flags and behaviour of each, grouped by workflow:
+`scales`, `brief`, `answers`, `verify`, `keywords`, `render`, `outcome`,
+`follow-ups`, `similar`, `seen`. Syntax, flags and behaviour of each, grouped by workflow:
 [`cmd/caddie/README.md`](caddie/README.md). `caddie help` prints the same list.
 
 ## Exit codes
@@ -35,7 +35,7 @@ Defined in `cmd/caddie/exit.go`, the contract of
 | 5 | Not found: no job posting at a URL, an unknown slug, a missing file, or no `fit` or `salary` result for `brief` | Check the URL, slug or path; run the command the message names |
 | 6 | Illegal posting status transition or outcome order | Do not edit `status` by hand; follow the workflow |
 | 7 | Refused by a safety rule: `posting save` of a closed job without `--force`; `render` on an unverified or edited draft; `finding add` with a quote not on the page; `brief` with slot text it cannot keep; a request to a private address or a `no_fetch` site | Never work around it; do only what the message or the workflow says |
-| 8 | External tool or network failure: HTTP or `quarto` | Run `caddie doctor`, retry once, then tell the user |
+| 8 | External tool or network failure: HTTP, `quarto`, or no pay scale could be fetched | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->
 

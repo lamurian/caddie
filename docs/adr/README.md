@@ -49,6 +49,7 @@ accepted ADR without superseding it.
 | [0040](0040-posting-fields.md) | Fields a job page shows are read, never guessed | §6.1, §12.3 |
 | [0041](0041-status-and-outcomes.md) | Posting status: applied from any open state, outcomes logged | §6.5, §12.3 |
 | [0042](0042-duty-stations.md) | Placing a duty station, and saying when it is not placed | §12.11, D25 |
+| [0043](0043-pay-scales-not-tracked.md) | Pay figures are downloaded by the user, never tracked | §7, §12.11, D25 |
 
 ## Writing a new ADR
 
