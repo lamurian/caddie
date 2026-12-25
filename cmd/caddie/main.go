@@ -41,6 +41,7 @@ var commands = map[string]command{
 	"answers":    cmdAnswers,
 	"verify":     cmdVerify,
 	"keywords":   cmdKeywords,
+	"fit":        cmdFit,
 	"render":     cmdRender,
 	"browse":     cmdBrowse,
 	"move":       cmdMove,
@@ -72,6 +73,7 @@ Commands:
   verify <doc.md> [--json]            trace every claim of a draft to history/ and answers
   keywords <posting.md> <doc.md> [--json]
                                       keyword coverage of a draft against a posting
+  fit <slug> --table <file|->         check evidence in history/, compute the bands
   render resume|cover-letter <slug> [--json]
                                       verified draft to PDF, copied to handoff/
   browse <session> <agent-browser args…>

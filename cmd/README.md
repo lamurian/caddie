@@ -40,6 +40,9 @@ exit 4); `init [--questions] [--answers <file|->]` and
 [ADR 0032](../docs/adr/0032-setup-init-and-schemas.md)). Flags may
 come before or after arguments. A malformed `answers.yml` is exit 4; an
 unknown `--for` slug or a missing file is exit 5.
+`fit <slug> --table <file|->` (phase 11,
+[ADR 0035](../docs/adr/0035-fit-bands-and-outcomes.md); a malformed table is
+exit 4, a slug not in `postings/` exit 5).
 
 ## Exit codes
 
