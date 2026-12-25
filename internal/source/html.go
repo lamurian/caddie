@@ -106,7 +106,7 @@ func (w *walker) text(s string) {
 func (w *walker) element(n *html.Node) {
 	tag := n.DataAtom
 	switch {
-	case skipped[tag]:
+	case skipped[tag], tag == atom.Tr && emptyField(n):
 		return
 	case tag == atom.Br:
 		w.flush()
@@ -114,6 +114,9 @@ func (w *walker) element(n *html.Node) {
 		w.bold++
 		w.children(n)
 		w.bold--
+	case tag == atom.Td || tag == atom.Th:
+		w.buf.WriteString(" ") // cells of a row are separate words
+		w.children(n)
 	case headings[tag]:
 		w.flush()
 		w.headingTags++
@@ -153,4 +156,11 @@ func (w *walker) flush() {
 		text = strings.TrimSpace(strings.TrimSuffix(text, ":"))
 	}
 	w.blocks = append(w.blocks, Block{Kind: kind, Text: text})
+}
+
+// emptyField reports a table row that is a "Label:" with nothing after it.
+func emptyField(tr *html.Node) bool {
+	c := cells(tr)
+	return len(c) == 2 && strings.HasSuffix(strings.TrimSpace(nodeText(c[0])), ":") &&
+		strings.TrimSpace(nodeText(c[1])) == ""
 }

@@ -47,9 +47,12 @@ func SaveText(in Text, o Options) (Result, error) {
 	if avail.Status == availability.Closed && !o.Force {
 		return Result{}, fmt.Errorf("%w: %s (--force saves it anyway)", ErrClosed, avail.Evidence)
 	}
-	d := draft{job: job, url: in.URL, grade: statedGrade(job.Title, text), avail: avail, secs: secs}
+	// A grade in the title is read before the "Grade:" line.
+	job.Grade = firstSet(source.TitleGrade(job.Title), job.Grade)
+	d := draft{job: job, url: in.URL, avail: avail, secs: secs}
 	if portal, _, ok := source.PortalFor(o.Portals, in.URL); ok {
 		d.ats = portal.ATS
+		d.job.Location = portal.Expand(job.Location, text)
 	}
 	return o.create(d)
 }
@@ -99,7 +102,8 @@ func (o Options) findPasted(j source.Job, secs Sections) (Result, workspace.Post
 			p, body, err := workspace.ParsePosting(path, data)
 			if err == nil && p.URL == "" && p.Title == j.Title && p.Company == j.Company &&
 				bytes.Contains(body, []byte(secs.Markdown())) {
-				return Result{Slug: p.Slug, Path: path, Missing: []string{}, Linked: []LinkedPage{}}, p, true
+				return Result{Slug: p.Slug, Path: path, Missing: []string{}, NotStated: []string{},
+					Linked: []LinkedPage{}}, p, true
 			}
 		}
 	}

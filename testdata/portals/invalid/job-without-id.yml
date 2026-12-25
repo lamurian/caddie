@@ -1,0 +1,9 @@
+name: Example
+listing_url: https://careers.example.org/api
+json_path: data
+fields: {id: id, title: title}
+detail_url: https://careers.example.org/job/{id}
+ats: bespoke
+job:
+  url: https://careers.example.org/one
+  fields: {id: id, title: title, description: body}

@@ -16,6 +16,8 @@ portal tests through a fake HTTP client
 | `un/listing.json` | `portals/un.yml`'s API response (shape third-party verified, see its notes): `dutyStation[]`, a UTC `endDate` converted by `deadline_tz`, a null `endDate` |
 | `adb/listing.html` | `portals/adb.yml`'s Drupal listing: one table per group, suffixed header ids, an untitled row, an empty location, a closing date without `<time>` |
 | `isdb/listing.html` | `portals/isdb.yml`'s SuccessFactors search page: titles repeated in desktop/tablet/mobile sections, a relative `data-url`, a tile without Location |
+| `<org>/detail.html` (`adb`, `who`, `worldbank`, `isdb`) | A job page cut down to the markup `posting save` reads fields from: ADB's table, Taleo's script-filled form, Cornerstone's capitalised JSON-LD, SuccessFactors microdata |
+| `un/job.json`, `job-none.json`, `shell.html` | The UN list API searched for one job id (found and not), and the empty job page beside it |
 | `bcg/listing.json` | `portals/bcg.yml`'s Phenom widgets response: `refineSearch.data.jobs[]`, an item without `location`, an untitled item |
 | `bcg/listing-2.json` | Its second page (`"from":500`): a repeat of a page-1 item (the unstable order) and one new item |
 | `bcg/detail-900201.html` | `portals/bcg.yml`'s job page, saved from its slugged link (`/job/<id>/<slug>`): `JobPosting` JSON-LD |

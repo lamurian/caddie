@@ -19,6 +19,8 @@ import (
 // (exit code 5 in the CLI).
 var ErrNoPosting = errors.New("no job posting found")
 
+const pasteAdvice = "open the page and paste its text with `caddie posting save --text <file> --url <url>`"
+
 // Options carries everything Save touches, so tests can fake it.
 type Options struct {
 	Layout workspace.Layout
@@ -42,6 +44,9 @@ type Result struct {
 	Created bool     `json:"created"`
 	Review  bool     `json:"review"`
 	Missing []string `json:"missing_sections"`
+	// NotStated are the fields the posting leaves empty: nothing stated
+	// them, or they could not be read. None is guessed.
+	NotStated []string `json:"missing_fields"`
 	// What the posting file says, so also set for one saved earlier.
 	Availability string `json:"availability"`
 	Evidence     string `json:"availability_evidence"`
@@ -61,7 +66,7 @@ func Save(ctx context.Context, rawURL string, o Options) (Result, error) {
 	if res, p, ok := findByURL(o.Layout, rawURL); ok {
 		return o.again(res, p, firstSet(portalID, source.ID(rawURL)), rawURL)
 	}
-	page, err := o.look(ctx, rawURL, "open the page and paste its text with `caddie posting save --text <file> --url <url>`")
+	page, err := o.look(ctx, rawURL, pasteAdvice)
 	if err != nil {
 		return Result{}, err
 	}
@@ -81,12 +86,19 @@ func Save(ctx context.Context, rawURL string, o Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	if d.Unreadable() {
+		return Result{}, fmt.Errorf("%w at %s: the page could not be read (it may need JavaScript, or the job "+
+			"may be gone): %s", ErrNoPosting, rawURL, pasteAdvice)
+	}
 	if job.Title == "" {
 		return Result{}, fmt.Errorf("%w at %s: the page states no job title", ErrNoPosting, rawURL)
 	}
 	// The listing may state a deadline the page does not.
 	job.Deadline = firstSet(job.Deadline, avail.Deadline)
 	secs := Extract(d.HTML, job.Title, fetchedTitle)
+	if isPortal {
+		job.Location = portal.Expand(job.Location, source.Text(d.HTML))
+	}
 	own := secs.Markdown()
 	linked := o.follow(ctx, d.Links, rawURL, newLineSet(own))
 	fillSalary(&job, len(source.StatedSalaries(own)) > 0, linked)
@@ -115,6 +127,9 @@ func (o Options) look(ctx context.Context, rawURL, advice string) (availability.
 	if errors.Is(err, source.ErrNoFetch) {
 		err = fmt.Errorf("%w: not requested: %s", err, advice)
 	}
+	if errors.Is(err, source.ErrFetch) {
+		err = fmt.Errorf("%w: the page could not be read: %s", err, advice)
+	}
 	return page, err
 }
 
@@ -125,6 +140,7 @@ func (o Options) again(res Result, p workspace.Posting, id, rawURL string) (Resu
 		return Result{}, err
 	}
 	res.ID, res.Availability, res.Evidence = j.ID, p.Availability, p.AvailabilityEvidence
+	res.NotStated = notStatedFields(p)
 	return res, o.Store.Record(memory.Entry{ID: j.ID, URL: rawURL, Title: p.Title,
 		Company: p.Company, Status: memory.Saved, At: o.Today})
 }
@@ -156,7 +172,7 @@ func (o Options) merge(j source.Job, rawURL string) (source.Job, error) {
 	j.Title, j.Company = firstSet(known.Title, j.Title), firstSet(known.Company, j.Company)
 	j.Location, j.WorkMode = firstSet(j.Location, known.Location), firstSet(j.WorkMode, known.WorkMode)
 	j.Deadline = firstSet(j.Deadline, known.Deadline)
-	j.Contract = firstSet(j.Contract, known.Contract)
+	j.Contract, j.Grade = firstSet(j.Contract, known.Contract), firstSet(j.Grade, known.Grade)
 	if j.SalaryMin == 0 && known.SalaryMin > 0 {
 		j.SalaryMin, j.SalaryMax, j.SalaryCurrency, j.SalaryPeriod =
 			known.SalaryMin, known.SalaryMax, known.SalaryCurrency, known.SalaryPeriod
@@ -198,7 +214,8 @@ func frontmatter(j source.Job, slug, rawURL, today string) workspace.Posting {
 		Slug: slug, Title: j.Title, Company: j.Company, URL: rawURL, Source: j.Source,
 		Location: j.Location, WorkMode: j.WorkMode, SalaryMin: j.SalaryMin, SalaryMax: j.SalaryMax,
 		SalaryCurrency: j.SalaryCurrency, SalaryPeriod: j.SalaryPeriod, Deadline: j.Deadline,
-		Status: workspace.StatusSaved, SavedAt: today, Grade: source.Grade(j.Title), Contract: j.Contract,
+		Status: workspace.StatusSaved, SavedAt: today, Contract: j.Contract,
+		Grade: firstSet(j.Grade, source.TitleGrade(j.Title)),
 	}
 	if u, err := url.Parse(rawURL); err == nil {
 		p.ATSHost = strings.ToLower(u.Hostname())
@@ -209,6 +226,18 @@ func frontmatter(j source.Job, slug, rawURL, today string) workspace.Posting {
 		}
 	}
 	return p
+}
+
+// notStatedFields names the fields of p that are empty.
+func notStatedFields(p workspace.Posting) []string {
+	out := []string{}
+	for _, f := range [][2]string{{"location", p.Location}, {"grade", p.Grade},
+		{"contract", p.Contract}, {"deadline", p.Deadline}} {
+		if f[1] == "" {
+			out = append(out, f[0])
+		}
+	}
+	return out
 }
 
 // writeNew creates path, failing rather than overwriting an existing file.

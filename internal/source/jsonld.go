@@ -1,6 +1,7 @@
 package source
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -117,6 +118,32 @@ func ldSalary(m map[string]any) Salary {
 		s.Max = s.Min
 	}
 	return s
+}
+
+// ldNames are the schema.org names ldDetail reads. Some sites capitalise
+// them (the World Bank Group writes "Title").
+var ldNames = []string{"address", "addressCountry", "addressLocality", "addressRegion", "baseSalary",
+	"currency", "datePosted", "description", "employmentType", "hiringOrganization", "jobLocation",
+	"jobLocationType", "maxValue", "minValue", "name", "title", "unitText", "validThrough", "value"}
+
+// canonicalKeys rewrites the keys of ldNames to their schema.org spelling.
+func canonicalKeys(v any) any {
+	switch t := v.(type) {
+	case []any:
+		for i, x := range t {
+			t[i] = canonicalKeys(x)
+		}
+	case map[string]any:
+		out := make(map[string]any, len(t))
+		for k, x := range t {
+			if i := slices.IndexFunc(ldNames, func(n string) bool { return strings.EqualFold(n, k) }); i >= 0 {
+				k = ldNames[i]
+			}
+			out[k] = canonicalKeys(x)
+		}
+		return out
+	}
+	return v
 }
 
 func obj(v any) map[string]any {
