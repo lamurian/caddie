@@ -11,6 +11,7 @@ Official pay scales as tracked data, one `<scale>.yml` each, read by
 | `world-bank-group.yml` | World Bank Group, Washington DC, GA to GK, FY27, net USD |
 | `asian-development-bank.yml` | ADB international staff, net USD, 2026 |
 | `asian-development-bank-hq-local.yml` | ADB headquarters local staff, gross PHP, 2026 |
+| `islamic-development-bank.yml` | `unavailable`: IsDB publishes no scale (checked 2026-12-25) |
 
 ## Format
 

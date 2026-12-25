@@ -37,7 +37,7 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
       entry step for a grade and duty station. It warns after 15 months.
 
 ### 11.4 Pay scales: World Bank, 11.5 ADB, 11.6 IsDB (in this order)
-- [ ] Each has a scale file from an official source, or, where none is
+- [x] Each has a scale file from an official source, or, where none is
       published, a file saying so with the page that was checked. No figure
       comes from a secondary site.
 
