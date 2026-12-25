@@ -1,6 +1,6 @@
 # 11. Briefing
 
-- **Status:** Todo
+- **Status:** In progress
 - **PRD milestone:** M8
 
 ## Goal
@@ -23,9 +23,9 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
       accept `research:` and every portal lists its official pages.
 
 ### 11.2 Fit
-- [ ] `fit <slug> --table <file|->` follows ADR 0035 and PRD §12.10, prints
+- [x] `fit <slug> --table <file|->` follows ADR 0035 and PRD §12.10, prints
       JSON and saves it to `.caddie/fit/<slug>.json`.
-- [ ] Evidence must occur in `history/`, else the status becomes `missing`
+- [x] Evidence must occur in `history/`, else the status becomes `missing`
       and the output says so. Tests cover every band boundary, the
       dealbreaker cap and required needs.
 

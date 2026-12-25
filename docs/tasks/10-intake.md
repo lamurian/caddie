@@ -1,6 +1,6 @@
 # 10. Intake
 
-- **Status:** Todo
+- **Status:** In progress
 - **PRD milestone:** M7
 
 ## Goal

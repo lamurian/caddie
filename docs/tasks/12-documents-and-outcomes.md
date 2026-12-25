@@ -1,6 +1,6 @@
 # 12. Documents and outcomes
 
-- **Status:** Todo
+- **Status:** In progress
 - **PRD milestone:** M9
 
 ## Goal

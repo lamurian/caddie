@@ -15,10 +15,10 @@ M2, M3 and M4 each split in two.
 | 06 | [Browser sandbox](06-browser-sandbox.md) | M4 | Done |
 | 07 | [Apply and archive](07-apply-and-archive.md) | M4 | Done |
 | 08 | [Follow-through](08-follow-through.md) | M5 | Done |
-| 09 | [Navigator base](09-navigator-base.md) | M6 | In progress |
-| 10 | [Intake](10-intake.md) | M7 | Todo |
-| 11 | [Briefing](11-briefing.md) | M8 | Todo |
-| 12 | [Documents and outcomes](12-documents-and-outcomes.md) | M9 | Todo |
+| 09 | [Navigator base](09-navigator-base.md) | M6 | Done |
+| 10 | [Intake](10-intake.md) | M7 | In progress |
+| 11 | [Briefing](11-briefing.md) | M8 | In progress |
+| 12 | [Documents and outcomes](12-documents-and-outcomes.md) | M9 | In progress |
 | 13 | [Similar and consistency](13-similar-and-consistency.md) | M10 | Todo |
 
 Status values: `Todo` → `In progress` → `Done`. Update them in this table and
