@@ -6,7 +6,8 @@ Loads Caddie's settings ([PRD §12.7–12.8](../../PROPOSAL.md)).
   from the current directory, then real environment variables. Precedence is
   env var > `.env` > built-in defaults; an empty value falls back to the
   default. Defaults equal `.env.example` (a test checks this). A malformed
-  line is an error naming the file and line; an unknown key is an error too.
+  line is an error naming the file and line; an unknown key is an error too,
+  except the removed browser settings of v2, which are ignored.
 - **`preferences.yml`** (`preferences.go`): `LoadPreferences` parses it
   strictly (typos are errors; negative amounts and day counts too).
   `apply.require_gate` defaults to `true` when omitted.
@@ -24,5 +25,5 @@ exit code 3 ([ADR 0014](../../docs/adr/0014-cli-contract.md)).
   schema and, if users should be asked, `internal/setup`), the defaults
   here and a test, in the same change.
 - Never log or print secret values; never add a real value to a fixture.
-- Never let a default weaken the submit gate
-  ([ADR 0003](../../docs/adr/0003-human-submit-gate.md)).
+- Never let a default weaken the fidelity check
+  ([ADR 0004](../../docs/adr/0004-fidelity-check.md)).

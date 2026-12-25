@@ -13,7 +13,6 @@ The Agent Skill that Pi, Goose or any other agent loads to drive Caddie:
     ├── discover.md     # §6.1
     ├── tailor.md       # §6.2
     ├── cover-letter.md # §6.3 + interview guidance
-    ├── apply.md        # §6.4 + gate text + browser steps
     ├── follow-up.md    # §6.5
     └── exit-codes.md
 ```
@@ -32,12 +31,7 @@ These hard rules appear **verbatim** in `SKILL.md` (PRD §8.3):
 - Never add a claim that `caddie verify` cannot trace.
 - Run `caddie answers show` before asking the user anything; never re-ask a
   key that already exists.
-- Never click submit without the user replying `submit` after the screenshot.
-- Never enter or request a password in chat.
-- On a login wall, CAPTCHA, unsupported portal or unverifiable confirmation:
-  write the manual checklist, move the posting to `manual/`, stop.
-
-The gate message is also verbatim: `Form filled. Reply "submit" or "manual".`
+- Never send, submit or log in to anything for the user.
 
 ## Contributing
 

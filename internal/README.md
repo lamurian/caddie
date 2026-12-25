@@ -15,7 +15,6 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 | [`source`](source/README.md) | Adapters: adzuna, remotive, arbeitnow, greenhouse, lever, portal | §7 |
 | [`memory`](memory/README.md) | `.caddie/seen.jsonl`, the last-search cache, `answers.yml` | §12.5 |
 | [`document`](document/README.md) | `Verify`, `Keywords`, `Render` (Quarto) + verified hashes | §6.2–6.3 |
-| [`browse`](browse/README.md) | agent-browser argv builder behind an `Exec` interface | §9 |
 | [`setup`](setup/README.md) | First run: setup questions, `preferences.yml`/`answers.yml` writing and checks | §12.5, §12.7 |
 
 ## Dependency direction
@@ -25,7 +24,7 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 `document` also uses `workspace` (for `Slug` in PDF names).
 `doctor` may use every package it checks. `source` uses only `config`,
 returns plain structs and never touches the filesystem layout; `memory`
-stores `source.Job` values in its search cache. `browse` depends only on `config`; `setup` uses `config` and `memory`. No cycles; no package
+stores `source.Job` values in its search cache. `setup` uses `config` and `memory`. No cycles; no package
 imports `cmd`.
 
 ## Conventions
@@ -34,7 +33,7 @@ imports `cmd`.
   and a `doc.go` package comment. Files
   under 300 lines (tests included). Split by concern, e.g.
   `source/adzuna.go`, `source/lever.go`.
-- External processes (`quarto`, `docker compose`, `agent-browser`) and HTTP
+- External processes (`quarto`) and HTTP
   go behind small interfaces so that tests can use fakes.
 - Errors carry enough context for the CLI to pick an exit code; define
   sentinel errors per package.

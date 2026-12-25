@@ -6,7 +6,7 @@ The Renovate config itself lives at the repo root in
 
 ```
 .github/
-└── workflows/ci.yml    # jobs `check` (mise run check) and `sandbox`
+└── workflows/ci.yml    # job `check` (mise run check)
 ```
 
 ## CI
@@ -14,22 +14,11 @@ The Renovate config itself lives at the repo root in
 - **`check`** installs the tools pinned in `mise.toml` with
   `jdx/mise-action` and runs `mise run check`, exactly what the pre-push
   hook runs. `main` must require this job: Renovate automerges on it.
-- **`sandbox`** proves the browser sandbox live (phase 06,
-  [ADR 0023](../docs/adr/0023-doctor-browser-stack.md)). It builds
-  `caddie`, copies `preferences.example.yml` to `preferences.yml` and the
-  fictional `testdata/history/*.md` (not `README.md`) into `history/` on
-  the ephemeral runner, never committed. It then runs
-  `docker compose -f docker/compose.yml up -d --build --wait` and
-  `./caddie doctor`, whose exit code is the verdict (stack up, proxy denies
-  `example.com` and allows `careers.who.int`, no published port). On
-  failure it dumps `docker compose logs`; it always runs `down -v`. It
-  needs outbound network, and an upstream outage of `careers.who.int`
-  turns it red.
 
 ## Renovate
 
-- Updates mise tools, Go modules, GitHub Actions (digest-pinned) and compose
-  images, weekly, 3 days after release. Vulnerability fixes go out at once.
+- Updates mise tools, Go modules and GitHub Actions (digest-pinned),
+  weekly, 3 days after release. Vulnerability fixes go out at once.
 - Every update automerges once `check` passes. The Dependency Dashboard
   issue lists pending and merged updates.
 - `renovate.json` is strict JSON (no comments); put notes in `description`.
@@ -39,7 +28,6 @@ The Renovate config itself lives at the repo root in
 ## Contributing
 
 - **Add a check** as a mise task in `mise.toml` and hook it into `check`;
-  never add raw steps to `check`, so CI and hooks stay identical. `sandbox`
-  is the exception: it needs Docker and the network, which hooks must not.
+  never add raw steps to `check`, so CI and hooks stay identical.
 - Pin every action to a full commit SHA with a version comment.
 - Run `actionlint` (or `mise run lint:actions`) after editing a workflow.

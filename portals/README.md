@@ -64,9 +64,7 @@ ignored. `salary` counts only with a currency or period ("USD 90,000",
 
 ## Hosts
 
-The hosts each config contacts, all on the browser's
-[`allowlist.conf`](../docker/proxy/README.md) with the apply hosts named
-below (`internal/source/allowlist_test.go` checks it).
+The hosts each config contacts, with the apply hosts named below.
 
 | Org | Hosts | Support | Notes |
 |-----|-------|---------|-------|
@@ -81,13 +79,14 @@ below (`internal/source/allowlist_test.go` checks it).
 
 Discovery-only portals set `js_rendered: true` (notice: "listing needs
 JavaScript") or `skip_reason`, which the notice quotes: bain's API refusal,
-mckinsey's terms. Browse `listing_url` by hand; `posting save` still
+mckinsey's terms. Read `listing_url` on the site yourself; `posting save` still
 recognises their job pages.
 
 ## Discovery, not application
 
-These portals usually need accounts, multi-page forms and CAPTCHAs, so
-applying normally ends in the **manual checklist**: the designed outcome.
+These portals usually need accounts, multi-page forms and CAPTCHAs. You
+apply there yourself; Caddie never fills in a form
+([ADR 0033](../docs/adr/0033-navigator-scope.md)).
 
 ## Contributing a portal
 
@@ -95,5 +94,5 @@ applying normally ends in the **manual checklist**: the designed outcome.
    `testdata/portals/<org>/`. Strip anything personal.
 2. Write `portals/<org>.yml` against the schema.
 3. Add a test that parses the fixture into the expected postings.
-4. List its hosts above and add them to `docker/proxy/allowlist.conf`.
+4. List its hosts above.
 5. Only scrape sites whose terms allow automated access (PRD §3).

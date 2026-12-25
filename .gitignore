@@ -8,8 +8,7 @@ answers.yml
 /caddie
 /dist/
 
-# browser data if ever bind-mounted
-docker/browser-profile/
+# saved browser sessions of v2 hold cookies
 *.state.json
 
 # generated artefacts

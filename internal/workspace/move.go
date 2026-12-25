@@ -24,7 +24,7 @@ type MoveOptions struct {
 	FollowUpDays int    // apply.follow_up_days; ≥ 0
 	ResumePDF    string // base name of the resume PDF (document.PDFName); "" = none
 	LetterPDF    string // base name of the cover-letter PDF; "" = none
-	TraceDir     string // host trace directory (<state>/trace); "" = none
+	TraceDir     string // trace directory (<state>/trace); "" = none
 }
 
 // MoveResult is what `caddie move` prints. Paths are workspace-relative and

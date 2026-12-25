@@ -7,7 +7,6 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"time"
 )
 
 // ErrConfig marks any configuration problem (exit code 3 in the CLI).
@@ -24,11 +23,6 @@ type Config struct {
 	Answers             string
 	StateDir            string
 	HandoffDir          string
-	BrowserMode         string
-	BrowserBin          string
-	ComposeFile         string
-	ComposeService      string
-	BrowseTimeout       time.Duration
 	QuartoBin           string
 	ResumeTemplate      string
 	CoverLetterTemplate string
@@ -45,11 +39,6 @@ var Defaults = map[string]string{
 	"CADDIE_ANSWERS":               "answers.yml",
 	"CADDIE_STATE_DIR":             ".caddie",
 	"CADDIE_HANDOFF_DIR":           "handoff",
-	"CADDIE_BROWSER_MODE":          "compose",
-	"CADDIE_BROWSER_BIN":           "agent-browser",
-	"CADDIE_COMPOSE_FILE":          "docker/compose.yml",
-	"CADDIE_COMPOSE_SERVICE":       "browser",
-	"CADDIE_BROWSE_TIMEOUT":        "60s",
 	"CADDIE_QUARTO_BIN":            "quarto",
 	"CADDIE_RESUME_TEMPLATE":       "templates/resume.qmd",
 	"CADDIE_COVER_LETTER_TEMPLATE": "templates/cover-letter.qmd",
@@ -59,10 +48,19 @@ var Defaults = map[string]string{
 	"CADDIE_LOG_FORMAT":            "text",
 }
 
+// removed are settings of earlier versions (the browser, ADR 0033). An old
+// .env may still hold them, so they are ignored rather than unknown.
+var removed = map[string]bool{
+	"CADDIE_BROWSER_MODE":    true,
+	"CADDIE_BROWSER_BIN":     true,
+	"CADDIE_COMPOSE_FILE":    true,
+	"CADDIE_COMPOSE_SERVICE": true,
+	"CADDIE_BROWSE_TIMEOUT":  true,
+}
+
 var allowed = map[string][]string{
-	"CADDIE_BROWSER_MODE": {"compose", "local"},
-	"CADDIE_LOG_LEVEL":    {"debug", "info", "warn", "error"},
-	"CADDIE_LOG_FORMAT":   {"text", "json"},
+	"CADDIE_LOG_LEVEL":  {"debug", "info", "warn", "error"},
+	"CADDIE_LOG_FORMAT": {"text", "json"},
 }
 
 // Load resolves every setting with the precedence env > .env > default.
@@ -93,7 +91,7 @@ func Load(dotenvPath string, lookup LookupFunc) (Config, error) {
 func checkKeys(path string, file map[string]string) error {
 	var unknown []string
 	for key := range file {
-		if _, ok := Defaults[key]; !ok && strings.HasPrefix(key, "CADDIE_") {
+		if _, ok := Defaults[key]; !ok && !removed[key] && strings.HasPrefix(key, "CADDIE_") {
 			unknown = append(unknown, key)
 		}
 	}
@@ -112,22 +110,12 @@ func fromValues(v map[string]string) (Config, error) {
 				ErrConfig, key, v[key], strings.Join(opts, "|"))
 		}
 	}
-	timeout, err := time.ParseDuration(v["CADDIE_BROWSE_TIMEOUT"])
-	if err != nil || timeout <= 0 {
-		return Config{}, fmt.Errorf("%w: CADDIE_BROWSE_TIMEOUT=%q is not a positive duration",
-			ErrConfig, v["CADDIE_BROWSE_TIMEOUT"])
-	}
 	return Config{
 		Workspace:           v["CADDIE_WORKSPACE"],
 		Preferences:         v["CADDIE_PREFERENCES"],
 		Answers:             v["CADDIE_ANSWERS"],
 		StateDir:            v["CADDIE_STATE_DIR"],
 		HandoffDir:          v["CADDIE_HANDOFF_DIR"],
-		BrowserMode:         v["CADDIE_BROWSER_MODE"],
-		BrowserBin:          v["CADDIE_BROWSER_BIN"],
-		ComposeFile:         v["CADDIE_COMPOSE_FILE"],
-		ComposeService:      v["CADDIE_COMPOSE_SERVICE"],
-		BrowseTimeout:       timeout,
 		QuartoBin:           v["CADDIE_QUARTO_BIN"],
 		ResumeTemplate:      v["CADDIE_RESUME_TEMPLATE"],
 		CoverLetterTemplate: v["CADDIE_COVER_LETTER_TEMPLATE"],

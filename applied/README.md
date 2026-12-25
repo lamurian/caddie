@@ -1,8 +1,7 @@
 # applied/
 
 Submitted applications. `caddie move <slug> applied` moves the posting
-together with its resume, cover letter (Markdown and PDF) and `trace/`
-screenshots, sets `applied_at` and `follow_up_after`, and clears
+together with its resume and cover letter (Markdown and PDF), sets `applied_at` and `follow_up_after`, and clears
 `handoff/`. `caddie follow-ups` reports entries past `follow_up_after`.
 
 ## Contributing

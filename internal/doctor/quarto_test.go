@@ -42,7 +42,7 @@ func quartoCheck(t *testing.T, found bool, q *fakeQuarto) (Check, Report) {
 	t.Helper()
 	tmp := t.TempDir()
 	t.Setenv("TMPDIR", tmp)
-	root := newWorkspace(t, gateOn, nil)
+	root := newWorkspace(t, minimalPrefs, nil)
 	r := Run(options(root, found, q))
 	if left, _ := os.ReadDir(tmp); len(left) > 0 {
 		t.Errorf("temp dir not removed: %v", left)
@@ -122,7 +122,7 @@ func TestQuartoReal(t *testing.T) {
 	}
 	tmp := t.TempDir()
 	t.Setenv("TMPDIR", tmp)
-	opts := options(newWorkspace(t, gateOn, nil), true, nil)
+	opts := options(newWorkspace(t, minimalPrefs, nil), true, nil)
 	opts.LookPath, opts.Quarto = exec.LookPath, nil
 	c := status(Run(opts), "quarto")
 	if c.Status != StatusOK || c.Message != "found at "+path+"; rendered a test PDF" {

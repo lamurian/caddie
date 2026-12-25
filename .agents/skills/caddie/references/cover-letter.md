@@ -84,5 +84,5 @@ Kind regards,
   means an earlier value was overwritten; tell the user.
 - `caddie answers list`: `{"answers":[…]}`, every answer in every scope,
   in file order. Use it when the user asks what is stored.
-- `caddie answers show --for <slug> --form` is for application forms
-  (apply phase): it hides `why_org`, `why_role` and `lead_story`.
+- `caddie answers show --for <slug> --form` is for application forms the
+  user fills in: it hides `why_org`, `why_role` and `lead_story`.
