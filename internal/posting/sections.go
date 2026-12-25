@@ -69,6 +69,19 @@ func classify(heading string) (int, bool) {
 // numbered matches a heading that starts with a list number.
 var numbered = regexp.MustCompile(`^\d{1,2}[.)]`)
 
+// typedBullet matches a list marker written as text, keeping the capital
+// of "-Experience". A dash otherwise counts only before a space, so
+// "-5 degrees" keeps its sign.
+var typedBullet = regexp.MustCompile(`^(?:[·•●○▪■◦‣➢✓\x{F0A7}\x{F0B7}]\s*|[-–—*]\s+|[-–—](\p{Lu}))`)
+
+// listed turns a line that starts with a typed bullet into a list item.
+func listed(b source.Block) source.Block {
+	if rest := typedBullet.ReplaceAllString(b.Text, "$1"); rest != "" && rest != b.Text {
+		return source.Block{Kind: source.Item, Text: rest}
+	}
+	return b
+}
+
 // Extract sorts description HTML into sections (ADR 0017). Text before the
 // first recognised heading, and after any heading no cue matches, belongs
 // to Description; but a heading with no text between it and a section's
@@ -78,6 +91,7 @@ func Extract(descHTML string, titles ...string) Sections {
 	var s Sections
 	o := outline{}
 	for _, b := range source.Blocks(descHTML) {
+		b = listed(b)
 		if b.Kind == source.Para && slices.Contains(plainHeadings, strings.ToLower(b.Text)) {
 			b.Kind = source.Heading
 		}

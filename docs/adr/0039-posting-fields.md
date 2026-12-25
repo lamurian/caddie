@@ -28,6 +28,8 @@ fields or wrote an empty posting.
 - **Sections:** a heading directly after a section's heading starts its
   sub-headings; some exact plain lines are headings ("Selection Criteria");
   a section holding only headings is missing.
+- A line starting with a typed bullet (`·`, `•`, `●`, a dash and the like)
+  is a list item.
 - A page with no posting text (none, or under 25 words with scripts) is
   refused (exit 5, or 8 when the job API failed) with advice to paste it.
 - `posting save` prints `missing_fields`: location, grade, contract and

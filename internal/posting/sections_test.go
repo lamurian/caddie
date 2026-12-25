@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"slices"
 	"testing"
+
+	"github.com/lamurian/caddie/internal/source"
 )
 
 func TestClassify(t *testing.T) {
@@ -52,5 +54,23 @@ func TestExtractSubHeadings(t *testing.T) {
 	}
 	if got := s.Missing(); !slices.Equal(got, []string{"Perks and benefits"}) {
 		t.Errorf("missing = %v", got)
+	}
+}
+
+// A marker typed as text makes a list item; a sign or a range does not.
+func TestExtractTypedBullets(t *testing.T) {
+	s := Extract(`<h2>Qualifications</h2><p>· A degree.<br>•&#9;French.</p><p>– Travel.</p>` +
+		`<p>-Experience.</p><p>-5 degrees is normal.</p><p>5 - 7 years.</p>`)
+	want := []source.Block{
+		{Kind: source.Heading, Text: "Qualifications"},
+		{Kind: source.Item, Text: "A degree."},
+		{Kind: source.Item, Text: "French."},
+		{Kind: source.Item, Text: "Travel."},
+		{Kind: source.Item, Text: "Experience."},
+		{Kind: source.Para, Text: "-5 degrees is normal."},
+		{Kind: source.Para, Text: "5 - 7 years."},
+	}
+	if !slices.Equal(s[Requirements], want) {
+		t.Errorf("requirements = %+v", s[Requirements])
 	}
 }
