@@ -17,18 +17,18 @@ PRD §6.1, §10, §12.3; ADRs [0033](../adr/0033-navigator-scope.md),
 
 ### 10.1 Availability
 
-- [ ] Postings carry `grade`, `contract`, `availability`,
+- [x] Postings carry `grade`, `contract`, `availability`,
       `availability_evidence` and `checked_at`; older postings still parse.
-- [ ] `posting save` sets them: `closed` on a past deadline, closing text
+- [x] `posting save` sets them: `closed` on a past deadline, closing text
       ("no longer accepting applications" and similar), or HTTP 404/410;
       `open` on a future deadline or a current entry in the employer's own
       listing or API; else `unconfirmed`. A job board's own `validThrough`
       never gives `open`.
-- [ ] A closed posting is refused (exit 7) with its evidence, unless
+- [x] A closed posting is refused (exit 7) with its evidence, unless
       `--force`.
-- [ ] `caddie posting check <slug>` re-checks and updates only these fields;
+- [x] `caddie posting check <slug>` re-checks and updates only these fields;
       a network failure changes nothing (exit 8).
-- [ ] The logic is a reusable function that `similar` (13.1) can call.
+- [x] The logic is a reusable function that `similar` (13.1) can call.
 
 ### 10.2 Pasted text and linked pages
 

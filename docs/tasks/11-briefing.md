@@ -16,10 +16,10 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
 ## Scope and Definition of Done
 
 ### 11.1 Findings
-- [ ] `finding add` and `finding show` follow ADR 0034: quote on the page →
+- [x] `finding add` and `finding show` follow ADR 0034: quote on the page →
       `checked`; quote absent → exit 7, nothing written; page unreachable →
       `unchecked`. Staleness is computed on read.
-- [ ] `findings/` exists like the other workspace directories; `portals/*.yml`
+- [x] `findings/` exists like the other workspace directories; `portals/*.yml`
       accept `research:` and every portal lists its official pages, except
       `no_fetch` ones, whose sources `finding add` refuses.
 
