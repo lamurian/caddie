@@ -1,5 +1,6 @@
 # McKinsey & Company careers (www.mckinsey.com, applications on Avature).
-# Search is skipped with a notice; `posting save` recognises job pages.
+# Search is skipped with a notice; `posting save --text --url` recognises job
+# pages, and nothing on this domain is ever requested.
 # Tests: internal/source/portal_mckinsey_test.go (no fixture: nothing is fetched).
 name: McKinsey & Company
 listing_url: https://www.mckinsey.com/careers/search-jobs
@@ -9,7 +10,7 @@ skip_reason: the terms forbid automated collection
 no_fetch: true
 # No `research:` list (ADR 0034): McKinsey's terms forbid automated
 # collection (see notes), so its pages must be read by hand and pasted, and
-# `finding add` refuses sources on mckinsey.com. Found by web search on
+# `finding add` and `posting save` refuse URLs on mckinsey.com. Found by web search on
 # 2026-12-25, not loaded: https://www.mckinsey.com/about-us/overview and
 # https://www.mckinsey.com/about-us/media
 notes: >-
@@ -21,7 +22,8 @@ notes: >-
   tostracker.app; www.mckinsey.com itself was unreachable). So this config
   calls nothing (PRD §3) and skips search via skip_reason (the search page
   also needs JavaScript). Read listing_url
-  yourself and give caddie posting save the job page URL.
+  yourself, then give caddie posting save --text the copied job text, with
+  --url the job page; caddie requests nothing on mckinsey.com.
   VERIFIED live 2026-11-03 with caddie's own user agent: www.mckinsey.com
   (Akamai) resets this container's connections, robots.txt included, so
   robots.txt is unknown. The Next.js search page reads its list from

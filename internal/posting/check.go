@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 
 	"github.com/lamurian/caddie/internal/availability"
 	"github.com/lamurian/caddie/internal/source"
@@ -45,21 +47,14 @@ func gone(page availability.Page, today string) error {
 
 // Check re-reads the posting postings/<slug>.md came from and updates only
 // availability, availability_evidence and checked_at. On a fetch failure
-// (source.ErrFetch) nothing is written.
+// (source.ErrFetch) or a refused URL nothing is written.
 func Check(ctx context.Context, slug string, o Options) (Checked, error) {
-	path := filepath.Join(o.Layout.Dir(workspace.DirPostings), slug+".md")
-	data, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return Checked{}, fmt.Errorf("%w: no %s.md in postings/", ErrNoPosting, slug)
-	}
+	o = o.guarded()
+	path, data, p, body, err := o.saved(slug)
 	if err != nil {
 		return Checked{}, err
 	}
-	p, _, err := workspace.ParsePosting(path, data)
-	if err != nil {
-		return Checked{}, err
-	}
-	res, err := o.recheck(ctx, p)
+	res, err := o.recheck(ctx, p, body)
 	if err != nil {
 		return Checked{}, err
 	}
@@ -71,17 +66,41 @@ func Check(ctx context.Context, slug string, o Options) (Checked, error) {
 		CheckedAt: o.Today}, writeFileAtomic(path, out)
 }
 
+// saved reads postings/<slug>.md.
+func (o Options) saved(slug string) (path string, data []byte, p workspace.Posting, body []byte, err error) {
+	path = filepath.Join(o.Layout.Dir(workspace.DirPostings), slug+".md")
+	if data, err = os.ReadFile(path); errors.Is(err, os.ErrNotExist) {
+		err = fmt.Errorf("%w: no %s.md in postings/", ErrNoPosting, slug)
+	}
+	if err == nil {
+		p, body, err = workspace.ParsePosting(path, data)
+	}
+	return path, data, p, body, err
+}
+
 // recheck answers for a saved posting. Its recorded deadline can only close
-// it; one without a URL has nothing else to read.
-func (o Options) recheck(ctx context.Context, p workspace.Posting) (availability.Result, error) {
+// it; one without a URL has only its own text to read.
+func (o Options) recheck(ctx context.Context, p workspace.Posting, body []byte) (availability.Result, error) {
 	job := source.Job{Source: p.Source, Title: p.Title, Company: p.Company, URL: p.URL}
 	if p.URL == "" {
-		return availability.Assess(availability.Input{Job: job, Known: p.Deadline, Today: o.Today}), nil
+		in := availability.Input{Job: job, Known: p.Deadline, Today: o.Today}
+		if p.Source == Pasted {
+			in.Pasted, in.Page = true, &availability.Page{Detail: source.Detail{Text: postingText(body)}}
+		}
+		return availability.Assess(in), nil
 	}
-	page, err := availability.Look(ctx, o.Client, o.Portals, p.URL)
+	page, err := o.look(ctx, p.URL, "open the page yourself; nothing was changed")
 	if err != nil {
 		return availability.Result{}, err
 	}
 	job.Deadline = page.Detail.Job.Deadline
 	return page.Assess(ctx, o.Client, job, p.Deadline, o.Today)
+}
+
+var marks = regexp.MustCompile(`(?m)^(?:- |\\)|\*\*`)
+
+// postingText is the posting's own four sections, without Markdown marks.
+func postingText(body []byte) string {
+	text, _, _ := strings.Cut(string(body), "\n## Reviews")
+	return marks.ReplaceAllString(text, "")
 }

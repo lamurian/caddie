@@ -12,7 +12,6 @@ Sourced facts about employers behind `caddie finding`
 | `add.go` | `Store.Add`: validate, fetch, check the quote, insert or refresh |
 | `match.go` | Normalisation and whole-word quote matching (at least five words) |
 | `fetch.go` | One GET of the source, visible text via `source.Text` |
-| `guard.go` | Refuses private, loopback and link-local addresses and `no_fetch` domains, redirects included |
 
 `Load(path, today)` is the read API: a missing file is an empty `File`, and
 every kind has a (possibly empty) slice. `Status` is `checked`, `unchecked`
@@ -23,12 +22,12 @@ non-text response such as a PDF, or a page with no visible text. Visible
 text means `source.Text`: scripts, styles, navigation and forms are dropped,
 but CSS-hidden text is not detected.
 
-`guard.go` checks names before each request and redirect but does not pin
-the resolved address, so it does not stop DNS rebinding.
+Private addresses and `no_fetch` domains are refused by `source.Guard` and
+the client of `source.NewClient`, redirects included (ADR 0033).
 
 ## Contributing
 
 - Never add a way to store a fact whose quote was not looked for.
-- Tests use a fake `Doer` or `http.Client` transport and replace `lookupIP`;
-  they never touch the network. Fixtures use fictional organisations.
+- Tests use a fake `Doer` or `http.Client` transport; they never touch the
+  network. Fixtures use fictional organisations.
 - A new kind needs PRD §12.9, ADR 0034 and `Kinds` changed together.

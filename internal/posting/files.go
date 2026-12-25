@@ -27,7 +27,7 @@ func findByURL(l workspace.Layout, rawURL string) (Result, workspace.Posting, bo
 			}
 			p, _, err := workspace.ParsePosting(path, data)
 			if err == nil && p.URL == rawURL {
-				return Result{Slug: p.Slug, Path: path, Missing: []string{}}, p, true
+				return Result{Slug: p.Slug, Path: path, Missing: []string{}, Linked: []LinkedPage{}}, p, true
 			}
 		}
 	}

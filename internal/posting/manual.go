@@ -80,7 +80,7 @@ func MergeManualSteps(body []byte, steps []string) ([]byte, Checklist, error) {
 	if lines[len(lines)-1] == "" {
 		lines = lines[:len(lines)-1]
 	}
-	start, end := findSection(lines)
+	start, end := findSection(lines, manualHeading)
 	if start < 0 {
 		list := Checklist{Steps: newSteps(clean), Added: len(clean)}
 		return appendSection(body, clean, eol), list, nil
@@ -114,14 +114,14 @@ func stepKey(s string) string { return strings.ToLower(strings.Join(strings.Fiel
 
 func trimEOL(line string) string { return strings.TrimRight(line, "\r\n") }
 
-// findSection returns the line range [start, end) of `## Manual steps`,
+// findSection returns the line range [start, end) of a level-2 section,
 // ending at the next level-1 or level-2 heading; start is -1 when absent.
-func findSection(lines []string) (start, end int) {
+func findSection(lines []string, heading string) (start, end int) {
 	start = -1
 	for i, l := range lines {
 		t := strings.TrimRight(trimEOL(l), " \t")
 		if start < 0 {
-			if t == manualHeading {
+			if t == heading {
 				start = i
 			}
 			continue

@@ -31,7 +31,7 @@ errors; `caddie search` exits 3 naming the file and the key.
 | `deadline_tz` | IANA zone (`America/New_York`): an RFC 3339 deadline with an offset becomes this zone's date ([ADR 0029](../docs/adr/0029-portal-deadline-timezone.md)) |
 | `notes` | Free text: limitations, terms of use |
 | `research` | Official pages (budget or funding, annual report, newsroom) where `finding add` starts; `finding show` lists them ([ADR 0034](../docs/adr/0034-findings.md)); never fetched by `search` |
-| `no_fetch` | `true` if the terms forbid automated collection: `finding add` refuses sources on the portal's domain and its subdomains (exit 7). Needs `skip_reason`; no `research` |
+| `no_fetch` | `true` if the terms forbid automated collection: no command requests the portal's domain or subdomains (`finding add`, `posting`: exit 7; a linked page is listed as not read). Needs `skip_reason`; no `research` |
 
 For HTML a field is a CSS selector inside the item, optionally ending in
 `@attr` (`a@href`; `@data-id` is the item's own attribute). For JSON it is a

@@ -1,12 +1,16 @@
 # internal/posting/
 
-`caddie posting save <url>` and `posting check <slug>`: from a job page to `postings/<slug>.md`
+`caddie posting save`, `add-page` and `check`: from a job page or pasted text to `postings/<slug>.md`
 ([PRD §6.1, §12.3–12.4](../../PROPOSAL.md),
 [ADR 0017](../../docs/adr/0017-posting-extraction.md)).
 
 | File | Holds |
 |------|-------|
-| `save.go` | `Save`: fetch, merge with the last search, write, mark `saved` in `seen.jsonl` |
+| `save.go`, `create.go` | `Save`: fetch, merge with the last search, write, mark `saved` in `seen.jsonl` |
+| `textsave.go`, `textparse.go` | `SaveText`: labelled lines and sections of pasted text |
+| `relevance.go` | Which links to follow: fixed word lists, at most five |
+| `linked.go`, `linked_section.go`, `addpage.go` | Reading a page, `## Linked pages`, `AddPage` |
+| `pdf.go` | `PDFToText`: `pdftotext` without a shell, with a timeout |
 | `check.go` | Availability on save (`ErrClosed` unless `Force`) and `Check`, which rewrites only its three fields |
 | `sections.go` | `Extract`: description blocks → Description, Responsibilities, Requirements, Perks and benefits |
 | `files.go` | Finding a saved URL, free slugs (`-2`, `-3`…), `reviews/<company>.md` lookup |
@@ -42,7 +46,18 @@ whitespace-collapsed and case-insensitive, so a ticked item is never
 re-added or unticked and a second run rewrites nothing. `ErrNoSteps` and
 `ErrEmptyStep` are usage errors.
 
+## Pasted text and linked pages
+
+Title and company come from `--title`/`--company`, else a `Title:` or
+`Company:`-style line (title also from a `# ` heading); nothing is guessed
+from a line's position. Links: navigation, login, apply, share, social and
+mail links are skipped; links in the posting's text rank above chrome.
+Page text is quoted under `## Linked pages`, without lines the posting
+already has, up to 8000 characters a page. A salary is taken only when the
+posting states none and the pages state one figure.
+
 ## Contributing
 
-- A new section cue is one word in `cues` plus a case in `sections_test.go`.
+- A new section cue is one word in `cues` plus a case in `sections_test.go`;
+  a new link word goes in `linkWords` or `skipWords` with a case too.
 - Never overwrite an existing posting: it may already be tailored.

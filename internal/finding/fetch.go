@@ -6,10 +6,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
-	"unicode/utf8"
-
-	"golang.org/x/net/html/charset"
 
 	"github.com/lamurian/caddie/internal/source"
 )
@@ -21,13 +19,13 @@ const (
 
 // pageText fetches a source and returns its visible text. unreadable says
 // why there is none to check against; only a refused URL is an error.
-func pageText(ctx context.Context, g *guard, rawURL string) (text, unreadable string, err error) {
-	if err := g.check(ctx, rawURL); err != nil {
-		return "", "", err
+func pageText(ctx context.Context, c source.Doer, rawURL string) (text, unreadable string, err error) {
+	body, contentType, err := get(ctx, c, rawURL)
+	if errors.Is(err, ErrNoFetch) {
+		return "", "", fmt.Errorf("%w; nothing stored; read the page yourself and paste what you need", err)
 	}
-	body, contentType, err := get(ctx, g.client, rawURL)
-	if g.refused != nil { // a redirect led to a refused URL
-		return "", "", g.refused
+	if errors.Is(err, ErrRefused) {
+		return "", "", err
 	}
 	if err != nil {
 		return "", err.Error(), nil
@@ -35,7 +33,7 @@ func pageText(ctx context.Context, g *guard, rawURL string) (text, unreadable st
 	if kind := http.DetectContentType(body); !strings.HasPrefix(kind, "text/") {
 		return "", "not a text page (" + kind + ")", nil
 	}
-	text = source.Text(decode(body, contentType))
+	text = source.Text(source.Decode(body, contentType))
 	if words(text) < minQuoteWords {
 		return "", "the page has no readable text (it may need JavaScript)", nil
 	}
@@ -51,7 +49,7 @@ func get(ctx context.Context, c source.Doer, rawURL string) ([]byte, string, err
 	req.Header.Set("Accept", "text/html,application/xhtml+xml,text/plain;q=0.8")
 	resp, err := c.Do(req)
 	if err != nil {
-		return nil, "", errors.New("the request failed")
+		return nil, "", requestError(err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
@@ -64,18 +62,16 @@ func get(ctx context.Context, c source.Doer, rawURL string) ([]byte, string, err
 	return body, resp.Header.Get("Content-Type"), nil
 }
 
-// decode returns the page as UTF-8, converting older encodings.
-func decode(body []byte, contentType string) string {
-	if utf8.Valid(body) {
-		return string(body)
+// requestError keeps a refusal by the guard and hides the rest.
+func requestError(err error) error {
+	for _, refusal := range []error{ErrRefused, ErrNoFetch} {
+		if errors.Is(err, refusal) {
+			var ue *url.Error
+			if errors.As(err, &ue) {
+				return ue.Err
+			}
+			return err
+		}
 	}
-	r, err := charset.NewReader(strings.NewReader(string(body)), contentType)
-	if err != nil {
-		return string(body)
-	}
-	out, err := io.ReadAll(r)
-	if err != nil {
-		return string(body)
-	}
-	return string(out)
+	return errors.New("the request failed")
 }

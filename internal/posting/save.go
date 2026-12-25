@@ -30,6 +30,8 @@ type Options struct {
 	Portals []source.Portal
 	// Force saves a posting even when it is closed.
 	Force bool
+	// PDF reads linked PDFs; nil lists them as not read.
+	PDF PDFText
 }
 
 // Result is what `caddie posting save` prints.
@@ -43,19 +45,23 @@ type Result struct {
 	// What the posting file says, so also set for one saved earlier.
 	Availability string `json:"availability"`
 	Evidence     string `json:"availability_evidence"`
+	// Linked are the pages read, or not, for a posting just created.
+	Linked []LinkedPage `json:"linked_pages"`
 }
 
 // Save fetches the posting at rawURL and writes postings/<slug>.md with
 // status saved and its availability, copying reviews/<company>.md into
-// ## Reviews, then marks the job saved in seen.jsonl. A closed job is
-// refused unless o.Force (ErrClosed). Saving a URL that is already saved
-// (in postings/, applied/ or manual/) rewrites nothing and returns that slug.
+// ## Reviews and what its relevant links add into ## Linked pages, then
+// marks the job saved in seen.jsonl. A closed job is refused unless o.Force
+// (ErrClosed). Saving a URL that is already saved (in postings/, applied/
+// or manual/) rewrites nothing and returns that slug.
 func Save(ctx context.Context, rawURL string, o Options) (Result, error) {
+	o = o.guarded()
 	portal, portalID, isPortal := source.PortalFor(o.Portals, rawURL)
 	if res, p, ok := findByURL(o.Layout, rawURL); ok {
 		return o.again(res, p, firstSet(portalID, source.ID(rawURL)), rawURL)
 	}
-	page, err := availability.Look(ctx, o.Client, o.Portals, rawURL)
+	page, err := o.look(ctx, rawURL, "open the page and paste its text with `caddie posting save --text <file> --url <url>`")
 	if err != nil {
 		return Result{}, err
 	}
@@ -78,28 +84,38 @@ func Save(ctx context.Context, rawURL string, o Options) (Result, error) {
 	if job.Title == "" {
 		return Result{}, fmt.Errorf("%w at %s: the page states no job title", ErrNoPosting, rawURL)
 	}
-	slug := freeSlug(o.Layout, workspace.PostingSlug(job.Title, job.Company))
-	review, reviewFile, err := findReview(o.Layout, job.Company)
-	if err != nil {
-		return Result{}, err
-	}
-	secs := Extract(d.HTML, job.Title, fetchedTitle)
 	// The listing may state a deadline the page does not.
 	job.Deadline = firstSet(job.Deadline, avail.Deadline)
-	p := frontmatter(job, slug, rawURL, o.Today)
-	p.Availability, p.AvailabilityEvidence, p.CheckedAt = avail.Status, avail.Evidence, o.Today
+	secs := Extract(d.HTML, job.Title, fetchedTitle)
+	own := secs.Markdown()
+	linked := o.follow(ctx, d.Links, rawURL, newLineSet(own))
+	fillSalary(&job, len(source.StatedSalaries(own)) > 0, linked)
+	dr := draft{job: job, url: rawURL, avail: avail, secs: secs, linked: linked}
 	if isPortal {
-		p.ATS = portal.ATS
+		dr.ats = portal.ATS
 	}
-	content := string(p.Frontmatter()) + "\n" + secs.Markdown() + reviewsSection(review, job.Company)
-	path := filepath.Join(o.Layout.Dir(workspace.DirPostings), slug+".md")
-	if err := writeNew(path, strings.TrimRight(content, "\n")+"\n"); err != nil {
-		return Result{}, err
+	return o.create(dr)
+}
+
+// guarded is o with its client refusing private addresses and the sites
+// whose terms forbid automated collection.
+func (o Options) guarded() Options {
+	o.Client = source.Guard(o.Client, source.NoFetchDomains(o.Portals))
+	return o
+}
+
+// look fetches a URL given by the user. advice says what to do instead on a
+// site that must not be requested.
+func (o Options) look(ctx context.Context, rawURL, advice string) (availability.Page, error) {
+	page := availability.Page{}
+	err := source.CheckURL(rawURL, source.NoFetchDomains(o.Portals))
+	if err == nil {
+		page, err = availability.Look(ctx, o.Client, o.Portals, rawURL)
 	}
-	res := Result{Slug: slug, Path: path, ID: job.ID, Created: true, Review: reviewFile != "",
-		Missing: secs.Missing(), Availability: avail.Status, Evidence: avail.Evidence}
-	return res, o.Store.Record(memory.Entry{ID: job.ID, URL: rawURL, Title: job.Title,
-		Company: job.Company, Status: memory.Saved, At: o.Today})
+	if errors.Is(err, source.ErrNoFetch) {
+		err = fmt.Errorf("%w: not requested: %s", err, advice)
+	}
+	return page, err
 }
 
 // again reports a URL that is already saved as p and marks it saved.
@@ -117,6 +133,9 @@ func (o Options) again(res Result, p workspace.Posting, id, rawURL string) (Resu
 // knows about the URL. A remembered ID, source, title and company win, so
 // the posting matches what the agent showed the user.
 func (o Options) merge(j source.Job, rawURL string) (source.Job, error) {
+	if rawURL == "" {
+		return j, nil // nothing to recognise a pasted posting by
+	}
 	known, ok, err := o.Store.RecallURL(rawURL)
 	if err != nil {
 		return j, err

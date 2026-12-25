@@ -51,8 +51,30 @@ func fieldLine(key, val string) string {
 // availability_evidence and checked_at lines replaced; a missing one is
 // added before status. Every other byte is kept. name is used in errors.
 func SetAvailability(name string, data []byte, status, evidence, checkedAt string) ([]byte, error) {
+	out, p, err := setFields(name, data, [][2]string{{"availability", scalar(status)},
+		{"availability_evidence", scalar(evidence)}, {"checked_at", date(checkedAt)}})
+	if err == nil && p.Availability != status {
+		err = fmt.Errorf("%w: %s: availability cannot be rewritten", ErrBadPosting, name)
+	}
+	return out, err
+}
+
+// SetSalary is SetAvailability for the four salary lines.
+func SetSalary(name string, data []byte, lowest, highest int, currency, period string) ([]byte, error) {
+	out, p, err := setFields(name, data, [][2]string{{"salary_min", number(lowest)},
+		{"salary_max", number(highest)}, {"salary_currency", scalar(currency)},
+		{"salary_period", scalar(period)}})
+	if err == nil && p.SalaryMin != lowest {
+		err = fmt.Errorf("%w: %s: salary cannot be rewritten", ErrBadPosting, name)
+	}
+	return out, err
+}
+
+// setFields replaces the lines of the given frontmatter keys and returns the
+// posting as it then reads.
+func setFields(name string, data []byte, fields [][2]string) ([]byte, Posting, error) {
 	if _, _, err := ParsePosting(name, data); err != nil {
-		return nil, err
+		return nil, Posting{}, err
 	}
 	eol := "\n"
 	lines := strings.SplitAfter(string(data), "\n")
@@ -60,8 +82,7 @@ func SetAvailability(name string, data []byte, status, evidence, checkedAt strin
 		eol = "\r\n"
 	}
 	var missing []string
-	for _, f := range [][2]string{{"availability", scalar(status)},
-		{"availability_evidence", scalar(evidence)}, {"checked_at", date(checkedAt)}} {
+	for _, f := range fields {
 		line := fieldLine(f[0], f[1]) + eol
 		if start, end := findField(lines, f[0]); start >= 0 {
 			lines = slices.Replace(lines, start, end, line)
@@ -72,10 +93,7 @@ func SetAvailability(name string, data []byte, status, evidence, checkedAt strin
 	at, _ := findField(lines, "status")
 	out := []byte(strings.Join(slices.Insert(lines, at, missing...), ""))
 	p, _, err := ParsePosting(name, out)
-	if err == nil && p.Availability != status {
-		err = fmt.Errorf("%w: %s: availability cannot be rewritten", ErrBadPosting, name)
-	}
-	return out, err
+	return out, p, err
 }
 
 // findField returns the lines [start, end) holding a top-level frontmatter

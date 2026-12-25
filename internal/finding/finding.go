@@ -7,6 +7,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/lamurian/caddie/internal/source"
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
@@ -18,10 +19,10 @@ var (
 	// ErrQuoteAbsent refuses a quote that is not on its page (exit 7).
 	ErrQuoteAbsent = errors.New("quote not on the page")
 	// ErrRefused refuses a source on a private address (exit 7).
-	ErrRefused = errors.New("address refused")
+	ErrRefused = source.ErrRefused
 	// ErrNoFetch refuses a source on a site whose terms forbid automated
 	// collection (exit 7).
-	ErrNoFetch = errors.New("the site's terms forbid automated collection")
+	ErrNoFetch = source.ErrNoFetch
 )
 
 // Kind is what a finding is about.

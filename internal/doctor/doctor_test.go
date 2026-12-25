@@ -98,7 +98,7 @@ func TestHealthy(t *testing.T) {
 	if !r.OK {
 		t.Fatalf("expected healthy: %+v", r.Checks)
 	}
-	for _, name := range []string{"config", "workspace", "preferences", "history", "quarto"} {
+	for _, name := range []string{"config", "workspace", "preferences", "history", "quarto", "pdftotext"} {
 		if c := status(r, name); c.Status != StatusOK {
 			t.Errorf("%s: %+v", name, c)
 		}
@@ -109,14 +109,14 @@ func TestHealthy(t *testing.T) {
 // only warns, and it runs none of the browser checks of v2 (ADR 0033).
 func TestMissingToolsAreWarnings(t *testing.T) {
 	r := run(newWorkspace(t, minimalPrefs, nil), false)
-	if !r.OK || status(r, "quarto").Status != StatusWarn {
+	if !r.OK || status(r, "quarto").Status != StatusWarn || status(r, "pdftotext").Status != StatusWarn {
 		t.Errorf("a missing quarto must warn, not fail: %+v", r.Checks)
 	}
 	var names []string
 	for _, c := range r.Checks {
 		names = append(names, c.Name)
 	}
-	want := []string{"config", "workspace", "preferences", "answers", "history", "quarto"}
+	want := []string{"config", "workspace", "preferences", "answers", "history", "quarto", "pdftotext"}
 	if !slices.Equal(names, want) {
 		t.Errorf("checks %q, want %q", names, want)
 	}

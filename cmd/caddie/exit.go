@@ -61,6 +61,7 @@ var exitCodes = []struct {
 	{workspace.ErrBadMove, exitUsage},
 	{posting.ErrNoSteps, exitUsage},
 	{posting.ErrEmptyStep, exitUsage},
+	{posting.ErrInput, exitUsage},
 	{workspace.ErrIllegalTransition, exitIllegalState},
 	{workspace.ErrDestExists, exitIllegalState},
 	{posting.ErrNoPosting, exitNotFound},
