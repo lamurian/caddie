@@ -20,7 +20,7 @@ notes: >-
   careers.un.org is an Angular SPA; its job list comes from the JSON API in
   listing_url, which this config calls directly, so no JavaScript is needed.
   Applications go through Inspira (inspira.un.org, login required), so
-  applying ends in the manual checklist.
+  the user applies there themselves.
   VERIFIED first-hand 2026-11-03 (through a web-fetch service outside
   this project's network): GET /api/public/opening/jo/<id>/en returns data.jobId,
   postingTitle ("..., D1"), dutyStation [{code, description: "GENEVA"}] and

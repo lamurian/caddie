@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lamurian/caddie/internal/browse"
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/document"
 	"github.com/lamurian/caddie/internal/posting"
@@ -121,9 +120,6 @@ func TestExitCodeMapping(t *testing.T) {
 		{fmt.Errorf("x: %w", document.ErrNotVerified), exitRefused},
 		{fmt.Errorf("x: %w", document.ErrQuarto), exitExternal},
 		{fmt.Errorf("x: %w", document.ErrKind), exitUsage},
-		{fmt.Errorf("x: %w", browse.ErrInvalidSession), exitRefused},
-		{fmt.Errorf("x: %w", browse.ErrUploadOutsideHandoff), exitRefused},
-		{fmt.Errorf("%w: %w", browse.ErrExec, browse.ErrTimeout), exitExternal},
 		{errors.New("surprise"), exitInternal},
 	}
 	for _, c := range cases {
@@ -134,12 +130,16 @@ func TestExitCodeMapping(t *testing.T) {
 }
 
 func TestConfigErrorExitCode(t *testing.T) {
-	r := runCaddie(t, map[string]string{"CADDIE_BROWSER_MODE": "remote"}, "profile")
-	if r.code != exitConfig || !strings.Contains(r.stderr, "CADDIE_BROWSER_MODE") {
+	r := runCaddie(t, map[string]string{"CADDIE_LOG_LEVEL": "loud"}, "profile")
+	if r.code != exitConfig || !strings.Contains(r.stderr, "CADDIE_LOG_LEVEL") {
 		t.Errorf("got %+v", r)
 	}
-	r = runCaddie(t, map[string]string{"CADDIE_BROWSER_MODE": "remote"}, "browse", "a.org", "snapshot")
-	if r.code != exitConfig {
-		t.Errorf("browse with a bad mode: got %+v", r)
+}
+
+// browse is gone (ADR 0033): it is a usage error like any unknown command.
+func TestBrowseIsUnknown(t *testing.T) {
+	r := runCaddie(t, nil, "browse", "a.org", "snapshot")
+	if r.code != exitUsage || !strings.Contains(r.stderr, `unknown command "browse"`) {
+		t.Errorf("got %+v", r)
 	}
 }

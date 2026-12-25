@@ -31,5 +31,5 @@ notes: >-
   /applybutton/: the RSS feed under /services/ is not used). The
   www.isdb.org terms limit reproducing IsDB material; they say nothing on
   automated access. Applying (/talentcommunity/apply/<id>/) needs a
-  SuccessFactors account on career55.sapsf.eu, so it ends in the manual
-  checklist.
+  SuccessFactors account on career55.sapsf.eu, so the user applies there
+  themselves.

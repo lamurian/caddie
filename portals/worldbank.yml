@@ -23,5 +23,5 @@ notes: >-
   JavaScript, so a real id was not seen). robots.txt on
   worldbankgroup.csod.com has no Disallow, only "Crawl-delay: 10200", and
   the page is marked noindex; no terms on automated access were found.
-  Applying needs a Cornerstone candidate account, so it ends in the manual
-  checklist.
+  Applying needs a Cornerstone candidate account, so the user applies there
+  themselves.

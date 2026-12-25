@@ -14,7 +14,7 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 ## Subcommands
 
 `profile`, `search`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
-`render`, `browse`, `move`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
+`render`, `move`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
 phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 `profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
 `search [--source s] [--limit n] [--include-seen]`,
@@ -27,9 +27,6 @@ phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 (phase 04, [ADR 0021](../docs/adr/0021-claim-extraction-and-non-factual-prose.md));
 `render resume|cover-letter <slug> [--json]` (phase 05,
 [ADR 0022](../docs/adr/0022-render-naming-and-gate.md));
-`browse <session> <agent-browser args…>` (phase 06; everything after the
-session goes to agent-browser verbatim, never parsed as caddie flags;
-agent-browser's own non-zero exit is exit 8);
 `move <slug> applied|manual [--reason "<one line>"]` (JSON) and
 `posting steps <slug> "<step>"…` (phase 07,
 [ADR 0026](../docs/adr/0026-move-archive-and-trace.md); an existing
@@ -60,8 +57,8 @@ Defined in `cmd/caddie/exit.go`, the contract of
 | 4 | Malformed input: `history/` or a posting breaks its schema; the message names file and line | Show the file and line to the user |
 | 5 | Not found: no job posting at a URL, an unknown slug or a missing file | Check the URL, slug or path |
 | 6 | Illegal posting status transition | Do not edit `status` by hand; follow the workflow |
-| 7 | Refused by a safety rule: `render` on an unverified or edited draft; `browse` with a bad session name, an upload outside `/handoff` or a screenshot outside `/trace` | Stop; never work around it |
-| 8 | External tool or network failure: HTTP, `quarto`, `docker` or agent-browser (whose own error is printed first) | Run `caddie doctor`, retry once, then tell the user |
+| 7 | Refused by a safety rule: `render` on an unverified or edited draft | Stop; never work around it |
+| 8 | External tool or network failure: HTTP or `quarto` | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->
 

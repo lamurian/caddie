@@ -15,7 +15,7 @@ const moveUsage = "want `move <slug> applied|manual [--reason \"<one line>\"]`"
 
 // cmdMove archives a posting and its artefacts into applied/ or manual/
 // (ADR 0026). The checks, moves and rollback live in workspace.Move; this
-// is wiring only. It never touches the browser.
+// is wiring only.
 func cmdMove(args []string, e env) error {
 	fs := newFlags("move", e)
 	fs.Bool("json", true, "print JSON (always on)")

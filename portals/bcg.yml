@@ -42,7 +42,7 @@ notes: >-
   "City, State, Country" strings would join unreadably). Applying leaves
   careers.bcg.com for experiencedtalent.bcg.com or studenttalent.bcg.com
   (Eightfold career hubs) or platinion.avature.net, all needing an account,
-  so it ends in the manual checklist. robots.txt disallows apply, chatbot,
+  so the user applies there themselves. robots.txt disallows apply, chatbot,
   jobcart and tracking paths, not /widgets or /global/en/job/. The linked
   terms (www.bcg.com/about/terms-of-use) allow viewing for personal,
   noncommercial use and name no rule on automated access.

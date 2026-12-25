@@ -7,8 +7,8 @@ detail_url: https://www.bain.com/careers/find-a-role/position/?jobid={id}
 ats: bespoke
 skip_reason: the listing API refuses direct access
 notes: >-
-  Discovery-only: search skips this portal with a notice; browse
-  listing_url by hand and give caddie posting save the job page URL.
+  Discovery-only: search skips this portal with a notice; read
+  listing_url yourself and give caddie posting save the job page URL.
   VERIFIED live 2026-11-03 with caddie's own user agent: the Find a Role
   page is an empty React mount (#role-search-page-react) whose script
   calls /en/api/jobsearch/keyword/get?start=0&results=10&filters=&searchValue=
@@ -27,4 +27,4 @@ notes: >-
   */?filters=*, */secure/*, */alumni/*, */mailings/*, */noindex/*); no
   terms on automated access were found beyond the API's refusal.
   ASSUMED: applying starts on www.bain.com (the JSON-LD says directApply);
-  the form was not inspected, so it may end in the manual checklist.
+  the form was not inspected. The user applies themselves.

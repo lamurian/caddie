@@ -16,7 +16,6 @@ func cmdDoctor(args []string, e env) error {
 	}
 	r := doctor.Run(doctor.Options{
 		DotEnv: e.dotenv, Lookup: e.lookup, LookPath: e.lookPath, Quarto: e.quarto,
-		Browser: e.browser,
 	})
 	if err := printReport(e.stdout, r, *asJSON); err != nil {
 		return err
