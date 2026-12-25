@@ -67,6 +67,7 @@ func Run(opts Options) Report {
 	checkAnswers(&r, layout)
 	checkHistory(&r, layout)
 	checkQuarto(&r, opts, cfg.QuartoBin)
+	checkPDFToText(&r, opts)
 	return r
 }
 
@@ -108,4 +109,15 @@ func checkHistory(r *Report, l workspace.Layout) {
 		return
 	}
 	r.add("history", StatusOK, "%s parsed: %d sections for %s", l.History(), len(p.Sections), p.Identity.Name)
+}
+
+// checkPDFToText warns when pdftotext is missing: only linked PDFs need it.
+func checkPDFToText(r *Report, opts Options) {
+	path, err := opts.LookPath("pdftotext")
+	if err != nil {
+		r.add("pdftotext", StatusWarn, "not found on PATH; linked PDFs are listed as not read "+
+			"(install poppler-utils)")
+		return
+	}
+	r.add("pdftotext", StatusOK, "found at %s", path)
 }

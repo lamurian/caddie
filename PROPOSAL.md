@@ -196,6 +196,7 @@ inflated wording is shown to the user even when each word traces.
 caddie init | validate | doctor                  # setup and health
 caddie profile                                   # JSON: history + preferences
 caddie posting save <url> | --text <file|-> [--url <url>] [--force]
+caddie posting add-page <slug> <url> | --text <file|-> [--url <url>]
 caddie posting check <slug>                      # re-check availability
 caddie finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"
 caddie finding show <company>

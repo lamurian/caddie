@@ -16,6 +16,9 @@ uses `Look` and `Assess`. A caller
 with a job just read from a source's listing (no page) calls
 `Assess(Input{Job: j, Listed: true, Today: today})`.
 
+With `Input.Pasted` the "page" is text the user copied: rules 2 and 3 can
+close the job, and otherwise it is unconfirmed.
+
 ## Rules, first match wins
 
 1. HTTP 404 or 410: closed.

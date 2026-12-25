@@ -33,6 +33,19 @@ What the user needs is guidance: what to know before applying to one job.
 - The skill stays in `.agents/skills/` alone. `AGENTS.md` points job
   seekers to it, so harnesses that do not scan that path need no copy.
 
+Intake details (task 10.2):
+
+- One HTTP client refuses private, loopback, link-local, multicast and
+  carrier-grade NAT addresses, checking the address it dials; behind a
+  proxy it checks the target's name and what it resolves to locally.
+- A `no_fetch` site (ADR 0034) is never requested: a URL given by the user
+  is exit 7, a followed link is recorded as not read. The user pastes it.
+- Followed links are chosen by fixed word lists. Their text is quoted data
+  under `## Linked pages`. A salary is taken only when the posting states
+  none and the pages state exactly one.
+- Pasted text never makes a job `open`; it can close it. It is never
+  requested from its `--url`.
+
 ## Supersedes
 
 [0002](0002-sandboxed-browser.md), [0003](0003-human-submit-gate.md),

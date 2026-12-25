@@ -21,6 +21,8 @@ type Detail struct {
 	// Text is what a reader sees on a fetched web page (see PageText);
 	// empty for a board API, whose HTML is all there is.
 	Text string
+	// Links are the links of the description and of the page around it.
+	Links []Link
 	// ValidThrough is the page's schema.org validThrough as written.
 	ValidThrough string
 }
@@ -86,7 +88,7 @@ func fetchGreenhouse(ctx context.Context, c Doer, r ref) (Detail, error) {
 		return Detail{}, err
 	}
 	j := x.job(r.board)
-	return Detail{Job: j, HTML: x.Content}, nil
+	return Detail{Job: j, HTML: x.Content, Links: descriptionLinks(x.Content, j.URL)}, nil
 }
 
 func fetchLever(ctx context.Context, c Doer, r ref, host string) (Detail, error) {
@@ -98,7 +100,7 @@ func fetchLever(ctx context.Context, c Doer, r ref, host string) (Detail, error)
 	}
 	j := x.job(r.board)
 	j.Contract = x.Categories.Commitment
-	return Detail{Job: j, HTML: x.HTML()}, nil
+	return Detail{Job: j, HTML: x.HTML(), Links: descriptionLinks(x.HTML(), j.URL)}, nil
 }
 
 func fetchPage(ctx context.Context, c Doer, rawURL string) (Detail, error) {
@@ -108,6 +110,7 @@ func fetchPage(ctx context.Context, c Doer, rawURL string) (Detail, error) {
 	}
 	d := pageDetail(string(body))
 	d.Text = PageText(string(body))
+	d.Links = append(descriptionLinks(d.HTML, rawURL), PageLinks(string(body), rawURL)...)
 	d.Job.ID, d.Job.Source, d.Job.URL = ID(rawURL), Web, rawURL
 	if d.Job.Company == "" {
 		u, _ := url.Parse(rawURL)
@@ -122,4 +125,13 @@ func fetchPage(ctx context.Context, c Doer, rawURL string) (Detail, error) {
 	}
 	d.Job.Summary = summarise(text)
 	return d, nil
+}
+
+// descriptionLinks are the links of a description: all are in the body.
+func descriptionLinks(desc, base string) []Link {
+	links := PageLinks(desc, base)
+	for i := range links {
+		links[i].Body, links[i].Nav = true, false
+	}
+	return links
 }

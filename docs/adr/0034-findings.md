@@ -33,7 +33,7 @@ Agents also invent facts, and not every harness has a web search.
 - A portal whose terms forbid automated collection sets `no_fetch: true`
   and lists no `research:` pages. `finding add` does not request a source
   on its domain or subdomains: exit 7, nothing stored, and the user reads
-  the page (PRD §3).
+  the page (PRD §3). No `posting` command requests it either (ADR 0033).
 - Findings describe organisations. Never store facts about named private
   individuals, such as an interviewer's personal life.
 

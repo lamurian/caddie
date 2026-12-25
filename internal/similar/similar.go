@@ -52,6 +52,10 @@ func Run(ctx context.Context, slug string, o Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	// No listing or page, nor a redirect from one, may lead to a private
+	// address or to a site whose terms forbid automated collection.
+	noFetch := source.NoFetchDomains(portals)
+	o.Client = source.Guard(o.Client, noFetch)
 	all, notices, err := gather(ctx, seed, findEmployer(seed, portals, o), o)
 	if err != nil {
 		return Result{}, err
@@ -66,7 +70,7 @@ func Run(ctx context.Context, slug string, o Options) (Result, error) {
 	for _, f := range all {
 		p.add(f)
 	}
-	c := &checker{o: o, portals: portals, noFetch: source.NoFetchDomains(portals)}
+	c := &checker{o: o, portals: portals, noFetch: noFetch}
 	order(p.out) // the best are read first
 	matches := c.check(ctx, seed, p.out)
 	order(matches)

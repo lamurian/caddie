@@ -35,7 +35,10 @@ type Input struct {
 	// Known is a deadline recorded earlier: it can only close, and only
 	// when the source states none now.
 	Known string
-	Today string // YYYY-MM-DD
+	// Pasted means Page holds text the user pasted, not a page that was
+	// read: it can close a job but never open it.
+	Pasted bool
+	Today  string // YYYY-MM-DD
 }
 
 // Assess answers from the input alone. In order: a page that is gone,
@@ -67,6 +70,10 @@ func Assess(in Input) Result {
 
 // open decides between open and unconfirmed once nothing closes the job.
 func (in Input) open(where, stated string) Result {
+	if in.Pasted {
+		return Result{Status: Unconfirmed, Deadline: firstSet(in.Job.Deadline, stated),
+			Evidence: "only pasted text was read; no employer page or listing confirms the job is open"}
+	}
 	from := in.origin()
 	if from == jobBoard {
 		return Result{Status: Unconfirmed, Deadline: in.Job.Deadline,
@@ -116,6 +123,9 @@ func (in Input) text() string {
 
 // where names the page, API or listing the evidence comes from.
 func (in Input) where() string {
+	if in.Pasted {
+		return "the pasted text"
+	}
 	if in.Page != nil {
 		switch in.Page.board() {
 		case source.Greenhouse:

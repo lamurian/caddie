@@ -64,6 +64,7 @@ var exitCodes = []struct {
 	{fit.ErrMalformed, exitMalformed},
 	{workspace.ErrBadArchive, exitUsage},
 	{outcome.ErrInvalid, exitUsage},
+	{posting.ErrInput, exitUsage},
 	{workspace.ErrIllegalTransition, exitIllegalState},
 	{workspace.ErrDestExists, exitIllegalState},
 	{outcome.ErrState, exitIllegalState},

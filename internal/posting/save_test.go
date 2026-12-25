@@ -27,8 +27,8 @@ const (
 	plainURL = "https://www.example.net/rs"
 )
 
-// fakeDoer serves recorded responses from testdata/sources/, or inline
-// HTML when the value starts with "<"; other URLs 404.
+// fakeDoer serves recorded responses from testdata/sources/, or the value
+// itself when it starts with "<" (HTML) or "%PDF"; other URLs 404.
 type fakeDoer map[string]string
 
 func (f fakeDoer) Do(req *http.Request) (*http.Response, error) {
@@ -36,7 +36,7 @@ func (f fakeDoer) Do(req *http.Request) (*http.Response, error) {
 	if !ok {
 		return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil))}, nil
 	}
-	if strings.HasPrefix(file, "<") {
+	if strings.HasPrefix(file, "<") || strings.HasPrefix(file, "%PDF") {
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(file))}, nil
 	}
 	data, err := os.ReadFile(filepath.Join("../../testdata/sources", file))

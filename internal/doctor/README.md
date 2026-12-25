@@ -11,6 +11,7 @@ The checks behind `caddie doctor`. `Run(Options)` returns a `Report` of
 | `answers` | `answers.yml` is malformed (missing: `warn`) |
 | `history` | `history/` is malformed (message names file and line) |
 | `quarto` | `quarto` is found but cannot render a test PDF (missing: `warn`) |
+| `pdftotext` | never (missing: `warn`; linked PDFs are then not read) |
 
 The `quarto` check renders a one-line `doctor.qmd` (`format: typst`) to
 `doctor.pdf` in a fresh `os.MkdirTemp` dir outside the workspace, with a

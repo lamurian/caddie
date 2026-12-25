@@ -32,7 +32,7 @@ errors; `caddie similar` exits 3 naming the file and the key.
 | `notes` | Free text: limitations, terms of use |
 | `research` | Official pages (budget or funding, annual report, newsroom) where `finding add` starts; `finding show` lists them ([ADR 0034](../docs/adr/0034-findings.md)); never fetched by `similar` |
 | `pay_scales` | Names in [`pay-scales/`](../pay-scales/README.md) a posting of this employer is read on ([ADR 0038](../docs/adr/0038-salary-lookup.md)) |
-| `no_fetch` | `true` if the terms forbid automated collection: `finding add` refuses sources on the portal's domain and its subdomains (exit 7). Needs `skip_reason`; no `research` |
+| `no_fetch` | `true` if the terms forbid automated collection: no command requests the portal's domain or subdomains (`finding add`, `posting`: exit 7; a linked page or a `similar` job page is left unread). Needs `skip_reason`; no `research` |
 
 For HTML a field is a CSS selector inside the item, optionally ending in
 `@attr` (`a@href`; `@data-id` is the item's own attribute). For JSON it is a
@@ -75,8 +75,8 @@ The hosts each config contacts, with the apply hosts named below.
 | `isdb` | `careers.isdb.org` | Searched | SuccessFactors HTML `/search/`; first 25 only; no deadline in the listing; URL-hash IDs; applying is on `career55.sapsf.eu` (account) |
 | `bcg` | `careers.bcg.com` | Searched | Phenom widgets API (POST), paged by offset 500 at a time (unstable order: a run may miss ~30); applying is on `experiencedtalent.bcg.com`, `studenttalent.bcg.com` or `platinion.avature.net` (account) |
 | `worldbank` | `worldbankgroup.csod.com` | Discovery-only | Cornerstone: the list comes from a token-authorised API (401 without it) that ADR 0019 cannot call; applying needs a Cornerstone account |
-| `bain` | `www.bain.com` | Discovery-only | The listing API refuses direct access (403), so search skips it; `posting save` reads job pages' JSON-LD |
-| `mckinsey` | `www.mckinsey.com` | Discovery-only | Terms forbid automated collection, so search calls nothing; applying is on `mckinsey.avature.net` (account); `gateway.mckinsey.com` is the page's own search XHR |
+| `bain` | `www.bain.com` | Discovery-only | The listing API refuses direct access (403), so `similar` skips it; `posting save` reads job pages' JSON-LD |
+| `mckinsey` | `www.mckinsey.com` | Discovery-only | Terms forbid automated collection, so `similar` calls nothing; applying is on `mckinsey.avature.net` (account); `gateway.mckinsey.com` is the page's own search XHR |
 
 Discovery-only portals set `js_rendered: true` (notice: "listing needs
 JavaScript") or `skip_reason`, which the notice quotes. Read `listing_url`

@@ -50,7 +50,7 @@ func (s Store) Add(ctx context.Context, e Entry) (Added, error) {
 	if _, err := Load(path, s.Today); err != nil {
 		return Added{}, err // do not fetch for a file that cannot be written
 	}
-	text, unreadable, err := pageText(ctx, newGuard(s.Client, s.NoFetch), item.Source)
+	text, unreadable, err := pageText(ctx, source.Guard(s.Client, s.NoFetch), item.Source)
 	if err != nil {
 		return Added{}, err
 	}

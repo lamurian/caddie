@@ -7,7 +7,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"time"
@@ -63,7 +62,12 @@ Commands:
                                       JSON openings like a saved posting, and whether open
   seen add <id…> --shown|--rejected   record jobs shown to or rejected by the user
   seen list [--rejected]              JSON of seen.jsonl, one entry per job
-  posting save <url> [--force]        fetch a posting into postings/<slug>.md
+  posting save <url> [--force]        fetch a posting and the pages it links to
+                                      into postings/<slug>.md
+  posting save --text <file|-> [--url u] [--title t] [--company c]
+                                      save a posting from pasted text
+  posting add-page <slug> <url>       add one page to a saved posting
+                                      (or --text <file|-> [--url u])
   posting check <slug>                re-check whether a saved posting is open
   finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"
                                       store an employer fact if its quote is on the page
@@ -96,7 +100,7 @@ func main() {
 	os.Exit(run(os.Args[1:], env{
 		stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr, lookup: os.LookupEnv,
 		dotenv: ".env", lookPath: exec.LookPath,
-		client: &http.Client{Timeout: 30 * time.Second},
+		client: source.NewClient(30 * time.Second),
 		today:  func() string { return time.Now().Format("2006-01-02") },
 		quarto: func(bin string) document.Quarto { return document.ExecQuarto{Bin: bin} },
 	}))

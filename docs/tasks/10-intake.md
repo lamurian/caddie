@@ -32,15 +32,15 @@ PRD §6.1, §10, §12.3; ADRs [0033](../adr/0033-navigator-scope.md),
 
 ### 10.2 Pasted text and linked pages
 
-- [ ] `posting save --text <file|-> [--url <url>]` builds a posting from
+- [x] `posting save --text <file|-> [--url <url>]` builds a posting from
       pasted text; `--title` and `--company` fill what the text lacks.
-- [ ] `posting save <url>` follows relevant links (full description, pay,
+- [x] `posting save <url>` follows relevant links (full description, pay,
       benefits, annex) one hop, at most five pages, and records each in
       `## Linked pages` with what it added or why it could not be read.
-- [ ] `posting add-page <slug> <url>|--text <file|->` adds one page later.
-- [ ] Linked PDFs are read when `pdftotext` is installed, else listed as
+- [x] `posting add-page <slug> <url>|--text <file|->` adds one page later.
+- [x] Linked PDFs are read when `pdftotext` is installed, else listed as
       unread.
-- [ ] Private, loopback and link-local addresses are refused, also after a
+- [x] Private, loopback and link-local addresses are refused, also after a
       redirect and after DNS resolution (tests).
 
 ## Out of scope

@@ -1,4 +1,4 @@
-# Bain & Company careers (www.bain.com, bespoke). Search is skipped with a
+# Bain & Company careers (www.bain.com, bespoke). `similar` skips it with a
 # notice; `posting save` recognises job pages. Fixture and tests:
 # testdata/portals/bain/detail-70101.html, internal/source/portal_bain_test.go.
 name: Bain & Company
@@ -13,7 +13,7 @@ research:
   - https://www.bain.com/about/media-center/
   - https://www.bain.com/about/media-center/press-releases/
 notes: >-
-  Discovery-only: search skips this portal with a notice; read
+  Discovery-only: `similar` skips this portal with a notice; read
   listing_url yourself and give caddie posting save the job page URL.
   VERIFIED live 2026-11-03 with caddie's own user agent: the Find a Role
   page is an empty React mount (#role-search-page-react) whose script

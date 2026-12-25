@@ -79,7 +79,7 @@ sources:
     - globex
   lever_boards: []
   # See portals/. All eight are configured; worldbank, bain and mckinsey
-  # are discovery-only, so search skips them with a notice.
+  # are discovery-only, so similar skips them with a notice.
   portals:
     - who
     - un

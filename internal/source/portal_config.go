@@ -40,7 +40,7 @@ type Portal struct {
 	DetailURL    string            `yaml:"detail_url"`  // job page pattern with {id}, optional trailing /{slug}
 	ATS          string            `yaml:"ats"`         // taleo, oracle, successfactors, workday, inspira, bespoke…
 	JSRendered   bool              `yaml:"js_rendered"` // listing needs JavaScript: skipped with a notice
-	SkipReason   string            `yaml:"skip_reason"` // any other reason search skips it: the notice says why
+	SkipReason   string            `yaml:"skip_reason"` // any other reason `similar` skips it: the notice says why
 	DeadlineTZ   string            `yaml:"deadline_tz"` // IANA zone for timestamp deadlines (ADR 0029)
 	Notes        string            `yaml:"notes"`
 	Research     []string          `yaml:"research"`   // official pages for `finding add` (ADR 0034)
@@ -108,7 +108,7 @@ func LoadPortals(dir string, orgs []string) ([]Portal, []string, error) {
 // SourceName is the portal's Job.Source, "portal:<org>".
 func (p Portal) SourceName() string { return PortalFamily + ":" + p.Org }
 
-// Skip says why search skips the portal: skip_reason when set, else
+// Skip says why `similar` skips the portal: skip_reason when set, else
 // "listing needs JavaScript" for a js_rendered config.
 func (p Portal) Skip() (string, bool) {
 	if r := strings.TrimSpace(p.SkipReason); r != "" {

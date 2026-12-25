@@ -147,3 +147,18 @@ func TestRunNoSeed(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 }
+
+// Job pages go through the same guard as every other request: one on a
+// private address is never asked for.
+func TestRunGuardsJobPages(t *testing.T) {
+	private := "http://127.0.0.1/job"
+	w := &web{pages: map[string]string{
+		ownListing: portalFeed(),
+		boardList:  boardFeed(entry{id: "10", title: "Data Officer", location: "Geneva", url: private}),
+		private:    plainPage,
+	}}
+	res := run(t, options(t, w))
+	if len(res.Results) != 1 || slices.Contains(w.calls, private) {
+		t.Errorf("results %v, calls %q", ids(res), w.calls)
+	}
+}

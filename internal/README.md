@@ -48,7 +48,7 @@ No cycles; no package imports `cmd`.
   and a `doc.go` package comment. Files
   under 300 lines (tests included). Split by concern, e.g.
   `source/adzuna.go`, `source/lever.go`.
-- External processes (`quarto`) and HTTP
+- External processes (`quarto`, `pdftotext`) and HTTP
   go behind small interfaces so that tests can use fakes.
 - Errors carry enough context for the CLI to pick an exit code; define
   sentinel errors per package.

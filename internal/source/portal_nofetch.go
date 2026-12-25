@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// checkNoFetch keeps a no_fetch config consistent: search skips it, and it
+// checkNoFetch keeps a no_fetch config consistent: `similar` skips it, and it
 // offers no page for `finding add` to fetch.
 func (p Portal) checkNoFetch() *problem {
 	switch {
