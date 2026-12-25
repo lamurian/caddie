@@ -16,6 +16,8 @@ on top, each only if the text states it, copying the words from the text:
 Title: <job title>
 Organisation: <employer>
 Location: <city, country>
+Grade: <grade, such as P-3>
+Contract type: <as written>
 Closing date: <day month year, such as 15 February 2027>
 ```
 Then an empty line and the pasted text, unchanged. Add `--url <url>` to the
@@ -23,8 +25,8 @@ command if you also know the link:
 ```sh
 caddie posting save --text /tmp/caddie-posting.txt
 ```
-- Exit 0: note `slug`, `availability`, `availability_evidence` and
-  `linked_pages` from the output. `created: false`: it was saved before.
+- Exit 0: note `slug`, `availability`, `availability_evidence`,
+  `linked_pages` and `missing_fields`. `created: false`: it was saved before.
 - Exit 2 `does not say who or what`: ask for job title and employer, rerun
   with `--title "<title>" --company "<company>"`.
 - Exit 7 `posting is closed`: say it is closed, quote the evidence, offer

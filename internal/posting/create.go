@@ -14,7 +14,6 @@ import (
 type draft struct {
 	job      source.Job
 	url, ats string
-	grade    string // when the title names none
 	avail    availability.Result
 	secs     Sections
 	linked   []LinkedPage
@@ -30,7 +29,7 @@ func (o Options) create(d draft) (Result, error) {
 	}
 	p := frontmatter(job, slug, d.url, o.Today)
 	p.Availability, p.AvailabilityEvidence, p.CheckedAt = d.avail.Status, d.avail.Evidence, o.Today
-	p.ATS, p.Grade = firstSet(d.ats, p.ATS), firstSet(p.Grade, d.grade)
+	p.ATS = firstSet(d.ats, p.ATS)
 	content := string(p.Frontmatter()) + "\n" + d.secs.Markdown() + reviewsSection(review, job.Company)
 	if linked := linkedSection(d.linked, o.Today); linked != "" {
 		content += "\n" + linked
@@ -40,7 +39,7 @@ func (o Options) create(d draft) (Result, error) {
 		return Result{}, err
 	}
 	res := Result{Slug: slug, Path: path, ID: job.ID, Created: true, Review: reviewFile != "",
-		Missing: d.secs.Missing(), Availability: d.avail.Status, Evidence: d.avail.Evidence, Linked: d.linked}
+		Missing: d.secs.Missing(), NotStated: notStatedFields(p), Availability: d.avail.Status, Evidence: d.avail.Evidence, Linked: d.linked}
 	if res.Linked == nil {
 		res.Linked = []LinkedPage{}
 	}

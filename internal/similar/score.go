@@ -81,19 +81,27 @@ func (s Seed) related(title, grade string, m Matched) bool {
 	case len(m.Title) == 0:
 		return false
 	}
-	return !slices.ContainsFunc(titleWords(s.Title, s.Grade), specific) || grade != "" && grade == s.Grade
+	return !slices.ContainsFunc(titleWords(s.Title, s.Grade), specific) ||
+		share(gradeParts(grade), gradeParts(s.Grade))
 }
 
 func (s Seed) gradePoints(title, grade string) int {
 	switch {
-	case s.Grade != "" && grade == s.Grade:
+	case share(gradeParts(s.Grade), gradeParts(grade)):
 		return sameGrade
-	case oneStep(s.Grade, grade):
+	case nextTo(gradeParts(s.Grade), gradeParts(grade)):
 		return nextGrade
 	case s.Level != "" && level(title) == s.Level:
 		return sameLevel
 	}
 	return 0
+}
+
+// nextTo reports any grade of a one step from any of b.
+func nextTo(a, b []string) bool {
+	return slices.ContainsFunc(a, func(x string) bool {
+		return slices.ContainsFunc(b, func(y string) bool { return oneStep(x, y) })
+	})
 }
 
 // oneStep reports grades of one category next to each other (P-3, P-4).

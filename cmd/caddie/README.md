@@ -40,7 +40,7 @@ Flags may come before or after arguments. `verify`, `keywords`, `render`,
 
 | Afterwards | Does |
 |------------|------|
-| `outcome add <slug> <stage> [--on <date>] [--note "…"]` | Logs a stage; `applied` archives ([ADR 0040](../../docs/adr/0040-status-and-outcomes.md)) |
+| `outcome add <slug> <stage> [--on <date>] [--note "…"]` | Logs a stage; `applied` archives ([ADR 0041](../../docs/adr/0041-status-and-outcomes.md)) |
 | `outcome list [<slug>]`, `outcome stats` | The log and counts |
 | `follow-ups [--json]` | Due follow-ups and deadlines ([ADR 0027](../../docs/adr/0027-follow-ups.md)) |
 | `similar <slug> [--limit n] [--include-seen]` | Openings like a saved posting ([ADR 0037](../../docs/adr/0037-similar-matching-and-scoring.md)) |

@@ -12,7 +12,7 @@
 | `linked.go`, `linked_section.go`, `addpage.go` | Reading a page, `## Linked pages`, `AddPage` |
 | `pdf.go` | `PDFToText`: `pdftotext` without a shell, with a timeout |
 | `check.go` | Availability on save (`ErrClosed` unless `Force`) and `Check`, which rewrites only its three fields |
-| `sections.go` | `Extract`: description blocks → Description, Responsibilities, Requirements, Perks and benefits |
+| `sections.go` | `Extract`: description blocks → Description, Responsibilities, Requirements, Perks and benefits (sub-headings and cues: [ADR 0040](../../docs/adr/0040-posting-fields.md)) |
 | `files.go` | Finding a saved URL, free slugs (`-2`, `-3`…), `reviews/<company>.md` lookup |
 | `atomic.go` | `writeFileAtomic`: how `Check` and `AddPage` replace a posting |
 
@@ -43,6 +43,12 @@ mail links are skipped; links in the posting's text rank above chrome.
 Page text is quoted under `## Linked pages`, without lines the posting
 already has, up to 8000 characters a page. A salary is taken only when the
 posting states none and the pages state one figure.
+
+## Fields
+
+`internal/source` reads them; `save` lists the empty ones as
+`missing_fields` and refuses a page it could not read. `pages_test.go` holds
+one job page per organisation: add a case when a site changes.
 
 ## Contributing
 

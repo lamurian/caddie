@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/salary"
 )
 
@@ -22,10 +23,11 @@ func (p *page) worth(in inputs, texts map[string]string) {
 		p.noPay(in.pay, file)
 	} else {
 		p.pay(figures[0], file)
-		p.compare(in, figures[0])
-		for _, f := range figures[1:min(1+maxOthers, len(figures))] {
-			p.add("- Also: %s (%s, %s). %s %s", headline(f), md(f.Source, 60), dated(f), link(f.URL),
-				doubts(f, file))
+		others := figures[1:min(1+maxOthers, len(figures))]
+		p.compare(in, quoted(figures[0], others)...)
+		for _, f := range others {
+			p.add("- Also%s: %s (%s, %s). %s %s", gradeLabel(f), headline(f), md(f.Source, 60), dated(f),
+				link(f.URL), doubts(f, file))
 		}
 		p.extend(more(len(figures)-1, maxOthers, file))
 	}
@@ -43,7 +45,7 @@ func (p *page) noPay(r salary.Report, file string) {
 
 // pay shows the figure to quote: what, from where, and what it depends on.
 func (p *page) pay(f salary.Figure, file string) {
-	p.add("- Pay: **%s**.", headline(f))
+	p.add("- Pay%s: **%s**.", gradeLabel(f), headline(f))
 	of := ""
 	if f.Range != nil {
 		of = " Range: " + md(f.Range.Of, 100) + "."
@@ -55,6 +57,26 @@ func (p *page) pay(f salary.Figure, file string) {
 	if doubt := doubts(f, file); doubt != "" {
 		p.add("  %s", doubt)
 	}
+}
+
+// gradeLabel names the grade of a figure for a posting that states several.
+func gradeLabel(f salary.Figure) string {
+	if f.Grade == "" {
+		return ""
+	}
+	return ", grade " + md(f.Grade, 12)
+}
+
+// quoted are the figures to hold against the user's own: the first, and with
+// a first that is one grade of several, the other grades' figures too.
+func quoted(first salary.Figure, others []salary.Figure) []salary.Figure {
+	out := []salary.Figure{first}
+	for _, f := range others {
+		if first.Grade != "" && f.Grade != "" {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 // headline is the figure with its currency, period and basis.
@@ -146,24 +168,51 @@ func doubts(f salary.Figure, file string) string {
 	return strings.Join(out, " ")
 }
 
-// compare places the figure against the user's minimum and target, without
-// converting currency or period.
-func (p *page) compare(in inputs, f salary.Figure) {
+// compare places the quoted figures against the user's minimum and target,
+// on one line and without converting currency or period.
+func (p *page) compare(in inputs, figures ...salary.Figure) {
 	s := in.Preferences.Salary
-	low, high, ok := bounds(f)
 	mine := fmt.Sprintf("%s per %s", md(cmp.Or(s.Currency, "no currency"), 12), md(s.Period, 12))
-	switch {
-	case s.Minimum == 0 || s.Target == 0:
+	if s.Minimum == 0 || s.Target == 0 {
 		p.add("- Set salary.minimum and salary.target in preferences.yml to compare.")
-	case !ok:
-		p.add("- Not compared with your minimum and target: there is no single figure.")
-	case !strings.EqualFold(s.Currency, f.Currency) || s.Period != f.Period:
-		p.add("- Not compared: your minimum and target are in %s, this figure is not. Convert it yourself.", mine)
-	default:
-		p.add("- Against your minimum %s and target %s (%s): %s. Your figures do not say gross or net.",
-			amount(float64(s.Minimum)), amount(float64(s.Target)), mine,
-			position(low, high, float64(s.Minimum), float64(s.Target)))
+		return
 	}
+	var placed []string
+	compared := false
+	for _, f := range figures {
+		place, ok := placeOf(s, f)
+		compared = compared || ok
+		if f.Grade != "" {
+			place = "grade " + md(f.Grade, 12) + ", " + place
+		}
+		placed = append(placed, place)
+	}
+	switch {
+	case compared:
+		p.add("- Against your minimum %s and target %s (%s): %s. Your figures do not say gross or net.",
+			amount(float64(s.Minimum)), amount(float64(s.Target)), mine, strings.Join(placed, "; "))
+	case !single(figures[0]):
+		p.add("- Not compared with your minimum and target: there is no single figure.")
+	default:
+		p.add("- Not compared: your minimum and target are in %s, this figure is not. Convert it yourself.", mine)
+	}
+}
+
+// placeOf says where a figure lies, or why it cannot be said.
+func placeOf(s config.Salary, f salary.Figure) (string, bool) {
+	low, high, ok := bounds(f)
+	switch {
+	case !ok:
+		return "not compared, no single figure", false
+	case !strings.EqualFold(s.Currency, f.Currency) || s.Period != f.Period:
+		return "not compared, another currency or period", false
+	}
+	return position(low, high, float64(s.Minimum), float64(s.Target)), true
+}
+
+func single(f salary.Figure) bool {
+	_, _, ok := bounds(f)
+	return ok
 }
 
 func bounds(f salary.Figure) (low, high float64, ok bool) {

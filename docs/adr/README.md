@@ -46,7 +46,8 @@ accepted ADR without superseding it.
 | [0037](0037-similar-matching-and-scoring.md) | `similar`: what counts as similar, the score, the page limit | §6.6, §7, D27 |
 | [0038](0038-salary-lookup.md) | Which pay scale a posting gets, and where a scale applies | §7, §12.11, D25 |
 | [0039](0039-briefing-page.md) | The briefing page: slots, gates and staleness | §6.2, §7, D22 |
-| [0040](0040-status-and-outcomes.md) | Posting status: applied from any open state, outcomes logged | §6.5, §12.3 |
+| [0040](0040-posting-fields.md) | Fields a job page shows are read, never guessed | §6.1, §12.3 |
+| [0041](0041-status-and-outcomes.md) | Posting status: applied from any open state, outcomes logged | §6.5, §12.3 |
 
 ## Writing a new ADR
 

@@ -1,4 +1,4 @@
-# 0040. Posting status after v3: applied from any open state, outcomes logged
+# 0041. Posting status after v3: applied from any open state, outcomes logged
 
 - **Status:** Accepted
 - **Date:** 2026-12-25
