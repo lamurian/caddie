@@ -1,6 +1,6 @@
 # 0034. Employer facts live in `findings/`, apart from `reviews/`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **PRD refs:** §6.2, §12.9, D23
 

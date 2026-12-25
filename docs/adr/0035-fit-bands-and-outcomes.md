@@ -1,6 +1,6 @@
 # 0035. Selection chances are bands; outcomes are logged
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **PRD refs:** §6.2, §6.5, §12.10, D24, D26
 
@@ -13,13 +13,15 @@ percentage would be invented, and each model would invent another one.
 ## Decision
 
 - The agent lists each requirement as `must` or `desirable`, with a status
-  (`met`, `partial`, `missing`) and the supporting line from `history/`.
+  (`met`, `partial`, `missing`, `unknown`) and the supporting line from
+  `history/`. It also lists visa, family and career needs with a status.
 - `caddie fit <slug>` **checks and computes**. Evidence not found in
-  `history/` turns the status into `missing`. `met` scores 1, `partial` 0.5.
+  `history/` turns the status into `missing`. `met` scores 1, `partial` 0.5,
+  anything else 0.
 - **Next round**, from the share of `must` requirements covered: `strong`
   ≥ 85%, `competitive` ≥ 65%, `stretch` ≥ 40%, else `unlikely`.
 - A missing **dealbreaker** (work permit, required licence, degree or
-  language) caps the band at `unlikely`, and the briefing names it.
+  language, or a `required` visa or family need) caps the band at `unlikely`, and the briefing names it.
 - **Acceptance** is one band lower, never below `unlikely`, and is always
   labelled low confidence: interviews and rivals decide it.
 - `caddie outcome add <slug> <stage>` appends to `.caddie/outcomes.jsonl`.

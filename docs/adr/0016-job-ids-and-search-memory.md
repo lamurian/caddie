@@ -1,6 +1,6 @@
 # 0016. Job IDs, search filtering and search memory
 
-- **Status:** Accepted; board matching and `--limit` refined by [0018](0018-board-matching-and-fair-limit.md)
+- **Status:** Accepted; board matching and `--limit` refined by [0018](0018-board-matching-and-fair-limit.md); `search` and ranking superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-10-28
 - **PRD refs:** §6.1, §7, §12.5, D13
 

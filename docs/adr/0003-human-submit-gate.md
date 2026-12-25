@@ -1,6 +1,6 @@
 # 0003. Human submit gate
 
-- **Status:** Accepted
+- **Status:** Superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-10-28
 - **PRD refs:** §2.7, §3, §6.4, D8
 

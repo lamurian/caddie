@@ -1,6 +1,6 @@
 # 0006. Portal adapters and the manual checklist
 
-- **Status:** Accepted
+- **Status:** Accepted; application parts superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-10-28
 - **PRD refs:** §6.4, §7, §12.3, D11, D12
 

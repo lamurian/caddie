@@ -39,10 +39,10 @@ accepted ADR without superseding it.
 | [0030](0030-portal-offset-paging.md) | Portal offset paging: `{offset}` and `page_size` | §7, §11, D11 |
 | [0031](0031-portal-detail-slug.md) | Portal `detail_url`: optional trailing `{slug}` | §7, §11, D11 |
 | [0032](0032-setup-init-and-schemas.md) | First-run setup: `caddie init`, `validate`, JSON schemas | §12.5, §12.7, §13 |
-| [0033](0033-navigator-scope.md) | *Proposed:* Caddie is a navigator, not a form-filler | §1–§9, D21, D22, D27, D28 |
-| [0034](0034-findings.md) | *Proposed:* Employer facts live in `findings/`, apart from `reviews/` | §6.2, §12.9, D23 |
-| [0035](0035-fit-bands-and-outcomes.md) | *Proposed:* Selection chances are bands; outcomes are logged | §6.2, §6.5, §12.10, D24, D26 |
-| [0036](0036-salary-sources.md) | *Proposed:* Salary figures name their source, in a fixed order | §6.2, §12.11, D25 |
+| [0033](0033-navigator-scope.md) | Caddie is a navigator, not a form-filler | §1–§9, D21, D22, D27, D28 |
+| [0034](0034-findings.md) | Employer facts live in `findings/`, apart from `reviews/` | §6.2, §12.9, D23 |
+| [0035](0035-fit-bands-and-outcomes.md) | Selection chances are bands; outcomes are logged | §6.2, §6.5, §12.10, D24, D26 |
+| [0036](0036-salary-sources.md) | Salary figures name their source, in a fixed order | §6.2, §12.11, D25 |
 
 ## Writing a new ADR
 

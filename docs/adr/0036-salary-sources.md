@@ -1,6 +1,6 @@
 # 0036. Salary figures name their source, in a fixed order
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **PRD refs:** §6.2, §12.11, D25
 

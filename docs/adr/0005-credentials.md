@@ -1,6 +1,6 @@
 # 0005. Credentials never enter the agent's context
 
-- **Status:** Accepted
+- **Status:** Superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-10-28
 - **PRD refs:** §9, §10, D10
 

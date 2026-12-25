@@ -1,6 +1,6 @@
 # Caddie — Product Requirements Document
 
-**Status:** v3 (proposed, not yet implemented) · **Date:** 2026-12-25 · **Owner:** <your name>
+**Status:** v3 (accepted, in progress) · **Date:** 2026-12-25 · **Owner:** <your name>
 **Repository:** public, MIT · **Language:** Go · **Agents:** any harness that reads `AGENTS.md`
 
 > v3 changes the product from "search and apply" to a **navigator**. The
@@ -593,8 +593,14 @@ requirements:
   - text: "Five years of experience in health data analysis"
     level: must                # must | desirable
     dealbreaker: false
-    status: met                # met | partial | missing
+    status: met                # met | partial | missing | unknown
     evidence: "<line from history/>"
+needs:                         # from preferences.yml visa, family, career
+  - need: "visa sponsorship"
+    kind: visa                 # visa | family | career
+    importance: required       # required | helpful
+    status: unknown            # met | missing | unknown
+    source: ""                 # posting line or URL that settles it
 ```
 
 `.caddie/outcomes.jsonl`, one object per line:

@@ -1,6 +1,6 @@
 # 0033. Caddie is a navigator, not a form-filler
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-25
 - **PRD refs:** §1–§9, D21, D22, D27, D28
 
@@ -33,7 +33,7 @@ What the user needs is guidance: what to know before applying to one job.
 - The skill stays in `.agents/skills/` alone. `AGENTS.md` points job
   seekers to it, so harnesses that do not scan that path need no copy.
 
-## Supersedes, once accepted
+## Supersedes
 
 [0002](0002-sandboxed-browser.md), [0003](0003-human-submit-gate.md),
 [0005](0005-credentials.md) and [0023](0023-doctor-browser-stack.md) in

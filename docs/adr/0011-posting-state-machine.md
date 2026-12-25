@@ -1,6 +1,6 @@
 # 0011. Posting frontmatter as a state machine; MIT licence
 
-- **Status:** Accepted
+- **Status:** Accepted; `manual` state superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-10-28
 - **PRD refs:** §6.5, §12.3, D19, D20
 
