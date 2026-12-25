@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/lamurian/caddie/internal/briefing"
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/document"
 	"github.com/lamurian/caddie/internal/finding"
@@ -78,6 +79,7 @@ var exitCodes = []struct {
 	{finding.ErrQuoteAbsent, exitRefused},
 	{finding.ErrRefused, exitRefused},
 	{finding.ErrNoFetch, exitRefused},
+	{briefing.ErrSlot, exitRefused},
 	{source.ErrFetch, exitExternal},
 	// `salary` reports most of these as gaps; the codes are for other callers.
 	{salary.ErrInput, exitUsage},

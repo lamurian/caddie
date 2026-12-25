@@ -45,6 +45,7 @@ accepted ADR without superseding it.
 | [0036](0036-salary-sources.md) | Salary figures name their source, in a fixed order | §6.2, §12.11, D25 |
 | [0037](0037-similar-matching-and-scoring.md) | `similar`: what counts as similar, the score, the page limit | §6.6, §7, D27 |
 | [0038](0038-salary-lookup.md) | Which pay scale a posting gets, and where a scale applies | §7, §12.11, D25 |
+| [0039](0039-briefing-page.md) | The briefing page: slots, gates and staleness | §6.2, §7, D22 |
 
 ## Writing a new ADR
 

@@ -23,7 +23,7 @@ func archiveWS(t *testing.T, status Status) (Layout, ArchiveOptions, []byte) {
 	t.Helper()
 	root := t.TempDir()
 	l := Layout{Root: root, State: filepath.Join(root, ".caddie")}
-	for _, d := range []string{DirPostings, DirApplied, DirResumes, DirCoverLetters, briefingsDir, DirEmails} {
+	for _, d := range []string{DirPostings, DirApplied, DirResumes, DirCoverLetters, DirBriefings, DirEmails} {
 		mkdirT(t, filepath.Join(root, d))
 	}
 	data, err := os.ReadFile("../../testdata/postings/" + arSlug + ".md")

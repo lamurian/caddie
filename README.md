@@ -72,7 +72,8 @@ job URL still works); you apply on any portal yourself
 ([`portals/`](portals/README.md)).
 
 **Files:** `postings/` (saved), `resumes/`, `cover-letters/` (drafts, PDFs),
-`applied/` (submitted), `manual/` (old checklists, read-only).
+`applied/` (submitted), `manual/` (old checklists, read-only),
+`briefings/` (one page per posting).
 
 ## The CLI directly
 

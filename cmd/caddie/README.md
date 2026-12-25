@@ -24,6 +24,7 @@ in [`cmd/README.md`](../README.md) and
 | `verify.go` | `caddie verify <doc.md> [--json]`: traces claims of a draft or `emails/` email, records the verified hash; `readDoc` |
 | `fit.go` | `caddie fit <slug> --table <file\|->` over `internal/fit` |
 | `salary.go` | `caddie salary <slug>` over `salary.Build`; saves the report |
+| `brief.go` | `caddie brief <slug>` over `briefing.Run` |
 | `keywords.go` | `caddie keywords <posting.md> <doc.md> [--json]`: advisory keyword coverage |
 | `render.go` | `caddie render resume\|cover-letter <slug> [--json]` |
 | `followups.go` | `caddie follow-ups [--json]` over `workspace.FollowUps` (ADR 0027) |

@@ -77,6 +77,7 @@ nothing else in it is ever committed
 | `emails/` | Email drafts `<slug>-<kind>.md`, sent by the user | [emails](emails/README.md) |
 | `reviews/` | User-maintained `reviews/<company>.md` | [reviews](reviews/README.md) |
 | `findings/` | Sourced employer facts `<company>.md`, written by `caddie` only | [findings](findings/README.md) |
+| `briefings/` | One-page briefings `<slug>.md`, written by `caddie brief` | [briefings](briefings/README.md) |
 | `.caddie/` | `seen.jsonl`, `verified/` hashes (ignored entirely) | — |
 
 ## Configuration files

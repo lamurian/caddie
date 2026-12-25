@@ -7,9 +7,6 @@ import (
 	"path/filepath"
 )
 
-// briefingsDir holds briefings/<slug>.md (PRD §6.2).
-const briefingsDir = "briefings"
-
 // fileMove is one artefact to relocate.
 type fileMove struct{ from, to string }
 
@@ -37,7 +34,7 @@ func planArtefacts(l Layout, o ArchiveOptions, dir string) (movePlan, error) {
 	if o.LetterPDF != "" {
 		cands = append(cands, fileMove{filepath.Join(letters, o.LetterPDF), filepath.Join(dir, o.LetterPDF)})
 	}
-	cands = append(cands, fileMove{filepath.Join(l.Dir(briefingsDir), o.Slug+".md"), filepath.Join(dir, "briefing.md")})
+	cands = append(cands, fileMove{filepath.Join(l.Dir(DirBriefings), o.Slug+".md"), filepath.Join(dir, "briefing.md")})
 	for _, name := range o.Emails {
 		cands = append(cands, fileMove{filepath.Join(l.Dir(DirEmails), name), filepath.Join(dir, DirEmails, name)})
 	}

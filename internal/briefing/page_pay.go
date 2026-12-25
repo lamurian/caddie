@@ -1,0 +1,196 @@
+package briefing
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/lamurian/caddie/internal/salary"
+)
+
+const (
+	maxOthers = 2
+	maxGapsOf = 3
+)
+
+func (p *page) worth(in inputs, texts map[string]string) {
+	p.heading("What is it worth?")
+	file := "cat " + in.state + "/salary/" + in.Slug + ".json"
+	if figures := in.pay.Figures; len(figures) == 0 {
+		p.noPay(in.pay, file)
+	} else {
+		p.pay(figures[0], file)
+		p.compare(in, figures[0])
+		for _, f := range figures[1:min(1+maxOthers, len(figures))] {
+			p.add("- Also: %s (%s, %s). %s %s", headline(f), md(f.Source, 60), dated(f), link(f.URL),
+				doubts(f, file))
+		}
+		p.extend(more(len(figures)-1, maxOthers, file))
+	}
+	p.add("- Top leverage (agent's note): %s", slot("leverage", texts))
+}
+
+// noPay says why there is no figure.
+func (p *page) noPay(r salary.Report, file string) {
+	p.add("- Pay: **no figure** (`caddie salary`, %s): %s.", md(r.At, 10), md(r.Advice, 120))
+	for _, g := range r.Missing[:min(maxGapsOf, len(r.Missing))] {
+		p.add("  - %s: %s", md(g.Source, 60), md(g.Reason, 140))
+	}
+	p.extend(more(len(r.Missing), maxGapsOf, file))
+}
+
+// pay shows the figure to quote: what, from where, and what it depends on.
+func (p *page) pay(f salary.Figure, file string) {
+	p.add("- Pay: **%s**.", headline(f))
+	of := ""
+	if f.Range != nil {
+		of = " Range: " + md(f.Range.Of, 100) + "."
+	}
+	p.add("  Source: %s, %s. %s%s", md(f.Source, 80), dated(f), cmp.Or(link(f.URL), "No address."), of)
+	if detail := details(f); detail != "" {
+		p.add("  %s", detail)
+	}
+	if doubt := doubts(f, file); doubt != "" {
+		p.add("  %s", doubt)
+	}
+}
+
+// headline is the figure with its currency, period and basis.
+func headline(f salary.Figure) string {
+	value := "no single figure"
+	switch {
+	case f.Range != nil:
+		value = spread(f.Range.Low, f.Range.High)
+	case f.Median != nil:
+		value = "median " + amount(*f.Median)
+	case f.Mean != nil:
+		value = "mean " + amount(*f.Mean)
+	case len(f.Values) > 0:
+		value = spread(slices.Min(f.Values), slices.Max(f.Values))
+	}
+	basis := f.Basis
+	if basis != "gross" && basis != "net" {
+		basis = "gross or net not stated"
+	}
+	return fmt.Sprintf("%s %s per %s, %s", md(f.Currency, 12), value, md(f.Period, 12), md(basis, 30))
+}
+
+func dated(f salary.Figure) string {
+	if f.Year != 0 {
+		return "reference year " + strconv.Itoa(f.Year)
+	}
+	return md(cmp.Or(f.Date, "not dated"), 12)
+}
+
+// details are the steps or statistics a source has; none are worked out here.
+func details(f salary.Figure) string {
+	var out []string
+	if s := f.Scale; s != nil && s.First != nil && s.Last != nil {
+		entry := ""
+		if s.Entry != nil {
+			entry = ", usual entry " + amount(s.Entry.Amount)
+		}
+		out = append(out, fmt.Sprintf("Base: first %s%s, last %s. A pay scale has no mean or median.",
+			amount(s.First.Amount), entry, amount(s.Last.Amount)))
+		if s.Midpoint != nil {
+			out = append(out, amount(s.Midpoint.Amount)+" is the midpoint, not a median.")
+		}
+	}
+	if f.Median != nil {
+		out = append(out, "Median "+amount(*f.Median)+".")
+	}
+	if f.Mean != nil {
+		out = append(out, "Mean "+amount(*f.Mean)+".")
+	}
+	if b := f.MedianBucket; b != nil {
+		upper := " or more"
+		if b.Upper != nil {
+			upper = " to " + amount(*b.Upper)
+		}
+		out = append(out, "The median lies in "+amount(b.Lower)+upper+".")
+	}
+	return strings.Join(append(out, sample(f)...), " ")
+}
+
+func sample(f salary.Figure) []string {
+	if len(f.Values) > 0 {
+		var values []string
+		for _, v := range f.Values[:min(9, len(f.Values))] {
+			values = append(values, amount(v))
+		}
+		return []string{"Too few salaries for statistics: " + strings.Join(values, "; ") + "."}
+	}
+	if f.SampleSize != nil {
+		return []string{fmt.Sprintf("Sample of %d.", *f.SampleSize)}
+	}
+	return nil
+}
+
+// doubts are what makes the figure less than certain.
+func doubts(f salary.Figure, file string) string {
+	var out []string
+	if f.Estimated {
+		out = append(out, "**Estimate.**")
+	}
+	if f.Kind == salary.KindSurvey {
+		out = append(out, "Broad survey figure: context only.")
+	}
+	if f.Conditional != "" {
+		out = append(out, "Depends on: "+md(f.Conditional, 120)+".")
+	}
+	if s := f.Scale; s != nil && len(s.Warnings) > 0 {
+		out = append(out, "**Warning:** "+md(s.Warnings[0], 120)+more(len(s.Warnings), 1, file))
+	}
+	return strings.Join(out, " ")
+}
+
+// compare places the figure against the user's minimum and target, without
+// converting currency or period.
+func (p *page) compare(in inputs, f salary.Figure) {
+	s := in.Preferences.Salary
+	low, high, ok := bounds(f)
+	mine := fmt.Sprintf("%s per %s", md(cmp.Or(s.Currency, "no currency"), 12), md(s.Period, 12))
+	switch {
+	case s.Minimum == 0 || s.Target == 0:
+		p.add("- Set salary.minimum and salary.target in preferences.yml to compare.")
+	case !ok:
+		p.add("- Not compared with your minimum and target: there is no single figure.")
+	case !strings.EqualFold(s.Currency, f.Currency) || s.Period != f.Period:
+		p.add("- Not compared: your minimum and target are in %s, this figure is not. Convert it yourself.", mine)
+	default:
+		p.add("- Against your minimum %s and target %s (%s): %s. Your figures do not say gross or net.",
+			amount(float64(s.Minimum)), amount(float64(s.Target)), mine,
+			position(low, high, float64(s.Minimum), float64(s.Target)))
+	}
+}
+
+func bounds(f salary.Figure) (low, high float64, ok bool) {
+	switch {
+	case f.Range != nil:
+		return f.Range.Low, f.Range.High, true
+	case f.Median != nil:
+		return *f.Median, *f.Median, true
+	case f.Mean != nil:
+		return *f.Mean, *f.Mean, true
+	}
+	return 0, 0, false
+}
+
+func position(low, high, minimum, target float64) string {
+	switch {
+	case high < minimum:
+		return "all of it is below your minimum"
+	case low >= target:
+		return "all of it reaches your target"
+	}
+	from := "it starts at or above your minimum"
+	if low < minimum {
+		from = "it starts below your minimum"
+	}
+	if high >= target {
+		return from + " and reaches your target"
+	}
+	return from + " and stays below your target"
+}
