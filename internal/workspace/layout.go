@@ -17,6 +17,7 @@ const (
 	DirEmails       = "emails"
 	DirReviews      = "reviews"
 	DirFindings     = "findings"
+	DirBriefings    = "briefings" // one-page briefings (PRD §6.2)
 	DirHistory      = "history"
 	DirPortals      = "portals" // tracked configs, not runtime state
 )
@@ -56,6 +57,7 @@ func (l Layout) Required() []string {
 		DirEmails,
 		DirReviews,
 		DirFindings,
+		DirBriefings,
 		DirHistory,
 	}
 	out := make([]string, 0, len(dirs))

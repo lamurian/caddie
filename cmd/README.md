@@ -14,7 +14,7 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 ## Subcommands
 
 `profile`, `similar`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
-`fit`, `finding`, `salary`, `render`, `outcome`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
+`fit`, `finding`, `salary`, `brief`, `render`, `outcome`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
 phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 `profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
 `seen add <id…> --shown|--rejected`, `seen list [--rejected]` and
@@ -54,6 +54,7 @@ address or a `no_fetch` site is exit 7, a malformed findings file exit 4).
 never merged, each with `kind`, `source`, `url`, `date` or `year`, `currency`,
 `period`, `basis`. All keys: [`internal/salary`](../internal/salary/README.md).
 No figure is still exit 0.
+`brief <slug>` ([ADR 0039](../docs/adr/0039-briefing-page.md)): no fit or salary result is exit 5, a refused slot 7.
 
 ## Exit codes
 

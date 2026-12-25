@@ -24,6 +24,7 @@ func workspaceWith(t *testing.T, prefs string, history map[string]string) map[st
 		"emails",
 		"reviews",
 		"findings",
+		"briefings",
 		"history",
 	} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {

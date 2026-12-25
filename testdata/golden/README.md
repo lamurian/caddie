@@ -9,6 +9,7 @@ Expected outputs that tests compare byte for byte.
 | `render-resume.txt` | `pdftotext -layout` of `document.Render` (real quarto) on `documents/resume-traceable.md`, `history/` and `config/preferences.fixture.yml`; trailing blanks and blank lines dropped | `go test ./internal/document -run Real -update` (needs `quarto`, `pdftotext`) |
 | `render-cover-letter.txt` | The same for `documents/cover-letter-answers.md` | as above |
 | `keywords-lead-biostatistician-at-globex.txt` | `document.Keywords(...).Text()` on `postings/lead-biostatistician-at-globex.md`, `documents/keywords-draft-lead-biostatistician.md` and `history/` | `go test ./internal/document -update` |
+| `briefing-health-data-lead-at-globex-institute.md` | `briefing.Run` on `briefing/` and `history/` | `go test ./internal/briefing -update` |
 
 ## Contributing
 

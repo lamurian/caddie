@@ -113,7 +113,7 @@ func TestArchiveFollowUpMath(t *testing.T) {
 // Every optional artefact may be absent, briefings/ and emails/ included.
 func TestArchivePostingOnly(t *testing.T) {
 	l, o, wantBody := archiveWS(t, StatusSaved)
-	for _, d := range []string{DirResumes, DirCoverLetters, briefingsDir, DirEmails} {
+	for _, d := range []string{DirResumes, DirCoverLetters, DirBriefings, DirEmails} {
 		if err := os.RemoveAll(l.Dir(d)); err != nil {
 			t.Fatal(err)
 		}
