@@ -13,6 +13,7 @@ testdata/
 ├── sources/      # recorded board API responses (adzuna, remotive, …)
 ├── documents/    # fictional tailored resumes and cover letters to verify
 ├── fit/          # requirement tables for `caddie fit`
+├── paydata/      # Eurostat responses, invented Adzuna ones
 └── golden/       # expected outputs: keyword reports, profile JSON, PDF text
 ```
 
@@ -22,6 +23,7 @@ Each directory has its own README: [config](config/README.md),
 [sources](sources/README.md), [documents](documents/README.md),
 [golden](golden/README.md).
 Also [fit](fit/README.md).
+Pay sources: [paydata](paydata/README.md).
 
 ## Rules
 

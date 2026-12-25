@@ -21,6 +21,7 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 | [`setup`](setup/README.md) | First run: setup questions, `preferences.yml`/`answers.yml` writing and checks | §12.5, §12.7 |
 | [`outcome`](outcome/README.md) | `.caddie/outcomes.jsonl`: order rules, archive on `applied`, counts (ADR 0035) | §6.5, §12.10 |
 | [`fit`](fit/README.md) | Requirement table checked against `history/`, selection bands (ADR 0035) | §12.10 |
+| [`paydata`](paydata/README.md) | Pay figures from Adzuna adverts and Eurostat's earnings survey (ADR 0036) | §12.11 |
 
 ## Dependency direction
 
@@ -32,7 +33,8 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 returns plain structs and never touches the filesystem layout; `memory`
 stores `source.Job` values in its search cache. `setup` uses `config` and
 `memory`; `fit` uses only `profile`; `salary` uses no other package;
-`finding` uses `source` (HTTP, page text) and `workspace` (`Slug`).
+`finding` uses `source` (HTTP, page text) and `workspace` (`Slug`);
+`paydata` uses only `source` (`Doer`, `ErrFetch`).
 `outcome` uses `workspace`, `document`, `fit` and `memory`.
 No cycles; no package imports `cmd`.
 
