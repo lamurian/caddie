@@ -45,7 +45,7 @@ type Portal struct {
 	Notes        string            `yaml:"notes"`
 	Research     []string          `yaml:"research"`     // official pages for `finding add` (ADR 0034)
 	NoFetch      bool              `yaml:"no_fetch"`     // terms forbid automated collection (ADR 0034)
-	PayScales    []string          `yaml:"pay_scales"`   // names in pay-scales/ (ADR 0036)
+	PayScales    []string          `yaml:"pay_scales"`   // names in pay-scales/sources/
 	Headquarters string            `yaml:"headquarters"` // city a bare "Headquarters" location means (ADR 0040)
 	Job          *JobAPI           `yaml:"job"`          // one job from the employer's API (ADR 0040)
 }

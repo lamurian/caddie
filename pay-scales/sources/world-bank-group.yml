@@ -1,0 +1,45 @@
+# Recipe: the World Bank Group salary scale for Washington DC. No figures
+# here: `caddie scales fetch world-bank-group` downloads the document for
+# personal use (ADR 0043). Only the "United States" rows are read; the rows of
+# other countries, and "United States - USN", which the document does not
+# explain, are left out. The document states its fiscal year, which starts on
+# 1 July of the year before its number. No index page lists the newest one:
+# change `fetch.url` by hand (pay-scales/README.md).
+# Checked on 2026-12-25:
+# - Washington, D.C., and net of tax: the Annual Report 2026 appendix
+#   (documents.worldbank.org, report 099740210162621296) prints the FY26
+#   Washington scale, which the FY27 rows continue.
+# - No tenure steps, midpoint meaning: FY27 Review of Staff Compensation
+#   (documents.worldbank.org, report 099081926122540452).
+# - Contract kinds: thedocs.worldbank.org notes G00045 (short-term appointments
+#   are paid daily or hourly fees) and G00049 (extended-term appointments are
+#   paid on a salary scale); the careers site's internship page (hourly pay).
+name: World Bank Group, Washington DC salary scale
+currency: USD
+period: year
+basis: net
+stations:
+  covers: Washington DC
+  places: [Washington DC, Washington D.C., District of Columbia]
+  broader: [Washington, Headquarters, United States, United States of America, USA, US]
+applies_to: [staff, open-ended, term, extended-term-consultant, extended-term-temporary]
+excludes:
+  - consultancy
+  - short-term-consultant
+  - short-term-temporary
+  - individual-contractor
+  - independent-contractor
+  - internship
+note: >-
+  Washington DC (headquarters) only, net of tax. Country offices have their own
+  scales, mostly in local currency (other rows of the same document): do not use
+  these figures for a post outside Washington. A range has no steps and no fixed
+  entry point. The midpoint is the point the World Bank aims to align with the
+  75th percentile of comparator pay; it is not a median or a mean of staff pay.
+  The Annual Report says only a relatively small minority of staff reach the
+  upper third of a range.
+fetch:
+  format: world-bank
+  url: https://thedocs.worldbank.org/en/doc/0f839f2120471a88529a3f5176b50bcf-0220012026/original/FY27-WBG-Salary-Scales.pdf
+  country: United States
+  grades: [GA, GB, GC, GD, GE, GF, GG, GH, GI, GJ, GK]

@@ -1,6 +1,7 @@
 # 0042. Placing a duty station, and saying when it is not placed
 
-- **Status:** Accepted
+- **Status:** Accepted; the list is downloaded, not tracked:
+  amended by [0043](0043-pay-scales-not-tracked.md)
 - **Date:** 2026-12-25
 - **PRD refs:** §12.11, D25
 

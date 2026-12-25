@@ -12,13 +12,16 @@ import (
 	"github.com/lamurian/caddie/internal/salary"
 )
 
-// salaryWorkspace holds the acme posting; its requests all get 404.
+// salaryWorkspace holds the acme posting, the recipes and fictional fetched
+// scales; its requests all get 404.
 func salaryWorkspace(t *testing.T) map[string]string {
 	t.Helper()
 	vars := fitWorkspace(t)
 	root := vars["CADDIE_WORKSPACE"]
-	for _, dir := range []string{"pay-scales", "portals"} {
-		if err := os.CopyFS(filepath.Join(root, dir), os.DirFS("../../"+dir)); err != nil {
+	for to, from := range map[string]string{
+		"pay-scales": "pay-scales", "portals": "portals", ".caddie/pay-scales": "testdata/scales/fetched",
+	} {
+		if err := os.CopyFS(filepath.Join(root, to), os.DirFS("../../"+from)); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -70,8 +73,8 @@ func TestSalaryBadScale(t *testing.T) {
 	root := vars["CADDIE_WORKSPACE"]
 	posting := "---\nslug: who-job\ntitle: Analyst\ncompany: WHO\nsource: portal:who\nstatus: saved\n---\n"
 	for path, data := range map[string]string{
-		"postings/who-job.md":             posting,
-		"pay-scales/un-common-system.yml": "name: broken\n",
+		"postings/who-job.md":                     posting,
+		".caddie/pay-scales/un-common-system.yml": "name: broken\n",
 	} {
 		if err := os.WriteFile(filepath.Join(root, path), []byte(data), 0o600); err != nil {
 			t.Fatal(err)

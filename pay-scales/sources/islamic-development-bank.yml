@@ -1,0 +1,34 @@
+# IsDB publishes no staff salary scale that we could find, so there is nothing
+# to fetch. Do not fill in figures from a secondary site.
+#
+# Official pages and documents checked on 2026-12-25, none with a scale:
+#   https://careers.isdb.org/
+#   https://careers.isdb.org/content/Why-work-for-IsDB/?locale=en_GB
+#   https://careers.isdb.org/content/YPP-Program/?locale=en_GB
+#   https://careers.isdb.org/content/Internship-Program/?locale=en_GB
+#   https://careers.isdb.org/content/How-to-apply/?locale=en_GB
+#   https://careers.isdb.org/sitemap.xml and the six job notices it listed
+#     (none prints a salary)
+#   https://www.isdb.org/careers (404)
+#   https://www.isdb.org/publications/annual-report-2025 and its report,
+#     https://www.isdb.org/sites/default/files/media/documents/2026-06/IsDB_AR25_EN_WEB_compressed.pdf
+#   https://www.isdb.org/sites/default/files/media/documents/2026-07/IsDB-OCR%20Financial%20Statements%202025.pdf
+#   https://www.isdb.org/sites/default/files/media/documents/2020-06/1%20Annual%20Report%202019%20English%20Cleared.pdf
+#   https://www.isdb.org/sites/default/files/media/documents/2020-09/AdminComplex_2019%20Annual%20Report%20Complete.pdf
+#   https://www.isdb.org/sites/default/files/documents/jobs/2023-03/JD-Operations%20Support%20Analyst%20-RH%20Jakarta.pdf
+#     (pay for that one local contract post only, not a scale)
+# Not read, the site did not answer:
+#   https://pension.isdb.org/Documents/Revised%20Rules%20of%20IsDBG%20Staff%20Retirement%20Plans.pdf
+name: Islamic Development Bank staff pay
+status: unavailable
+checked: https://careers.isdb.org/content/Why-work-for-IsDB/?locale=en_GB
+checked_on: 2026-12-25
+note: >-
+  IsDB has a salary scale of its own but no published figures were found. Its
+  job notices give a grade (seen: P3, P4, E1, E2, E3) and no salary; these are
+  IsDB grades, so do not read P3 or P4 on the UN scale. Ask the recruiter for
+  the range of the grade.
+  In our words, its own pages say that staff get pay it calls competitive,
+  with medical, education and retirement benefits; that Young Professionals
+  pay no tax on it and also get family, travel and insurance benefits; and
+  its 2019 administration report says it moved to broad salary ranges.

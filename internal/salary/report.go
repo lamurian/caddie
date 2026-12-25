@@ -14,8 +14,13 @@ import (
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
-// Dir is the workspace directory holding the pay scales.
-const Dir = "pay-scales"
+// Where the pay scales are: the recipes, without figures, are tracked in the
+// workspace's RecipeDir; `caddie scales fetch` writes the figures to
+// FetchedDir in the state directory, which is never tracked (ADR 0043).
+const (
+	RecipeDir  = "pay-scales/sources"
+	FetchedDir = "pay-scales"
+)
 
 // The kinds of source, in the order ADR 0036 consults them.
 const (
@@ -38,9 +43,10 @@ var (
 
 // Input is everything Build reads, so that tests can fake it.
 type Input struct {
-	Posting  workspace.Posting
-	Today    string // YYYY-MM-DD
-	ScaleDir string // the pay-scales directory
+	Posting   workspace.Posting
+	Today     string // YYYY-MM-DD
+	ScaleDir  string // the fetched pay scales
+	RecipeDir string // the recipes, which say what can be fetched
 	// Portals are the configs in portals/; they name the pay scales.
 	Portals             []source.Portal
 	Client              source.Doer
@@ -117,6 +123,8 @@ type Gap struct {
 	Source string `json:"source"`
 	Reason string `json:"reason"`
 	URL    string `json:"url,omitempty"`
+	// Run is the command that fills the gap, when there is one.
+	Run string `json:"run,omitempty"`
 }
 
 type builder struct {
@@ -187,7 +195,10 @@ func (b *builder) add(f Figure) { b.report.Figures = append(b.report.Figures, f)
 
 // miss records a gap once: two grades of a posting may be refused alike.
 func (b *builder) miss(kind, src, reason, url string) {
-	gap := Gap{Kind: kind, Source: src, Reason: reason, URL: url}
+	b.addGap(Gap{Kind: kind, Source: src, Reason: reason, URL: url})
+}
+
+func (b *builder) addGap(gap Gap) {
 	if !slices.Contains(b.report.Missing, gap) {
 		b.report.Missing = append(b.report.Missing, gap)
 	}

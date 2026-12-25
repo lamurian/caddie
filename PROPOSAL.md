@@ -202,6 +202,7 @@ caddie finding add <company> --kind k --source <url> --date d --quote "…" "<fa
 caddie finding show <company>
 caddie fit <slug> --table <file|->               # check evidence, compute bands
 caddie salary <slug>
+caddie scales fetch [<scale>…] | list            # official pay scales, own use
 caddie brief <slug>                              # → briefings/<slug>.md
 caddie answers show [--for <slug>] [--form] | add | list
 caddie verify <doc.md>                           # exit 1 on untraceable claim
@@ -289,7 +290,7 @@ caddie/
 ├── templates/
 │   ├── resume.qmd
 │   └── cover-letter.qmd
-├── pay-scales/                   # tracked: official scales with source and date
+├── pay-scales/sources/           # tracked: recipes, no figures (ADR 0043)
 ├── portals/                      # tracked: per-organisation configs
 │   ├── who.yml
 │   ├── un.yml
@@ -608,21 +609,28 @@ needs:                         # from preferences.yml visa, family, career
 `.caddie/outcomes.jsonl`, one object per line:
 `{"slug":"…","stage":"applied","at":"2026-12-25","next_round":"competitive","acceptance":"stretch","note":""}`.
 
-### 12.11 Pay scale (`pay-scales/<scale>.yml`)
+### 12.11 Pay scale (recipe and fetched file)
+
+No figure is tracked (ADR 0043). `pay-scales/sources/<id>.yml` is the recipe;
+`caddie scales fetch` downloads the organisation's documents for the user's
+own use into `.caddie/pay-scales/<id>.yml`, which git ignores. A scale not yet
+downloaded is a listed gap of `salary`, not an error. The fetched file
+(invented figures):
 
 ```yaml
 name: UN common system, Professional and higher categories
 source: https://icsc.un.org/…
 effective: 2026-01-01
+fetched_at: 2026-12-25
 currency: USD
 period: year
 basis: net                     # net | gross
 grades:
-  P-3: {first_step: 0, last_step: 0}      # filled from the source in M8
+  P-3: {steps: [40000, 41000], gross_steps: [50000, 51000]}
 post_adjustment:               # multiplier by duty station, own source and date
   source: https://icsc.un.org/…
-  effective: 2026-01-01
-  stations: {}
+  effective: 2026-12-01
+  stations_file: un-post-adjustment.yml
 ```
 
 ## 13. Testing

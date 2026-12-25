@@ -45,6 +45,12 @@ func GetDocument(ctx context.Context, c Doer, rawURL string) ([]byte, string, er
 		"text/html,application/xhtml+xml,application/pdf,text/plain;q=0.8", "", nil)
 }
 
+// GetFile is GetDocument for a data file of any type, such as XML: some
+// servers answer 406 to a request that asks for pages only.
+func GetFile(ctx context.Context, c Doer, rawURL string) ([]byte, error) {
+	return get(ctx, c, rawURL, "*/*")
+}
+
 func exchange(ctx context.Context, c Doer, method, rawURL, accept, body string,
 	headers map[string]string) ([]byte, string, error) {
 	var rd io.Reader

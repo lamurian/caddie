@@ -18,7 +18,7 @@ type Coverage struct {
 	// Places are the cities, countries and aliases that are covered.
 	Places []string `yaml:"places"`
 	// Broader are places too wide to decide, such as the station's country.
-	Broader []string `yaml:"broader"`
+	Broader []string `yaml:"broader,omitempty"`
 }
 
 type notCovered struct{ covers string }

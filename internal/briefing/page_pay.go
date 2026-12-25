@@ -19,6 +19,7 @@ const (
 func (p *page) worth(in inputs, texts map[string]string) {
 	p.heading("What is it worth?")
 	file := "cat " + in.state + "/salary/" + in.Slug + ".json"
+	in.pay.Missing = p.notDownloaded(in.pay.Missing)
 	if figures := in.pay.Figures; len(figures) == 0 {
 		p.noPay(in.pay, file)
 	} else {
@@ -32,6 +33,21 @@ func (p *page) worth(in inputs, texts map[string]string) {
 		p.extend(more(len(figures)-1, maxOthers, file))
 	}
 	p.add("- Top leverage (agent's note): %s", slot("leverage", texts))
+}
+
+// notDownloaded says which official scales are still to be downloaded, on
+// lines of their own so that no other gap hides them, and returns the rest.
+func (p *page) notDownloaded(gaps []salary.Gap) []salary.Gap {
+	var rest []salary.Gap
+	for _, g := range gaps {
+		if g.Run == "" {
+			rest = append(rest, g)
+			continue
+		}
+		p.add("- %s: the official scale for this employer is known but not downloaded, run `%s`.",
+			md(g.Source, 60), strings.ReplaceAll(flat(g.Run, 80), "`", ""))
+	}
+	return rest
 }
 
 // noPay says why there is no figure.

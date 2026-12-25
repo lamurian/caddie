@@ -1,0 +1,21 @@
+                 FY27 World Bank Group Salary Scale
+Country                      Grade    Minimum      Midpoint    Maximum      Currency
+Atlantis                      GA         11,000       12,000       13,000      USD
+
+Published on: July 7, 2026              1                              Official Use Only
+                 FY27 World Bank Group Salary Scale
+Country                      Grade    Minimum      Midpoint    Maximum      Currency
+United States                 GK        120,000      125,000      130,000      USD
+United States                 GJ        110,000      115,000      120,000      USD
+United States                 GI        100,000      105,000      110,000      USD
+United States                 GH         90,000       95,000      100,000      USD
+United States                 GG         80,000       85,000       90,000      USD
+United States                 GF         70,000       75,000       80,000      USD
+United States                 GE         60,000       65,000       70,000      USD
+United States                 GD         50,000       55,000       60,000      USD
+United States                 GC         40,000       45,000       50,000      USD
+United States                 GB         30,000       35,000       40,000      USD
+United States                 GA         20,000       25,000       30,000      USD
+United States - USN           GC         41,000       46,000       51,000      USD
+United States - USN           GB         31,000       36,000       41,000      USD
+United States - USN           GA         21,000       26,000       31,000      USD

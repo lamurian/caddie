@@ -19,6 +19,9 @@ stores. Run every command from the repository root (it holds `AGENTS.md`).
 Run `caddie validate`. Exit 0: go on. Anything else, including "command not
 found": follow [`references/setup.md`](references/setup.md) first.
 
+Run each `caddie` command on its own, exactly as written: no `cd …&&`, no
+pipe, no trailing `echo`. Some harnesses only allow plain commands.
+
 ## What to do
 
 Pick one row. Open that file and follow its steps in order, one at a time.
@@ -48,6 +51,9 @@ without `.md`. If two could be meant, ask which.
 - Never put visa, family or salary-minimum details in a document or email
   unless the user asks for it in that document.
 - Never send, submit or log in to anything for the user.
+- If `caddie` cannot be run at all (a command refused, blocked, or not found
+  after setup): stop. Tell the user which command was blocked and how to allow
+  it. Give no verdict, fit, band or salary of your own.
 
 Also:
 
@@ -85,6 +91,6 @@ drafts · `applied/` sent applications · `manual/` old, read only.
 | 5 | Not found: no job posting at a URL, an unknown slug, a missing file, or no `fit` or `salary` result for `brief` | Check the URL, slug or path; run the command the message names |
 | 6 | Illegal posting status transition or outcome order | Do not edit `status` by hand; follow the workflow |
 | 7 | Refused by a safety rule: `posting save` of a closed job without `--force`; `render` on an unverified or edited draft; `finding add` with a quote not on the page; `brief` with slot text it cannot keep; a request to a private address or a `no_fetch` site | Never work around it; do only what the message or the workflow says |
-| 8 | External tool or network failure: HTTP or `quarto` | Run `caddie doctor`, retry once, then tell the user |
+| 8 | External tool or network failure: HTTP, `quarto`, or no pay scale could be fetched | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->

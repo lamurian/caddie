@@ -28,6 +28,8 @@ Flags may come before or after arguments. `verify`, `keywords`, `render`,
 | `finding show <company>` | Findings, missing kinds, research pages |
 | `fit <slug> --table <file\|->` | Checks evidence, computes bands ([ADR 0035](../../docs/adr/0035-fit-bands-and-outcomes.md)) |
 | `salary <slug> [--country cc] [--isco code]` | Saves a report of figures in source order, never merged ([ADR 0038](../../docs/adr/0038-salary-lookup.md), keys in [`internal/salary`](../../internal/salary/README.md)); no figure is exit 0 |
+| `scales fetch [<scale>…]` | Downloads the official pay scales to `.caddie/pay-scales/` ([ADR 0043](../../docs/adr/0043-pay-scales-not-tracked.md)) |
+| `scales list` | Which scales are downloaded, how old, and from where |
 | `brief <slug>` | The one-page briefing ([ADR 0039](../../docs/adr/0039-briefing-page.md)) |
 
 | Documents | Does |
@@ -65,6 +67,7 @@ Flags may come before or after arguments. `verify`, `keywords`, `render`,
 | `verify.go` | `caddie verify <doc.md> [--json]`: traces claims of a draft or `emails/` email, records the verified hash; `readDoc` |
 | `fit.go` | `caddie fit <slug> --table <file\|->` over `internal/fit` |
 | `salary.go` | `caddie salary <slug>` over `salary.Build`; saves the report |
+| `scales.go` | `caddie scales fetch\|list` over `internal/scales` |
 | `brief.go` | `caddie brief <slug>` over `briefing.Run` |
 | `keywords.go` | `caddie keywords <posting.md> <doc.md> [--json]`: advisory keyword coverage |
 | `render.go` | `caddie render resume\|cover-letter <slug> [--json]` |

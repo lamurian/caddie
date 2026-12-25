@@ -1,0 +1,50 @@
+# Recipe: ADB international staff. No figures here:
+# `caddie scales fetch asian-development-bank` downloads the document for
+# personal use (ADR 0043). ADB publishes ranges, not steps: there is no entry
+# step, and `mid` is the range midpoint as printed, never a median. TI
+# (technical) and M (managerial) replaced the IS levels. The field office
+# structures are not read.
+#
+# Basis: the 2026 table does not say. ADB's approved salary review for 2025
+# heads its salary structures, the international one included, "structures
+# reflect net salaries unless otherwise stated" (Appendix 3, Table A3.1):
+# https://www.adb.org/sites/default/files/institutional-document/1012456/annual-review-salary-benefits-2025.pdf
+#
+# No `stations` limit: para. 43 of the third document below keeps one
+# international structure in US dollars, and separate ones only for local staff
+# at headquarters and in field offices.
+#
+# Exclusions: consultants and contractors are not staff (footnote 3 of the
+# first document); nor are secondees, interns and temporary staff (Appendix 12
+# of the second); local staff have their own structures (para. 43 of the third):
+# https://www.adb.org/sites/default/files/institutional-document/1155501/review-adb-internal-justice-system-and-proposed-amendments-statute-adbat.pdf
+# https://www.adb.org/sites/default/files/institutional-document/545721/part-1-staff-instruction-adb-administered-procurement-glossary-toc.pdf
+# https://www.adb.org/sites/default/files/institutional-document/1185661/comprehensive-review-compensation-benefits-2026.pdf
+name: Asian Development Bank, international staff
+currency: USD
+period: year
+basis: net
+note: >-
+  Net as stated in ADB's 2025 salary review; the 2026 table does not restate
+  it. Some countries tax the ADB salary of their own citizens or nationals
+  (https://www.adb.org/work-with-us/careers/what-we-offer): check your own tax
+  position.
+applies_to: [international-staff, professional, director]
+excludes:
+  - consultancy
+  - individual-contractor
+  - internship
+  - secondment
+  - temporary
+  - local-staff
+  - national-staff
+  - administrative-staff
+  - general-service
+  - national-professional-officer
+fetch:
+  format: adb
+  index: https://www.adb.org/work-with-us/careers/what-we-offer
+  file: adb-international-staff-salary-structure
+  title: ADB International Staff
+  unit: ($ per year)
+  grades: [TI1, TI2, TI3, TI4, M1, M2, M3]

@@ -1,0 +1,203 @@
+# Downloaded by `caddie scales fetch` from the organisation's own documents,
+# for your personal use. Do not publish or redistribute it (ADR 0043).
+stations:
+  Austria: 40
+  Belgium: 10
+  Canada, Montreal: 10
+  Canada, Ottawa: 10
+  Canada, Toronto: 10
+  Central African Rep.: 10
+  Chile: 10
+  China, Beijing: 10
+  China, Hong Kong (SAR): 10
+  China, Macao (SAR): 10
+  Congo: 65
+  Congo, Dem. Rep.: 45
+  Cote d Ivoire: 32
+  Denmark: 60
+  Egypt: 5
+  Ethiopia: 10
+  France, Lyon and Elsewhere: 52
+  France, Paris: 50
+  Georgia, Republic of: 2
+  Germany, Berlin: 10
+  Germany, Bonn: 10
+  Germany, Dresden: 10
+  Germany, Frankfurt: 10
+  Germany, Hamburg: 10
+  Germany, Munich: 10
+  Guinea-Bissau: 12
+  Haiti: 42
+  India: 10
+  Israel, Tel Aviv: 10
+  Italy, Brindisi: 10
+  Italy, Rome: 20
+  Japan, Hiroshima: 10
+  Japan, Tokyo: 10
+  Jerusalem, Jerusalem: 10
+  Jordan: 15
+  Kenya: 35
+  Korea, Republic of: 62
+  Lao Peo. Dem. Rep.: 10
+  Lebanon: 10
+  Myanmar: 10
+  Naoero, Republic of: 10
+  Netherlands: 10
+  North Macedonia: 10
+  Philippines: 25
+  Portugal, Guimaraes: 10
+  Portugal, Lisbon: 10
+  Russian Federation: 10
+  Saint Helena: 10
+  Senegal: 10
+  Slovak Republic: 10
+  South Sudan, Republic of: 72
+  St. Vincent and the Grenadines: 10
+  Switzerland: 80
+  Syrian Arab Republic: 10
+  Tanzania, United Rep. of: 10
+  Testland AB: 10
+  Testland AC: 10
+  Testland AD: 10
+  Testland AE: 10
+  Testland AF: 10
+  Testland AG: 10
+  Testland AH: 10
+  Testland AI: 10
+  Testland AJ: 10
+  Testland AK: 10
+  Testland AL: 10
+  Testland AM: 10
+  Testland AN: 10
+  Testland AO: 10
+  Testland AP: 10
+  Testland AQ: 10
+  Testland AR: 10
+  Testland AS: 10
+  Testland AT: 10
+  Testland AU: 10
+  Testland AV: 10
+  Testland AW: 10
+  Testland AX: 10
+  Testland AY: 10
+  Testland AZ: 10
+  Testland BA: 10
+  Testland BB: 10
+  Testland BC: 10
+  Testland BD: 10
+  Testland BE: 10
+  Testland BF: 10
+  Testland BG: 10
+  Testland BH: 10
+  Testland BI: 10
+  Testland BJ: 10
+  Testland BK: 10
+  Testland BL: 10
+  Testland BM: 10
+  Testland BN: 10
+  Testland BO: 10
+  Testland BP: 10
+  Testland BQ: 10
+  Testland BR: 10
+  Testland BS: 10
+  Testland BT: 10
+  Testland BU: 10
+  Testland BV: 10
+  Testland BW: 10
+  Testland BX: 10
+  Testland BY: 10
+  Testland BZ: 10
+  Testland CA: 10
+  Testland CB: 10
+  Testland CC: 10
+  Testland CD: 10
+  Testland CE: 10
+  Testland CF: 10
+  Testland CG: 10
+  Testland CH: 10
+  Testland CI: 10
+  Testland CJ: 10
+  Testland CK: 10
+  Testland CL: 10
+  Testland CM: 10
+  Testland CN: 10
+  Testland CO: 10
+  Testland CP: 10
+  Testland CQ: 10
+  Testland CR: 10
+  Testland CS: 10
+  Testland CT: 10
+  Testland CU: 10
+  Testland CV: 10
+  Testland CW: 10
+  Testland CX: 10
+  Testland CY: 10
+  Testland CZ: 10
+  Testland DA: 10
+  Testland DB: 10
+  Testland DC: 10
+  Testland DD: 10
+  Testland DE: 10
+  Testland DF: 10
+  Testland DG: 10
+  Testland DH: 10
+  Testland DI: 10
+  Testland DJ: 10
+  Testland DK: 10
+  Testland DL: 10
+  Testland DM: 10
+  Testland DN: 10
+  Testland DO: 10
+  Testland DP: 10
+  Testland DQ: 10
+  Testland DR: 10
+  Testland DS: 10
+  Testland DT: 10
+  Testland DU: 10
+  Testland DV: 10
+  Testland DW: 10
+  Testland DX: 10
+  Testland DY: 10
+  Testland DZ: 10
+  Testland EA: 10
+  Testland EB: 10
+  Testland EC: 10
+  Testland ED: 10
+  Testland EE: 10
+  Testland EF: 10
+  Testland EG: 10
+  Testland EH: 10
+  Testland EI: 10
+  Testland EJ: 10
+  Testland EK: 10
+  Testland EL: 10
+  Testland EM: 10
+  Testland EN: 10
+  Testland EO: 10
+  Testland EP: 10
+  Testland EQ: 10
+  Testland ER: 10
+  Testland ES: 10
+  Testland ET: 10
+  Testland EU: 10
+  Testland EV: 10
+  Testland EW: 10
+  Testland EX: 10
+  Testland EY: 10
+  Testland EZ: 10
+  Testland FA: 10
+  Thailand: 30
+  Timor-Leste: 22
+  Türkiye, Ankara: 10
+  Türkiye, Gebze: 10
+  Türkiye, Istanbul: 10
+  USA, El Paso: 10
+  USA, Miami: 10
+  USA, New York: 70
+  USA, San Diego: 10
+  USA, San Francisco: 10
+  USA, Seattle: 10
+  USA, Washington D.C.: 55
+  United Kingdom: 10
+  Vietnam: 10
+  West Bank & the Gaza Strip,The: 10

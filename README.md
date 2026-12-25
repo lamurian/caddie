@@ -27,7 +27,9 @@ want PDFs.
 2. Answer the questions of `mise run init` (or let your agent ask them). They
    go to `preferences.yml` and `answers.yml`, which git ignores.
 3. Optional: put API keys in `.env`.
-4. Check: `caddie doctor` (`warn` lines are fine).
+4. Run `caddie scales fetch`: it downloads the official pay scales to this
+   machine, for your own use. Reading PDFs needs `pdftotext` (poppler-utils).
+5. Check: `caddie doctor` (`warn` lines are fine).
 
 ## Using it
 
@@ -89,3 +91,9 @@ caddie help
 
 Commands and exit codes: [`cmd/README.md`](cmd/README.md). Developing Caddie:
 [`AGENTS.md`](AGENTS.md).
+
+## Licence
+
+The [MIT licence](LICENSE) covers Caddie, not data fetched from others: pay
+scales are for your own use; never commit them
+([ADR 0043](docs/adr/0043-pay-scales-not-tracked.md)).

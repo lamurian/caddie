@@ -71,15 +71,17 @@ func listing(scales []*Scale, grade string) []*Scale {
 	return listed
 }
 
-// loadScales loads the named scales. A missing file and an unavailable scale
-// are gaps.
+// loadScales loads the named scales. A scale that was not downloaded and an
+// unavailable one are gaps.
 func (b *builder) loadScales(names []string) ([]*Scale, error) {
 	var out []*Scale
 	for _, name := range names {
-		s, err := Load(b.in.ScaleDir, name)
+		s, err := resolve(b.in.RecipeDir, b.in.ScaleDir, name)
 		switch {
+		case errors.Is(err, errNotFetched):
+			b.addGap(Gap{Kind: KindPayScale, Source: s.Name, Reason: notFetched(name), Run: fetchCommand(name)})
 		case errors.Is(err, ErrNoScale):
-			b.miss(KindPayScale, name, fmt.Sprintf("%s/%s.yml does not exist", Dir, name), "")
+			b.miss(KindPayScale, name, fmt.Sprintf("%s/%s.yml does not exist", RecipeDir, name), "")
 		case err != nil:
 			return nil, err
 		case s.Status == StatusUnavailable:

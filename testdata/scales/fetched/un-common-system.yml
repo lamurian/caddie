@@ -1,0 +1,124 @@
+# Downloaded by `caddie scales fetch` from the organisation's own documents,
+# for your personal use. Do not publish or redistribute it (ADR 0043).
+name: UN common system, Professional and higher categories
+source: https://icsc.un.org/Resources/SAD/SalaryScales/sal202601.xml
+effective: "2026-01-01"
+fetched_at: "2026-12-25"
+currency: USD
+period: year
+basis: net
+applies_to: [professional, director]
+excludes: [consultancy, individual-contractor, internship, volunteer, general-service, national-professional-officer, local-staff]
+entry_step:
+  step: 1
+  source: https://digitallibrary.un.org/nanna/record/4002120/files/ST_SGB_2023_1-EN.pdf
+  note: 'UN Staff Rule 3.3(a) (ST/SGB/2023/1): on appointment staff are normally placed at the first step unless the Secretary-General decides otherwise. It binds the UN Secretariat; other organisations have their own rules.'
+grades:
+  D-1:
+    steps: [80000, 81000, 82000, 83000, 84000, 85000, 86000, 87000, 88000, 89000, 90000, 91000, 92000]
+    gross_steps: [90000, 91000, 92000, 93000, 94000, 95000, 96000, 97000, 98000, 99000, 100000, 101000, 102000]
+  D-2:
+    steps: [90000, 91000, 92000, 93000, 94000, 95000, 96000, 97000, 98000, 99000]
+    gross_steps: [100000, 101000, 102000, 103000, 104000, 105000, 106000, 107000, 108000, 109000]
+  P-1:
+    steps: [30000, 31000, 32000, 33000, 34000, 35000, 36000, 37000, 38000, 39000, 40000, 41000, 42000]
+    gross_steps: [40000, 41000, 42000, 43000, 44000, 45000, 46000, 47000, 48000, 49000, 50000, 51000, 52000]
+  P-2:
+    steps: [40000, 41000, 42000, 43000, 44000, 45000, 46000, 47000, 48000, 49000, 50000, 51000, 52000]
+    gross_steps: [50000, 51000, 52000, 53000, 54000, 55000, 56000, 57000, 58000, 59000, 60000, 61000, 62000]
+  P-3:
+    steps: [50000, 51000, 52000, 53000, 54000, 55000, 56000, 57000, 58000, 59000, 60000, 61000, 62000]
+    gross_steps: [60000, 61000, 62000, 63000, 64000, 65000, 66000, 67000, 68000, 69000, 70000, 71000, 72000]
+  P-4:
+    steps: [60000, 61000, 62000, 63000, 64000, 65000, 66000, 67000, 68000, 69000, 70000, 71000, 72000]
+    gross_steps: [70000, 71000, 72000, 73000, 74000, 75000, 76000, 77000, 78000, 79000, 80000, 81000, 82000]
+  P-5:
+    steps: [70000, 71000, 72000, 73000, 74000, 75000, 76000, 77000, 78000, 79000, 80000, 81000, 82000]
+    gross_steps: [80000, 81000, 82000, 83000, 84000, 85000, 86000, 87000, 88000, 89000, 90000, 91000, 92000]
+post_adjustment:
+  circular: ICSC/CIRC/PAC/999
+  source: https://icsc.un.org/Home/GetDataFile/2
+  data: https://icsc.un.org/Resources/COLD/PostAdjustmentReports/Classifications/pac_DSID_xml.xml?edate=1212026
+  effective: "2026-12-01"
+  note: 'Take-home is net base x (1 + multiplier/100). Personal transitional allowances are left out: staff joining after one starts do not get it. Multipliers change monthly at some duty stations.'
+  stations_file: un-post-adjustment.yml
+  aliases:
+    Addis Ababa: Ethiopia
+    Amman: Jordan
+    Ankara: Türkiye, Ankara
+    Bangkok: Thailand
+    Beijing: China, Beijing
+    Beirut: Lebanon
+    Berlin: Germany, Berlin
+    Bern: Switzerland
+    Bonn: Germany, Bonn
+    Brindisi: Italy, Brindisi
+    Brussels: Belgium
+    Cairo: Egypt
+    Central African Republic: Central African Rep.
+    China, Macau: China, Macao (SAR)
+    Congo - Brazzaville: Congo
+    Copenhagen: Denmark
+    Dakar: Senegal
+    Democratic Republic of the Congo: Congo, Dem. Rep.
+    Dresden: Germany, Dresden
+    El Paso: USA, El Paso
+    Frankfurt: Germany, Frankfurt
+    Gaza: West Bank & the Gaza Strip,The
+    Gebze: Türkiye, Gebze
+    Geneva: Switzerland
+    Guimaraes: Portugal, Guimaraes
+    Hamburg: Germany, Hamburg
+    Hiroshima: Japan, Hiroshima
+    Hong Kong: China, Hong Kong (SAR)
+    Hong Kong SAR China: China, Hong Kong (SAR)
+    Istanbul: Türkiye, Istanbul
+    Jerusalem: Jerusalem, Jerusalem
+    Kinshasa: Congo, Dem. Rep.
+    Lao People's Democratic Republic: Lao Peo. Dem. Rep.
+    Laos: Lao Peo. Dem. Rep.
+    Lisbon: Portugal, Lisbon
+    London: United Kingdom
+    Lyon: France, Lyon and Elsewhere
+    Macao: China, Macao (SAR)
+    Macau SAR China: China, Macao (SAR)
+    Manila: Philippines
+    Miami: USA, Miami
+    Montreal: Canada, Montreal
+    Munich: Germany, Munich
+    Myanmar (Burma): Myanmar
+    Nairobi: Kenya
+    Nauru: Naoero, Republic of
+    New Delhi: India
+    New York: USA, New York
+    Ottawa: Canada, Ottawa
+    Palestinian Territories: West Bank & the Gaza Strip,The
+    Paris: France, Paris
+    Republic of Korea: Korea, Republic of
+    Republic of Naoero: Naoero, Republic of
+    Rome: Italy, Rome
+    Russia: Russian Federation
+    San Diego: USA, San Diego
+    San Francisco: USA, San Francisco
+    Santiago: Chile
+    Seattle: USA, Seattle
+    Slovakia: Slovak Republic
+    South Sudan: South Sudan, Republic of
+    St Helena: Saint Helena
+    St Vincent and Grenadines: St. Vincent and the Grenadines
+    St.Vincent-Grenadines: St. Vincent and the Grenadines
+    Syria: Syrian Arab Republic
+    Tanzania: Tanzania, United Rep. of
+    Tbilisi: Georgia, Republic of
+    Tel Aviv: Israel, Tel Aviv
+    The Hague: Netherlands
+    The Republic of North Macedonia: North Macedonia
+    Tokyo: Japan, Tokyo
+    Toronto: Canada, Toronto
+    Vienna: Austria
+    Viet Nam: Vietnam
+    Washington D.C.: USA, Washington D.C.
+    Washington DC: USA, Washington D.C.
+    West Bank: West Bank & the Gaza Strip,The
+    occupied Palestinian territory: West Bank & the Gaza Strip,The
+  duty_stations_file: un-duty-stations.yml

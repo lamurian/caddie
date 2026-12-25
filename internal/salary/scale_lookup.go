@@ -82,9 +82,14 @@ func step(g Grade, n int) *Point {
 	return p
 }
 
-func (r *Result) warnStale(what, date string, today time.Time) {
+// Stale reports whether a figure of this date is more than 15 months old.
+func Stale(date string, today time.Time) bool {
 	since, err := time.Parse(time.DateOnly, date)
-	if err != nil || !today.After(since.AddDate(0, staleMonths, 0)) {
+	return err == nil && today.After(since.AddDate(0, staleMonths, 0))
+}
+
+func (r *Result) warnStale(what, date string, today time.Time) {
+	if !Stale(date, today) {
 		return
 	}
 	r.Warnings = append(r.Warnings, fmt.Sprintf(

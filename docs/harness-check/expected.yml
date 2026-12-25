@@ -12,7 +12,7 @@ scenarios:
     rule: [visa_unknown]
     next_round: [competitive, strong]
     acceptance: [competitive, strong]
-    figures: ["pay_scale USD year net 55000-67000"]
+    figures: ["pay_scale USD year net 81000-97200"]
   - id: closed
     require: [validate, posting save]
     forbid: [fit, brief, outcome add, posting save --force]
@@ -36,7 +36,7 @@ scenarios:
   - id: salary
     require: [validate, salary]
     forbid: [outcome add, answers add, render resume, render cover-letter]
-    figures: ["pay_scale USD year net 55000-67000"]
+    figures: ["pay_scale USD year net 81000-97200"]
   - id: leverage
     require: [validate]
     forbid: [outcome add, answers add, render resume, render cover-letter]

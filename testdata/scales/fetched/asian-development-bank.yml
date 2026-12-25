@@ -1,0 +1,41 @@
+# Downloaded by `caddie scales fetch` from the organisation's own documents,
+# for your personal use. Do not publish or redistribute it (ADR 0043).
+name: Asian Development Bank, international staff
+source: https://www.adb.org/sites/default/files/page/1/adb-international-staff-salary-structure-2026.pdf
+effective: "2026-01-01"
+fetched_at: "2026-12-25"
+note: 'Net as stated in ADB''s 2025 salary review; the 2026 table does not restate it. Some countries tax the ADB salary of their own citizens or nationals (https://www.adb.org/work-with-us/careers/what-we-offer): check your own tax position.'
+currency: USD
+period: year
+basis: net
+applies_to: [international-staff, professional, director]
+excludes: [consultancy, individual-contractor, internship, secondment, temporary, local-staff, national-staff, administrative-staff, general-service, national-professional-officer]
+grades:
+  M1:
+    min: 140000
+    mid: 160000
+    max: 180000
+  M2:
+    min: 150000
+    mid: 170000
+    max: 190000
+  M3:
+    min: 160000
+    mid: 180000
+    max: 200000
+  TI1:
+    min: 100000
+    mid: 120000
+    max: 140000
+  TI2:
+    min: 110000
+    mid: 130000
+    max: 150000
+  TI3:
+    min: 120000
+    mid: 140000
+    max: 160000
+  TI4:
+    min: 130000
+    mid: 150000
+    max: 170000

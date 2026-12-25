@@ -15,6 +15,7 @@ import (
 	"github.com/lamurian/caddie/internal/posting"
 	"github.com/lamurian/caddie/internal/profile"
 	"github.com/lamurian/caddie/internal/salary"
+	"github.com/lamurian/caddie/internal/scales"
 	"github.com/lamurian/caddie/internal/setup"
 	"github.com/lamurian/caddie/internal/similar"
 	"github.com/lamurian/caddie/internal/source"
@@ -87,6 +88,8 @@ var exitCodes = []struct {
 	{salary.ErrBadScale, exitConfig},
 	{paydata.ErrNotConfigured, exitConfig},
 	{salary.ErrNoScale, exitNotFound},
+	{scales.ErrNoRecipe, exitNotFound},
+	{scales.ErrNoneFetched, exitExternal},
 	{salary.ErrUnknownGrade, exitNotFound},
 	{salary.ErrNotCovered, exitNotFound},
 	{salary.ErrNotFound, exitNotFound},

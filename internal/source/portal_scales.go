@@ -5,7 +5,7 @@ import (
 	"regexp"
 )
 
-// scaleName is a file name of pay-scales/ without .yml.
+// scaleName is a recipe name of pay-scales/sources/ without .yml.
 var scaleName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 func (p Portal) checkPayScales() *problem {

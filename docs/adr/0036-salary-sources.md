@@ -1,6 +1,7 @@
 # 0036. Salary figures name their source, in a fixed order
 
-- **Status:** Accepted
+- **Status:** Accepted; scales are no longer tracked data:
+  amended by [0043](0043-pay-scales-not-tracked.md)
 - **Date:** 2026-12-25
 - **PRD refs:** §6.2, §12.11, D25
 
