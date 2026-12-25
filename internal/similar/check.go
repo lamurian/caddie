@@ -76,6 +76,9 @@ func (c *checker) read(ctx context.Context, s Seed, m *Match, listing availabili
 	if m.Deadline == "" {
 		m.Deadline = page.Detail.Job.Deadline
 	}
+	if m.Grade == "" {
+		m.Grade = normalGrade(page.Detail.Job.Grade)
+	}
 	m.score(s, source.Text(page.Detail.HTML))
 	return c.listed(m, &page)
 }

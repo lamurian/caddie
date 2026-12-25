@@ -23,6 +23,8 @@ func TestLoadPortalInvalid(t *testing.T) {
 		"body-without-post":         "body: only allowed with method: POST",
 		"both-selector-and-json":    "item_selector, json_path: set exactly one, not both",
 		"no-selector-or-json":       "item_selector, json_path: set exactly one",
+		"job-without-description":   "job.fields: id, title and description",
+		"job-without-id":            "job.url: url or body must contain {id}",
 		"missing-title":             "fields.title: required",
 		"missing-url":               "fields.url: required unless",
 		"detail-url-no-id":          "detail_url: must contain {id}",

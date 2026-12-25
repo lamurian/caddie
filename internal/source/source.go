@@ -41,6 +41,7 @@ type Job struct {
 	SalaryPeriod   string `json:"salary_period,omitempty"`
 	Deadline       string `json:"deadline,omitempty"`
 	Contract       string `json:"contract,omitempty"` // as the source states it
+	Grade          string `json:"grade,omitempty"`
 	Posted         string `json:"posted,omitempty"`
 	Summary        string `json:"summary,omitempty"`
 }

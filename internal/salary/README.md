@@ -22,14 +22,15 @@ station is known, sources and warnings; never a mean or a median. Errors:
 ## Report (`report_*.go`)
 
 `Build(ctx, Input)` asks the posting, the portal's scales, Adzuna and
-Eurostat, in that order. A source without a figure is an entry in `missing`,
-never an error. `Save` and `LoadReport` keep one report per posting in
+Eurostat, in that order. A posting of two grades (`TI1/TI2`) gets a pay
+scale figure per grade ([ADR 0040](../../docs/adr/0040-posting-fields.md)). A
+source without a figure is an entry in `missing`, never an error. `Save` and `LoadReport` keep one report per posting in
 `.caddie/salary/`.
 
 | Key | Holds |
 |-----|-------|
 | `job` | what was looked up, with `country`, `portal` and `isco` as read |
-| `figures[]` | `kind` (`posting`, `pay_scale`, `adverts`, `survey`), `source`, `url`, `date` or `year`, `currency`, `period`, `basis`, `estimated`, `notes`; when known `range{low,high,of}`, `mean`, `median`, `sample_size`, `values`, `buckets`, `median_bucket`, `conditional` |
+| `figures[]` | `kind` (`posting`, `pay_scale`, `adverts`, `survey`), `grade` (when the posting states several), `source`, `url`, `date` or `year`, `currency`, `period`, `basis`, `estimated`, `notes`; when known `range{low,high,of}`, `mean`, `median`, `sample_size`, `values`, `buckets`, `median_bucket`, `conditional` |
 | `figures[].scale` | the `Result`: `first`, `entry`, `last`, `midpoint`, `post_adjustment`, `sources`, `warnings` |
 | `missing[]` | `kind`, `source`, `reason`, `url` |
 | `advice` | set only when there is no figure |

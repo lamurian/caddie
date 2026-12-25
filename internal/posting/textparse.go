@@ -62,7 +62,7 @@ func parseText(text string) source.Job {
 	j := source.Job{
 		Source: Pasted, Title: firstSet(value(titleLabel, text), value(topHeading, text)),
 		Company: value(companyLabel, text), Location: value(locationLabel, text),
-		Contract: value(contractLabel, text),
+		Contract: value(contractLabel, text), Grade: source.LabelGrade(value(gradeLabel, text)),
 		Deadline: source.Deadline(strings.Join(strings.Fields(text), " ")),
 	}
 	j.WorkMode = source.WorkMode(j.Location, j.Title)
@@ -70,11 +70,6 @@ func parseText(text string) source.Job {
 		j.SalaryMin, j.SalaryMax, j.SalaryCurrency, j.SalaryPeriod = s[0].Min, s[0].Max, s[0].Currency, s[0].Period
 	}
 	return j
-}
-
-// statedGrade is the grade of the title, else of a "Grade:" line.
-func statedGrade(title, text string) string {
-	return firstSet(source.Grade(title), source.Grade("x ("+value(gradeLabel, text)+")"))
 }
 
 var (
