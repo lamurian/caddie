@@ -123,20 +123,34 @@ func periodOf(lower string, amount int) string {
 	return ""
 }
 
+// forApps is what may follow "deadline" or "closing date".
+const forApps = `(?: (?:for|of) (?:the )?(?:(?:submission|receipt) of )?(?:your )?applications?)?`
+
+// deadlineWords introduce the closing date of a posting.
+const deadlineWords = `(?:application )?deadline` + forApps +
+	`|closing date` + forApps +
+	`|last (?:date|day) (?:to apply|(?:for|of) (?:the )?(?:(?:submission|receipt) of )?applications?)` +
+	`|apply (?:online )?(?:by|(?:on or )?before|no later than)` +
+	`|applications? (?:will )?closes?` +
+	`|applications (?:must|should) (?:be (?:received|submitted)|reach us) ` +
+	`(?:by|(?:on or )?before|(?:no|not) later than)`
+
 // dateExpr matches the date layouts Date accepts: 2026-11-14, 14 Nov 2026,
 // 14 November 2026, Nov 14, 2026 and 14-Nov-2026.
 const dateExpr = `\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Za-z]+\.?\s+\d{4}|[A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}-[A-Za-z]{3}-\d{4}`
 
 var (
-	deadlinePattern = regexp.MustCompile(`(?i)(?:application deadline|deadline|closing date|apply by|applications close)` +
-		`\s*(?:is|on|:)?\s*(` + dateExpr + `)`)
+	deadlinePattern = regexp.MustCompile(`(?i)\b(?:` + deadlineWords + `)(?:\s*(?:is|on|:|-|–))*\s*` +
+		`(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+)?(` + dateExpr + `)`)
 	datePattern = regexp.MustCompile(dateExpr)
 )
 
 var dateLayouts = []string{"2 January 2006", "2 Jan 2006", "January 2 2006", "Jan 2 2006", "2-Jan-2006"}
 
 // Deadline finds an application deadline stated in text and returns it as
-// YYYY-MM-DD, or "" when none is stated.
+// YYYY-MM-DD, or "" when none is stated. "Before 15 March" keeps 15 March,
+// the date as stated: Caddie has no rule that takes a day off, and the last
+// day must not be read as earlier than a page may mean.
 func Deadline(text string) string {
 	m := deadlinePattern.FindStringSubmatch(text)
 	if m == nil {

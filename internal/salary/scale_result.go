@@ -11,6 +11,9 @@ type Query struct {
 	Contract string
 	// Title is the job title, read for the kind of post; may be empty.
 	Title string
+	// Country (ISO 3166-1 alpha-2) places the duty station where Station
+	// does not settle it; may be empty.
+	Country string
 	// Today dates the staleness warnings; zero gives none.
 	Today time.Time
 }

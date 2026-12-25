@@ -81,4 +81,8 @@ type PostAdjustment struct {
 	Stations     map[string]float64 `yaml:"stations"`
 	// Aliases maps another name for a place to a key of Stations.
 	Aliases map[string]string `yaml:"aliases"`
+	// DutyStationsFile names a file beside the scale that says in which
+	// country or area each duty station is.
+	DutyStationsFile string `yaml:"duty_stations_file"`
+	dutyStations     DutyStations
 }

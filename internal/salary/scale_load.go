@@ -25,8 +25,10 @@ func Load(dir, id string) (*Scale, error) {
 		return nil, err
 	}
 	s.ID = id
-	if err := loadStations(dir, s.PostAdjustment); err != nil {
-		return nil, fmt.Errorf("%s: %w", id, err)
+	for _, load := range []func(string, *PostAdjustment) error{loadStations, loadDutyStations} {
+		if err := load(dir, s.PostAdjustment); err != nil {
+			return nil, fmt.Errorf("%s: %w", id, err)
+		}
 	}
 	if err := s.validate(); err != nil {
 		return nil, fmt.Errorf("%s: %w", id, err)
@@ -58,20 +60,26 @@ func loadStations(dir string, pa *PostAdjustment) error {
 	if len(pa.Stations) > 0 {
 		return bad("post_adjustment has both stations and stations_file")
 	}
-	if pa.StationsFile != filepath.Base(pa.StationsFile) {
-		return bad("stations_file must be a file name beside the scale")
-	}
 	var file struct {
 		Stations map[string]float64 `yaml:"stations"`
 	}
-	if err := decode(filepath.Join(dir, pa.StationsFile), &file); err != nil {
-		if errors.Is(err, ErrNoScale) {
-			return bad("stations_file %s is missing", pa.StationsFile)
-		}
+	if err := decodeBeside(dir, "stations_file", pa.StationsFile, &file); err != nil {
 		return err
 	}
 	pa.Stations = file.Stations
 	return nil
+}
+
+// decodeBeside reads the file the key names, beside the scale.
+func decodeBeside(dir, key, name string, into any) error {
+	if name != filepath.Base(name) {
+		return bad("%s must be a file name beside the scale", key)
+	}
+	err := decode(filepath.Join(dir, name), into)
+	if errors.Is(err, ErrNoScale) {
+		return bad("%s %s is missing", key, name)
+	}
+	return err
 }
 
 func bad(format string, args ...any) error {

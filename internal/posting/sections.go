@@ -91,7 +91,7 @@ func listed(b source.Block) source.Block {
 func Extract(descHTML string, titles ...string) Sections {
 	var s Sections
 	o := outline{}
-	for _, b := range source.Blocks(descHTML) {
+	for _, b := range listify(source.Blocks(descHTML)) {
 		b = listed(b)
 		if b.Kind == source.Para && slices.Contains(plainHeadings, strings.ToLower(b.Text)) {
 			b.Kind = source.Heading
