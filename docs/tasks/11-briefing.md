@@ -1,6 +1,6 @@
 # 11. Briefing
 
-- **Status:** In progress
+- **Status:** Done
 - **PRD milestone:** M8
 
 ## Goal
@@ -51,8 +51,8 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
       posts never get the professional scale.
 
 ### 11.9 `caddie brief`
-- [ ] Writes `briefings/<slug>.md` in the PRD §6.2 order, from the posting,
+- [x] Writes `briefings/<slug>.md` in the PRD §6.2 order, from the posting,
       fit, salary, findings and preferences; at most 60 lines. Agent-written
       lines are marked slots.
-- [ ] Every verdict rule has a test, and one golden page is checked in. A
+- [x] Every verdict rule has a test, and one golden page is checked in. A
       missing input is named with the command that makes it (exit 5).

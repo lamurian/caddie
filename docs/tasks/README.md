@@ -17,7 +17,7 @@ M2, M3 and M4 each split in two.
 | 08 | [Follow-through](08-follow-through.md) | M5 | Done |
 | 09 | [Navigator base](09-navigator-base.md) | M6 | Done |
 | 10 | [Intake](10-intake.md) | M7 | In progress |
-| 11 | [Briefing](11-briefing.md) | M8 | In progress |
+| 11 | [Briefing](11-briefing.md) | M8 | Done |
 | 12 | [Documents and outcomes](12-documents-and-outcomes.md) | M9 | Done |
 | 13 | [Similar and consistency](13-similar-and-consistency.md) | M10 | In progress |
 
