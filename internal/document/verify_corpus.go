@@ -56,6 +56,7 @@ func newVerifyCorpus(src Sources) *verifyCorpus {
 		}
 	}
 	c.add(src.Answers...)
+	c.addPay(src.Pay)
 	for _, t := range src.Targets {
 		c.targets = append(c.targets, verifyPhrases(stripURLs(t, nil))...)
 	}

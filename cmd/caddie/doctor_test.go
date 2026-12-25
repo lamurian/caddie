@@ -16,7 +16,7 @@ import (
 func workspaceWith(t *testing.T, prefs string, history map[string]string) map[string]string {
 	t.Helper()
 	root := t.TempDir()
-	for _, d := range []string{"postings", "applied", "manual", "resumes", "cover-letters",
+	for _, d := range []string{"postings", "applied", "manual", "resumes", "cover-letters", "emails",
 		"reviews", "history", "handoff"} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
 			t.Fatal(err)

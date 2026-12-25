@@ -8,6 +8,7 @@ Checks the agent's tailored Markdown drafts (`resumes/<slug>.md`,
 | File | Holds |
 |------|-------|
 | `verify.go` | `Verify`, `Sources`, `Claim`, `Report`: walks frontmatter, headings, skills section, entries and prose |
+| `email.go` | `ParseEmailName`, `VerifyEmail` (the `Subject:` line), `Pay` |
 | `verify_entry.go` | A `###` block against one history entry or work (title, fields, date range) |
 | `verify_reword.go` | `Rewording`: entry bullets against the closest history bullet |
 | `verify_bullets.go` | The `###` blocks of a draft and their bullets, wrapped lines joined |
@@ -34,6 +35,10 @@ Only the hash is authoritative; `path` is informational.
 
 A draft that states no claims (empty, headings only, opinion only) is not
 `OK`: no hash is stored.
+
+An email (`emails/<slug>-<kind>.md`) is checked like a letter; `render` does
+not take it. Only a `negotiation` email may also quote the posting's
+`salary_min`, `salary_max` and `salary_currency` (`Sources.Pay`).
 
 ## Reworded bullets
 

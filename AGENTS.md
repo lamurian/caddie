@@ -74,6 +74,7 @@ nothing else in it is ever committed
 | `applied/` | Submitted postings + resume and letter | [applied](applied/README.md) |
 | `manual/` | Postings routed to a manual checklist | [manual](manual/README.md) |
 | `resumes/`, `cover-letters/` | Tailored Markdown drafts and rendered PDFs | [resumes](resumes/README.md), [cover-letters](cover-letters/README.md) |
+| `emails/` | Email drafts `<slug>-<kind>.md`, sent by the user | [emails](emails/README.md) |
 | `handoff/` | Copies of the current PDFs | [handoff](handoff/README.md) |
 | `reviews/` | User-maintained `reviews/<company>.md` | [reviews](reviews/README.md) |
 | `.caddie/` | `seen.jsonl`, `verified/` hashes (ignored entirely) | — |

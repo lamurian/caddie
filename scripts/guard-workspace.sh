@@ -5,7 +5,7 @@
 # Usage: guard-workspace.sh <file>...
 set -euo pipefail
 
-DIRS='postings|applied|manual|resumes|cover-letters|handoff|reviews'
+DIRS='postings|applied|manual|resumes|cover-letters|emails|handoff|reviews'
 WORKSPACE="^(${DIRS}|\\.caddie)/"
 ALLOWED="^(${DIRS})/(\\.gitignore|README\\.md)\$"
 

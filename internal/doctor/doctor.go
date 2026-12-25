@@ -72,7 +72,8 @@ func Run(opts Options) Report {
 
 func checkDirs(r *Report, l workspace.Layout) {
 	if missing := l.Missing(); len(missing) > 0 {
-		r.add("workspace", StatusFail, "missing directories: %s", strings.Join(missing, ", "))
+		r.add("workspace", StatusFail, "missing directories: %s: create them with mkdir",
+			strings.Join(missing, ", "))
 		return
 	}
 	r.add("workspace", StatusOK, "all workspace directories present")
