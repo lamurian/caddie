@@ -22,12 +22,12 @@ func (p *page) worth(in inputs, texts map[string]string) {
 	if figures := in.pay.Figures; len(figures) == 0 {
 		p.noPay(in.pay, file)
 	} else {
-		p.pay(figures[0], file)
+		p.pay(figures[0], file, in.Slug)
 		others := figures[1:min(1+maxOthers, len(figures))]
 		p.compare(in, quoted(figures[0], others)...)
 		for _, f := range others {
-			p.add("- Also%s: %s (%s, %s). %s %s", gradeLabel(f), headline(f), md(f.Source, 60), dated(f),
-				link(f.URL), doubts(f, file))
+			p.add("- Also%s: %s (%s, %s).%s %s %s", gradeLabel(f), headline(f), md(f.Source, 60), dated(f),
+				netBaseOnly(f), link(f.URL), doubts(f, file))
 		}
 		p.extend(more(len(figures)-1, maxOthers, file))
 	}
@@ -44,8 +44,8 @@ func (p *page) noPay(r salary.Report, file string) {
 }
 
 // pay shows the figure to quote: what, from where, and what it depends on.
-func (p *page) pay(f salary.Figure, file string) {
-	p.add("- Pay%s: **%s**.", gradeLabel(f), headline(f))
+func (p *page) pay(f salary.Figure, file, slug string) {
+	p.add("- Pay%s: **%s**.%s", gradeLabel(f), headline(f), baseOnlyLabel(f, slug))
 	of := ""
 	if f.Range != nil {
 		of = " Range: " + md(f.Range.Of, 100) + "."
@@ -57,6 +57,24 @@ func (p *page) pay(f salary.Figure, file string) {
 	if doubt := doubts(f, file); doubt != "" {
 		p.add("  %s", doubt)
 	}
+}
+
+// baseOnlyLabel says on the pay line what a pay scale figure leaves out, and
+// the command that supplies it.
+func baseOnlyLabel(f salary.Figure, slug string) string {
+	label := md(f.Caveat, 160)
+	if label == "" {
+		return ""
+	}
+	first, rest := []rune(label)[0], string([]rune(label)[1:])
+	return fmt.Sprintf(" **%s%s.** Run `caddie salary %s --country <cc>`.", strings.ToUpper(string(first)), rest, slug)
+}
+
+func netBaseOnly(f salary.Figure) string {
+	if f.Caveat == "" {
+		return ""
+	}
+	return " Net base only."
 }
 
 // gradeLabel names the grade of a figure for a posting that states several.
@@ -182,6 +200,9 @@ func (p *page) compare(in inputs, figures ...salary.Figure) {
 	for _, f := range figures {
 		place, ok := placeOf(s, f)
 		compared = compared || ok
+		if f.Caveat != "" {
+			place += " (net base only, take-home is higher)"
+		}
 		if f.Grade != "" {
 			place = "grade " + md(f.Grade, 12) + ", " + place
 		}

@@ -10,10 +10,14 @@ import (
 	"golang.org/x/text/language/display"
 )
 
-// otherNames are spellings of countries besides their English short names.
+// otherNames are spellings of countries besides their English short names,
+// several as the UN writes them.
 var otherNames = map[string]string{
 	"the netherlands": "NL", "usa": "US", "uk": "GB", "united states of america": "US",
 	"czech republic": "CZ", "turkiye": "TR", "turkey": "TR", "korea": "KR", "viet nam": "VN",
+	"korea republic of": "KR", "republic of korea": "KR", "korea dem peo rep of": "KP",
+	"democratic republic of the congo": "CD", "eswatini": "SZ", "north macedonia": "MK",
+	"cabo verde": "CV", "georgia republic of": "GE", "myanmar": "MM",
 }
 
 // doubtfulNames are also names of US states or parts of them.
@@ -33,8 +37,12 @@ var countryNames = sync.OnceValue(func() map[string]string {
 			if err != nil || !r.IsCountry() || r.Canonicalize() != r {
 				continue
 			}
-			if name := placeWords(english.Name(r)); name != "" {
-				names[name] = code
+			// "Bosnia & Herzegovina" is also written with "and".
+			short := english.Name(r)
+			for _, name := range []string{short, strings.ReplaceAll(short, "&", "and")} {
+				if words := placeWords(name); words != "" {
+					names[words] = code
+				}
 			}
 		}
 	}
@@ -63,6 +71,9 @@ func countryOf(location string) string {
 	found := ""
 	for i, part := range parts {
 		code, ok := names[placeWords(part)]
+		if country, _, split := splitCountryCity(strings.TrimSpace(part), isCountryName); !ok && split {
+			code, ok = names[placeWords(country)], true
+		}
 		if !ok && i == len(parts)-1 && i > 0 {
 			code, ok = codeOf(strings.TrimSpace(part))
 		}
@@ -92,6 +103,13 @@ func codeOf(part string) (string, bool) {
 // cityOf is the city a location starts with, or "" when it starts with a
 // country or names no single place.
 func cityOf(location string) string {
+	switch items := countryCityItems(strings.TrimSpace(location), isCountryName); {
+	case len(items) > 1:
+		return ""
+	case len(items) == 1:
+		_, city, _ := splitCountryCity(items[0], isCountryName)
+		return city
+	}
 	parts := locationParts(location)
 	if len(parts) == 0 || strings.ContainsAny(location, ";|") {
 		return ""

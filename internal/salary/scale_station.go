@@ -1,7 +1,6 @@
 package salary
 
 import (
-	"slices"
 	"strings"
 	"unicode"
 
@@ -45,52 +44,4 @@ func (pa *PostAdjustment) index() (map[string]string, error) {
 		idx[key] = name
 	}
 	return idx, nil
-}
-
-// station finds the one station a free-text duty station names. It returns
-// false when nothing matches or when the parts name different stations, so
-// that a multiplier is never guessed.
-func (pa *PostAdjustment) station(place string) (string, bool) {
-	idx, err := pa.index()
-	if err != nil {
-		return "", false
-	}
-	if name, ok := idx[placeWords(place)]; ok {
-		return name, true
-	}
-	parts := strings.FieldsFunc(place, func(r rune) bool { return strings.ContainsRune(",;/()", r) })
-	// "Paris, France" is listed as "France, Paris".
-	reversed := slices.Clone(parts)
-	slices.Reverse(reversed)
-	if name, ok := idx[placeWords(strings.Join(reversed, " "))]; ok {
-		return name, true
-	}
-	return matchParts(idx, parts)
-}
-
-// matchParts takes the longest run of parts at each position, so that
-// "Goma, Congo, Dem. Rep." is not read as "Congo".
-func matchParts(idx map[string]string, parts []string) (string, bool) {
-	found := ""
-	for i := 0; i < len(parts); {
-		name, next := longestRun(idx, parts, i)
-		i = next
-		if name == "" {
-			continue
-		}
-		if found != "" && found != name {
-			return "", false
-		}
-		found = name
-	}
-	return found, found != ""
-}
-
-func longestRun(idx map[string]string, parts []string, from int) (string, int) {
-	for to := len(parts); to > from; to-- {
-		if name, ok := idx[placeWords(strings.Join(parts[from:to], " "))]; ok {
-			return name, to
-		}
-	}
-	return "", from + 1
 }

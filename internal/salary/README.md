@@ -15,7 +15,10 @@ r, err := s.Lookup(salary.Query{Grade: "P3", Station: "Geneva, Switzerland",
 ```
 
 `Result` holds the first, last and usual entry step, take-home pay when the
-station is known, sources and warnings; never a mean or a median. Errors:
+station is known, sources and warnings; never a mean or a median. A station
+is read as a name, "City, Country", WHO's "Country-City" (`location.go`) or a
+city of the list of duty stations (`scale_locate.go`,
+[ADR 0042](../../docs/adr/0042-duty-stations.md)). Errors:
 `ErrNoScale`, `ErrBadScale`, `ErrUnknownGrade`, `ErrExcluded`,
 `ErrNotCovered`. An `unavailable` scale is not an error: it has no figures.
 
@@ -31,6 +34,7 @@ source without a figure is an entry in `missing`, never an error. `Save` and `Lo
 |-----|-------|
 | `job` | what was looked up, with `country`, `portal` and `isco` as read |
 | `figures[]` | `kind` (`posting`, `pay_scale`, `adverts`, `survey`), `grade` (when the posting states several), `source`, `url`, `date` or `year`, `currency`, `period`, `basis`, `estimated`, `notes`; when known `range{low,high,of}`, `mean`, `median`, `sample_size`, `values`, `buckets`, `median_bucket`, `conditional` |
+| `figures[].caveat`, `run` | set on a pay scale figure without post adjustment: what it leaves out, and the command |
 | `figures[].scale` | the `Result`: `first`, `entry`, `last`, `midpoint`, `post_adjustment`, `sources`, `warnings` |
 | `missing[]` | `kind`, `source`, `reason`, `url` |
 | `advice` | set only when there is no figure |

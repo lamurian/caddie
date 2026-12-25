@@ -22,7 +22,7 @@ var notEmployees = []string{
 // scales: elsewhere it is often the name of a salaried job.
 func (b *builder) unpaidByWage() (string, bool) {
 	p := b.in.Posting
-	for _, k := range postKinds(p.Contract, p.Title, "") {
+	for _, k := range kindsOf(b.extendedTerm, p.Contract, p.Title, "") {
 		jobName := k.fromTitle && k.name == "consultancy" && len(b.portal.PayScales) == 0
 		if !jobName && slices.Contains(notEmployees, k.name) {
 			return k.name, true

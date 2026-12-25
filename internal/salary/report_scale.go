@@ -87,6 +87,7 @@ func (b *builder) loadScales(names []string) ([]*Scale, error) {
 				"no pay scale is published (checked %s); ask for the range of grade %q",
 				s.CheckedOn, b.in.Posting.Grade), s.Checked)
 		default:
+			b.extendedTerm = b.extendedTerm || s.namesExtendedTerm()
 			out = append(out, s)
 		}
 	}
@@ -99,11 +100,15 @@ func (b *builder) scale(s *Scale, grade string, labelled bool) {
 	p := b.in.Posting
 	r, err := s.Lookup(Query{
 		Grade: grade, Station: p.Location, Contract: p.Contract, Title: p.Title, Today: b.today,
+		Country: b.override,
 	})
 	switch {
 	case errors.Is(err, ErrUnknownGrade) && grade == "":
 		b.miss(KindPayScale, s.Name, "the posting states no grade; the scale lists "+
-			strings.Join(slices.Sorted(maps.Keys(s.Grades)), ", "), s.Source)
+			gradesOf(s), s.Source)
+	case errors.Is(err, ErrUnknownGrade):
+		b.miss(KindPayScale, s.Name, fmt.Sprintf("%v: the published scale has no grade %q; it lists %s",
+			ErrUnknownGrade, grade, gradesOf(s)), s.Source)
 	case err != nil:
 		b.miss(KindPayScale, s.Name, err.Error(), s.Source)
 	default:
@@ -111,9 +116,19 @@ func (b *builder) scale(s *Scale, grade string, labelled bool) {
 		if labelled {
 			f.Grade, f.Range.Of = r.Grade, "grade "+r.Grade+", "+f.Range.Of
 		}
+		if f.Caveat != "" {
+			f.Run = "caddie salary " + p.Slug + " --country <cc>"
+		}
 		b.add(f)
 	}
 }
+
+func gradesOf(s *Scale) string {
+	return strings.Join(slices.Sorted(maps.Keys(s.Grades)), ", ")
+}
+
+// baseOnly labels a figure whose duty station's post adjustment is not known.
+const baseOnly = "net base only; the duty station's post adjustment is not known, so take-home pay is higher"
 
 // scaleFigure puts the take-home range first when the post adjustment is
 // known, else the scale's own figures.
@@ -123,14 +138,19 @@ func scaleFigure(s *Scale, r Result) Figure {
 		of = "minimum to maximum of the salary range"
 	}
 	of += ", " + r.Basis + " base"
-	if a := r.PostAdjustment; a != nil && a.Known {
+	caveat := ""
+	switch a := r.PostAdjustment; {
+	case a == nil:
+	case a.Known:
 		low, high = r.First.TakeHome, r.Last.TakeHome
 		of += " plus post adjustment for " + a.Station
+	default:
+		caveat = baseOnly
 	}
 	return Figure{
 		Kind: KindPayScale, Source: r.Name, URL: s.Source, Date: s.Effective,
 		Currency: r.Currency, Period: r.Period, Basis: r.Basis, Conditional: r.Conditional,
-		Range: &paydata.Range{Low: low, High: high, Of: of}, Scale: &r, Notes: scaleNotes(r),
+		Range: &paydata.Range{Low: low, High: high, Of: of}, Scale: &r, Notes: scaleNotes(r), Caveat: caveat,
 	}
 }
 

@@ -17,7 +17,8 @@ var (
 		"type of appointment", "contractual arrangement", "contract", "appointment",
 		"contract duration", "term duration", "duration of contract", "expected duration"}
 	deadlineNames = []string{"closing date", "application deadline", "deadline for applications",
-		"deadline", "apply by"}
+		"deadline", "apply by", "apply before", "closing date for applications", "last date to apply",
+		"applications close", "applications close on", "applications must be received by"}
 )
 
 var (

@@ -94,6 +94,10 @@ type Figure struct {
 	// Conditional says what the figure depends on.
 	Conditional string `json:"conditional,omitempty"`
 	Estimated   bool   `json:"estimated"`
+	// Caveat says what a pay scale figure leaves out, and Run the command
+	// that supplies it.
+	Caveat string `json:"caveat,omitempty"`
+	Run    string `json:"run,omitempty"`
 
 	SampleSize   *int             `json:"sample_size,omitempty"`
 	Range        *paydata.Range   `json:"range,omitempty"`
@@ -120,6 +124,11 @@ type builder struct {
 	today  time.Time
 	portal source.Portal // zero when no config matches
 	report Report
+	// override is --country, which also places an unsettled duty station.
+	override string
+	// extendedTerm is set when a scale of the portal names extended-term
+	// posts, whose short forms are then read.
+	extendedTerm bool
 }
 
 // Build asks every source in the order of ADR 0036. A source without a figure,
@@ -167,7 +176,7 @@ func newBuilder(in Input) (*builder, error) {
 		return nil, fmt.Errorf("%w: --isco %q is not an ISCO-08 code (1 to 4 digits)", ErrInput, in.ISCO)
 	}
 	portal := portalOf(p, in.Portals)
-	return &builder{in: in, today: today, portal: portal, report: Report{
+	return &builder{in: in, today: today, portal: portal, override: strings.ToUpper(in.Country), report: Report{
 		Slug: p.Slug, At: in.Today, Figures: []Figure{}, Missing: []Gap{},
 		Job: Job{Title: p.Title, Company: p.Company, Location: p.Location, Country: country,
 			Grade: p.Grade, Contract: p.Contract, Portal: portal.Org, ISCO: isco},
