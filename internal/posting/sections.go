@@ -1,6 +1,8 @@
 package posting
 
 import (
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/lamurian/caddie/internal/source"
@@ -27,18 +29,33 @@ var cues = []struct {
 	section int
 	words   []string
 }{
-	{Perks, []string{"perk", "benefit", "we offer", "what we give", "compensation", "why ",
+	{Perks, []string{"perk", "benefit", "we offer", "what we give", "compensation", "remunerat", "why ",
 		"what's in it for you", "package", "rewards"}},
 	{Requirements, []string{"requirement", "qualification", "bring", "you have", "who you are",
 		"about you", "your profile", "the profile", "candidate profile", "skills", "experience", "must have",
-		"nice to have", "looking for", "ideal candidate", "competenc", "education"}},
+		"nice to have", "looking for", "ideal candidate", "competenc", "education",
+		"selection criteria", "language", "you will need", "you'll need"}},
 	{Responsibilities, []string{"responsibilit", "what you'll do", "what you will do", "you will", "your role", "in this role", "duties", "tasks", "day to day", "day-to-day",
-		"your impact", "your mission", "key accountabilities", "what you'll be doing"}},
+		"your impact", "your mission", "key accountabilities", "what you'll be doing", "work to be performed"}},
+	// These end a section, so a sub-heading does not swallow them.
+	{Description, []string{"about ", "additional information", "background", "how to apply",
+		"application process", "special notice", "assessment", "culture attributes", "overview", "purpose"}},
 }
+
+// qualifiers split a list of requirements; alone they are headings of it.
+var qualifiers = []string{"essential", "desirable"}
+
+// plainHeadings are headings some pages write as an ordinary paragraph.
+var plainHeadings = []string{"description", "responsibilities", "qualifications", "required qualifications",
+	"requirements", "selection criteria", "competencies", "education", "work experience", "languages",
+	"essential", "desirable"}
 
 // classify returns the section a heading starts, if it names one.
 func classify(heading string) (int, bool) {
 	h := strings.ReplaceAll(strings.ToLower(heading), "’", "'")
+	if slices.Contains(qualifiers, strings.TrimSpace(h)) {
+		return Requirements, true
+	}
 	for _, c := range cues {
 		for _, w := range c.words {
 			if strings.Contains(h, w) {
@@ -49,26 +66,58 @@ func classify(heading string) (int, bool) {
 	return Description, false
 }
 
+// numbered matches a heading that starts with a list number.
+var numbered = regexp.MustCompile(`^\d{1,2}[.)]`)
+
 // Extract sorts description HTML into sections (ADR 0017). Text before the
 // first recognised heading, and after any heading no cue matches, belongs
-// to Description. A heading that repeats a job title is dropped.
+// to Description; but a heading with no text between it and a section's
+// heading starts that section's sub-headings (ADR 0039). A heading that
+// repeats a job title is dropped.
 func Extract(descHTML string, titles ...string) Sections {
 	var s Sections
-	cur := Description
+	o := outline{}
 	for _, b := range source.Blocks(descHTML) {
+		if b.Kind == source.Para && slices.Contains(plainHeadings, strings.ToLower(b.Text)) {
+			b.Kind = source.Heading
+		}
 		if b.Kind != source.Heading {
-			s[cur] = append(s[cur], b)
+			s[o.cur] = append(s[o.cur], b)
+			o.opened = false
 			continue
 		}
 		if isTitle(b.Text, titles) {
 			continue
 		}
-		cur, _ = classify(b.Text)
-		if !strings.EqualFold(b.Text, SectionNames[cur]) {
-			s[cur] = append(s[cur], b)
+		o.heading(b.Text)
+		if !strings.EqualFold(b.Text, SectionNames[o.cur]) {
+			s[o.cur] = append(s[o.cur], b)
 		}
 	}
 	return s
+}
+
+// outline is where Extract is in a description's headings.
+type outline struct {
+	cur    int
+	opened bool // a section's heading was read and no text since
+	sub    bool // in the section's sub-headings
+}
+
+func (o *outline) heading(text string) {
+	// A numbered sub-heading stays put whatever words it holds.
+	if o.sub && numbered.MatchString(text) {
+		return
+	}
+	next, known := classify(text)
+	switch {
+	case known:
+		o.cur, o.sub, o.opened = next, false, next != Description
+	case o.sub || o.opened:
+		o.sub = true
+	default:
+		o.cur = Description
+	}
 }
 
 func isTitle(heading string, titles []string) bool {
@@ -80,11 +129,11 @@ func isTitle(heading string, titles []string) bool {
 	return false
 }
 
-// Missing lists the sections with no text.
+// Missing lists the sections with no text: none at all, or only headings.
 func (s Sections) Missing() []string {
 	out := []string{}
 	for i, blocks := range s {
-		if len(blocks) == 0 {
+		if !slices.ContainsFunc(blocks, func(b source.Block) bool { return b.Kind != source.Heading }) {
 			out = append(out, SectionNames[i])
 		}
 	}

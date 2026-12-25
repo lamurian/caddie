@@ -105,7 +105,9 @@ func (in Input) open(where, stated string) Result {
 	return Result{Status: Unconfirmed, Evidence: "no deadline or employer listing confirms " + where}
 }
 
-func (in Input) listed() bool { return in.Listed || in.Page != nil && in.Page.board() != "" }
+func (in Input) listed() bool {
+	return in.Listed || in.Page != nil && (in.Page.board() != "" || in.Page.Detail.Listed)
+}
 
 // text is the page's visible text, or a board API's description, one block
 // per line.
@@ -134,7 +136,7 @@ func (in Input) where() string {
 			return "the Lever API"
 		}
 	}
-	if in.Listed {
+	if in.Listed || in.Page != nil && in.Page.Detail.Listed {
 		if in.origin() == jobBoard {
 			return "the " + in.Job.Source + " listing"
 		}

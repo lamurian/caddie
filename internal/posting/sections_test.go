@@ -2,6 +2,7 @@ package posting
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -37,5 +38,19 @@ func TestExtractMarkdown(t *testing.T) {
 	}
 	if got := s.Missing(); !reflect.DeepEqual(got, []string{"Requirements", "Perks and benefits"}) {
 		t.Errorf("Missing = %v", got)
+	}
+}
+
+// A heading that follows a section's heading with no text between starts its
+// sub-headings; a section with headings only is missing.
+func TestExtractSubHeadings(t *testing.T) {
+	s := Extract(`<h2>Key accountabilities</h2><p><strong>Planning:</strong></p><p>Plan.</p>` +
+		`<p><strong>Reporting:</strong></p><p>Report.</p><h2>Selection Criteria</h2><p>Essential:</p>` +
+		`<p>A degree.</p><h2>Additional Information</h2><p>A test may follow.</p><h3>We offer</h3>`)
+	if len(s[Responsibilities]) != 5 || len(s[Requirements]) != 3 || len(s[Description]) != 2 {
+		t.Errorf("sections = %+v", s)
+	}
+	if got := s.Missing(); !slices.Equal(got, []string{"Perks and benefits"}) {
+		t.Errorf("missing = %v", got)
 	}
 }

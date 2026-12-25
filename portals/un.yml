@@ -13,6 +13,24 @@ fields:
   location: dutyStation.0.description
   deadline: endDate
 detail_url: https://careers.un.org/jobSearchDescription/{id}?language=en
+# A job page is an empty JavaScript shell: `posting save` reads the job from
+# the same list API, searched for its id (ADR 0039).
+job:
+  url: https://careers.un.org/api/public/opening/jo/list/filteredV2/en
+  method: post
+  body: >-
+    {"filterConfig":{"keyword":"{id}"},
+    "pagination":{"page":0,"itemPerPage":10,"sortBy":"startDate","sortDirection":-1}}
+  json_path: data.list
+  fields:
+    id: jobId
+    title: postingTitle
+    location: dutyStation.0.description
+    deadline: endDate
+    grade: jobLevel
+    contract: recrttype.name
+    description: jobDescription
+  headings: .jobPostingItemTitle
 # endDate is 23:59 New York time sent as UTC: convert it (ADR 0029).
 deadline_tz: America/New_York
 ats: inspira

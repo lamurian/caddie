@@ -25,6 +25,11 @@ type Detail struct {
 	Links []Link
 	// ValidThrough is the page's schema.org validThrough as written.
 	ValidThrough string
+	// Listed means the job was read from the employer's current listing.
+	Listed bool
+	// Scripted means the page runs scripts, so it may show a reader more
+	// than it holds.
+	Scripted bool
 }
 
 var (
@@ -111,9 +116,19 @@ func fetchPage(ctx context.Context, c Doer, rawURL string) (Detail, error) {
 	if err != nil {
 		return Detail{}, err
 	}
-	d := pageDetail(string(body))
-	d.Text = PageText(string(body))
-	d.Links = append(descriptionLinks(d.HTML, rawURL), PageLinks(string(body), rawURL)...)
+	doc, job, taleo := taleoPage(string(body))
+	if !taleo {
+		doc = string(body)
+	}
+	d := pageDetail(doc)
+	if taleo {
+		d.HTML = job
+	}
+	d.Text = PageText(doc)
+	d.Scripted = strings.Count(doc, "<script") > strings.Count(doc, "application/ld+json")
+	d.Links = append(descriptionLinks(d.HTML, rawURL), PageLinks(doc, rawURL)...)
+	d.Job.Title = jobTitle(d.Job.Title)
+	fillLabelled(&d.Job, d.HTML, doc)
 	d.Job.ID, d.Job.Source, d.Job.URL = ID(rawURL), Web, rawURL
 	if d.Job.Company == "" {
 		u, _ := url.Parse(rawURL)

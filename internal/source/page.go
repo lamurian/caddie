@@ -15,11 +15,13 @@ type page struct {
 	meta            map[string]string
 	title, h1       string
 	main, art, body *html.Node
+	posting         *html.Node // schema.org JobPosting microdata
 }
 
 // pageDetail reads a posting page. schema.org JobPosting JSON-LD wins;
 // otherwise the title comes from og:title, <h1> or <title> and the
-// description from <main>, <article> or <body>.
+// description from the element marked as a JobPosting, <main>, <article>
+// or <body>.
 func pageDetail(doc string) Detail {
 	root, err := html.Parse(strings.NewReader(doc))
 	if err != nil {
@@ -36,7 +38,7 @@ func pageDetail(doc string) Detail {
 		Title:   firstNonEmpty(p.meta["og:title"], p.h1, p.title),
 		Company: p.meta["og:site_name"],
 	}}
-	for _, n := range []*html.Node{p.main, p.art, p.body} {
+	for _, n := range []*html.Node{p.posting, p.main, p.art, p.body} {
 		if n != nil {
 			var b bytes.Buffer
 			_ = html.Render(&b, n)
@@ -57,6 +59,9 @@ func (p *page) scan(n *html.Node) {
 }
 
 func (p *page) element(n *html.Node) {
+	if strings.HasSuffix(attr(n, "itemtype"), "schema.org/JobPosting") {
+		p.posting = n
+	}
 	switch n.DataAtom {
 	case atom.Script:
 		if attr(n, "type") == "application/ld+json" && n.FirstChild != nil {
@@ -114,7 +119,7 @@ func jobPosting(raw string) (Detail, bool) {
 	if json.Unmarshal([]byte(raw), &v) != nil {
 		return Detail{}, false
 	}
-	for _, obj := range ldObjects(v) {
+	for _, obj := range ldObjects(canonicalKeys(v)) {
 		if isType(obj["@type"], "JobPosting") {
 			return ldDetail(obj), true
 		}

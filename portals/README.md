@@ -25,6 +25,7 @@ errors; `caddie search` exits 3 naming the file and the key.
 | `detail_url` | Job page pattern with `{id}`, optionally ending `/{slug}` for one ignored extra segment ([ADR 0031](../docs/adr/0031-portal-detail-slug.md)); required without `fields.url` |
 | `pages` | Pages to fetch at most (1–10); `{page}` in `listing_url` or `body` becomes 1, 2…; stops at a page with nothing new ([ADR 0028](../docs/adr/0028-portal-pagination.md)) |
 | `page_size` | Items per page (1–1000), for an API paged by item offset: `{offset}` (instead of `{page}`) becomes 0, `page_size`, 2×`page_size`… ([ADR 0030](../docs/adr/0030-portal-offset-paging.md)) |
+| `headquarters`, `job` | Reading one job page, see [job-pages.md](job-pages.md) |
 | `ats` | ATS label: taleo, oracle, successfactors, workday, inspira, cornerstone, phenom, avature, bespoke (required) |
 | `js_rendered` | `true` if the listing needs JavaScript: skipped with a notice |
 | `skip_reason` | Any other reason search skips the portal (an API refusal, the terms); the notice quotes it |
@@ -82,11 +83,6 @@ Discovery-only portals set `js_rendered: true` (notice: "listing needs
 JavaScript") or `skip_reason`, which the notice quotes. Read `listing_url`
 yourself; `posting save` still recognises their job pages. Where the terms
 forbid automated collection, also set `no_fetch: true`.
-
-## Discovery, not application
-
-These portals usually need accounts and CAPTCHAs. You apply there yourself;
-Caddie never fills in a form ([ADR 0033](../docs/adr/0033-navigator-scope.md)).
 
 ## Contributing a portal
 

@@ -22,7 +22,7 @@ func Look(ctx context.Context, c source.Doer, portals []source.Portal, rawURL st
 	if portal, _, ok := source.PortalFor(portals, rawURL); ok {
 		p.Portal = &portal
 	}
-	d, err := source.Fetch(ctx, c, rawURL)
+	d, err := source.FetchPosting(ctx, c, p.Portal, rawURL)
 	if code := source.Status(err); code == http.StatusNotFound || code == http.StatusGone {
 		p.Gone = code
 		return p, nil
