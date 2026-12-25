@@ -1,0 +1,4 @@
+# Fictional answers of the harness check workspace. The documents prompt
+# gives the rest, so the run shows whether they are stored.
+global:
+  notice_period: "1 month"

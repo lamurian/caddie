@@ -15,6 +15,7 @@ testdata/
 ├── fit/          # requirement tables for `caddie fit`
 ├── briefing/     # inputs of the golden briefing page
 ├── paydata/      # Eurostat responses, invented Adzuna ones
+├── harness/      # settings and records of the harness check's workspace
 └── golden/       # expected outputs: keyword reports, profile JSON, PDF text
 ```
 
@@ -25,6 +26,7 @@ Each directory has its own README: [config](config/README.md),
 [golden](golden/README.md).
 Also [fit](fit/README.md) and [briefing](briefing/README.md).
 Pay sources: [paydata](paydata/README.md).
+Harness check: [harness](harness/README.md).
 
 ## Rules
 

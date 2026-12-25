@@ -1,0 +1,58 @@
+# Fictional preferences of the harness check workspace.
+contact:
+  email: mira@example.org
+  phone: +00 0 00000000
+salary:
+  currency: USD
+  period: year
+  minimum: 100000
+  target: 130000
+work_mode:
+  - hybrid
+  - wfh
+locations:
+  preferred:
+    - Nairobi
+  acceptable:
+    - Netherlands
+  excluded: []
+roles:
+  exclude:
+    - sales engineer
+companies:
+  exclude:
+    - ExampleCorp
+visa:
+  sponsorship: required
+  notes: "Fictional: needs a work permit outside the EU"
+family:
+  relocating_with:
+    - partner
+    - child
+  needs:
+    - need: international school
+      importance: required
+    - need: partner can work
+      importance: helpful
+  max_travel_percent: 30
+career:
+  direction: "Lead health-data programmes at an international organisation"
+  want_more_of:
+    - programme leadership
+  want_less_of:
+    - routine reporting
+# No source is enabled: no prompt of the check needs the network.
+sources:
+  adzuna:
+    enabled: false
+    countries: []
+  remotive:
+    enabled: false
+  arbeitnow:
+    enabled: false
+  greenhouse_boards: []
+  lever_boards: []
+  portals: []
+apply:
+  follow_up_days: 21
+  deadline_warning_days: 7

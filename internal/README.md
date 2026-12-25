@@ -24,6 +24,7 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 | [`briefing`](briefing/README.md) | `briefings/<slug>.md`: verdict rules, page, agent slots (ADR 0039) | §6.2 |
 | [`fit`](fit/README.md) | Requirement table checked against `history/`, selection bands (ADR 0035) | §12.10 |
 | [`paydata`](paydata/README.md) | Pay figures from Adzuna adverts and Eurostat's earnings survey (ADR 0036) | §12.11 |
+| [`harness`](harness/README.md) | The harness check: fixture workspace, call log, comparison (not used by `caddie`) | §13 |
 
 ## Dependency direction
 
@@ -38,6 +39,7 @@ stores `source.Job` values in its search cache. `setup` uses `config` and
 `workspace`;
 `finding` uses `source` (HTTP, page text) and `workspace` (`Slug`);
 `paydata` uses only `source` (`Doer`, `ErrFetch`);
+`harness` uses `document` (verified hashes) and is used by `cmd/harnesscheck` only;
 `outcome` uses `workspace`, `document`, `fit` and `memory`;
 `briefing` uses `fit`, `salary`, `finding`, `outcome`, `config`, `source`,
 `availability` and `workspace`;
