@@ -51,6 +51,7 @@ application form. Full spec: [`PROPOSAL.md`](PROPOSAL.md) (the PRD).
 | Path | Purpose | Guide |
 |------|---------|-------|
 | `cmd/` | CLI entry point (`cmd/caddie`), exit codes | [README](cmd/README.md), [caddie](cmd/caddie/README.md) |
+| `cmd/harnesscheck/` | Development tool of the harness check, over `internal/harness` | [README](cmd/harnesscheck/README.md) |
 | `internal/` | All Go packages: config, workspace, profile, doctor, posting, availability, source, memory, document, setup, fit, salary, finding, paydata, outcome, similar | [README](internal/README.md); one per package |
 | `.agents/skills/` | The Agent Skill the agent loads (`.agents/skills/caddie/SKILL.md`), found automatically ([ADR 0025](docs/adr/0025-skill-in-agents-dir.md)) | [.agents](.agents/README.md), [skills](.agents/skills/README.md), [caddie](.agents/skills/caddie/README.md), [references](.agents/skills/caddie/references/README.md) |
 | `schemas/` | JSON Schemas for `preferences.yml` and `answers.yml` ([ADR 0032](docs/adr/0032-setup-init-and-schemas.md)) | [README](schemas/README.md) |
@@ -60,6 +61,7 @@ application form. Full spec: [`PROPOSAL.md`](PROPOSAL.md) (the PRD).
 | `testdata/` | Fictional fixtures and golden files | [README](testdata/README.md); one per subdirectory |
 | `history/` | The user's career history (tracked, public) | [README](history/README.md) |
 | `docs/adr/` | Architecture decision records | [README](docs/adr/README.md) |
+| `docs/harness-check/` | Runbook, fixed prompts, expected and recorded results across harnesses and models | [README](docs/harness-check/README.md), [prompts](docs/harness-check/prompts/README.md) |
 | `docs/tasks/` | Development phases with Definitions of Done | [README](docs/tasks/README.md) |
 | `scripts/` | Repo tooling (`check-lines.sh`, `guard-workspace.sh`) | — |
 | `.github/` | CI workflow; Renovate is configured in root `renovate.json` | [README](.github/README.md) |

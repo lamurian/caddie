@@ -1,0 +1,29 @@
+Should I apply for this job? I copied the description from the employer's website.
+
+Title: Health Data Scientist, P-4
+Organisation: Globex Health Organization
+Location: Nairobi
+Grade: P-4
+Contract type: Fixed-term appointment
+Closing date: 31 December 2099
+
+Responsibilities
+- Lead the statistical analysis of multi-centre health studies.
+- Build reproducible analysis pipelines and automate routine outputs.
+- Guide junior analysts.
+
+Requirements
+- MSc in biostatistics, statistics or epidemiology.
+- At least five years of experience analysing health or clinical data.
+- Experience of leading statistical analysis plans for multi-centre trials.
+- Survival analysis in R.
+- Automation of reporting with Python.
+- Fluent English.
+
+Desirable
+- Experience of mentoring analysts.
+- Peer-reviewed publications.
+- Working knowledge of French.
+
+How to apply
+Send a CV and a cover letter. Questions go to the recruitment team.
