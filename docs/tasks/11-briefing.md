@@ -30,9 +30,9 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
       dealbreaker cap and required needs.
 
 ### 11.3 Pay scales: UN
-- [ ] `pay-scales/un-common-system.yml` holds the current ICSC net scale and
+- [x] `pay-scales/un-common-system.yml` holds the current ICSC net scale and
       post adjustment, copied from the official source, with date and URL.
-- [ ] `internal/salary` loads any scale and returns first, last and usual
+- [x] `internal/salary` loads any scale and returns first, last and usual
       entry step for a grade and duty station. It warns after 15 months.
 
 ### 11.4 Pay scales: World Bank, 11.5 ADB, 11.6 IsDB (in this order)
