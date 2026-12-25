@@ -67,6 +67,7 @@ var exitCodes = []struct {
 	{errNotFound, exitNotFound},
 	{fit.ErrNotFound, exitNotFound},
 	{document.ErrNotVerified, exitRefused},
+	{posting.ErrClosed, exitRefused},
 	{finding.ErrQuoteAbsent, exitRefused},
 	{finding.ErrRefused, exitRefused},
 	{finding.ErrNoFetch, exitRefused},

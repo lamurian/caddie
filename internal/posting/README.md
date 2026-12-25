@@ -1,12 +1,13 @@
 # internal/posting/
 
-`caddie posting save <url>`: from a job page to `postings/<slug>.md`
+`caddie posting save <url>` and `posting check <slug>`: from a job page to `postings/<slug>.md`
 ([PRD §6.1, §12.3–12.4](../../PROPOSAL.md),
 [ADR 0017](../../docs/adr/0017-posting-extraction.md)).
 
 | File | Holds |
 |------|-------|
 | `save.go` | `Save`: fetch, merge with the last search, write, mark `saved` in `seen.jsonl` |
+| `check.go` | Availability on save (`ErrClosed` unless `Force`) and `Check`, which rewrites only its three fields |
 | `sections.go` | `Extract`: description blocks → Description, Responsibilities, Requirements, Perks and benefits |
 | `files.go` | Finding a saved URL, free slugs (`-2`, `-3`…), `reviews/<company>.md` lookup |
 | `manual.go` | `SetManualSteps` / `MergeManualSteps`: the `## Manual steps` checklist |

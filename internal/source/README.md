@@ -27,6 +27,7 @@ The job boards behind `caddie search` and the fetcher behind
 | `portal_nofetch.go` | `no_fetch` validation and `NoFetchDomains`, the sites `finding add` never requests (ADR 0034) |
 | `portal_headers.go` | `headers` validation: no credentials, `User-Agent`, transport headers or CR/LF |
 | `portal_match.go` | `LoadAllPortals`, `PortalFor` a URL, `PortalJobID`, `SourceOf` a Job ID |
+| `pagetext.go`, `grade.go`, `portal_lookup.go` | For availability: visible page text, a grade stated in a title, is a job in a portal's listing |
 
 Every network or upstream problem wraps `ErrFetch` (exit 8) and never
 prints a query string, because the Adzuna keys travel in it. A failing

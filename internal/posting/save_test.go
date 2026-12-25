@@ -176,7 +176,7 @@ func TestSaveUsesRememberedJob(t *testing.T) {
 func TestSaveErrors(t *testing.T) {
 	o := newOptions(t, false)
 	o.Client = fakeDoer{"https://example.org/empty": "<html><body><p>Cookies?</p></body></html>"}
-	if _, err := Save(context.Background(), "https://example.org/gone", o); !errors.Is(err, source.ErrFetch) {
+	if _, err := Save(context.Background(), "https://example.org/gone", o); !errors.Is(err, ErrClosed) {
 		t.Errorf("404: got %v", err)
 	}
 	if _, err := Save(context.Background(), "https://example.org/empty", o); !errors.Is(err, ErrNoPosting) {
