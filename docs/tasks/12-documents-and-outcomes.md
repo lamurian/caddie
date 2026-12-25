@@ -1,6 +1,6 @@
 # 12. Documents and outcomes
 
-- **Status:** In progress
+- **Status:** Done
 - **PRD milestone:** M9
 
 ## Goal
@@ -21,12 +21,12 @@ PRD §6.4–§6.5, §12.10; ADRs [0035](../adr/0035-fit-bands-and-outcomes.md),
       Another kind is exit 2.
 
 ### 12.2 Outcomes replace `move`
-- [ ] `outcome add|list|stats` follow ADR 0035 and PRD §7, §12.10.
-- [ ] `outcome add <slug> applied` archives the posting with its briefing,
+- [x] `outcome add|list|stats` follow ADR 0035 and PRD §7, §12.10.
+- [x] `outcome add <slug> applied` archives the posting with its briefing,
       documents and emails, from any state before `applied`, all or nothing.
       It stores the bands in `.caddie/fit/<slug>.json` when present.
-- [ ] `move`, `posting steps` and `handoff/` are gone. `render` prints the
+- [x] `move`, `posting steps` and `handoff/` are gone. `render` prints the
       PDF path only. v2 files in `manual/` and `applied/` still show in
       `follow-ups`.
-- [ ] The user's own rate appears only from 20 decided applications.
-- [ ] `follow-ups` skips postings whose last outcome ends the process.
+- [x] The user's own rate appears only from 20 decided applications.
+- [x] `follow-ups` skips postings whose last outcome ends the process.
