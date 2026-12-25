@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -21,7 +22,7 @@ type questionsOutput struct {
 
 // cmdInit is the first run: it copies .env.example to .env, then asks the
 // default questions for whichever of preferences.yml and answers.yml is
-// missing and writes them, validated. Existing files are validated and
+// missing and writes them, validated; with no input at all it is exit 2. Existing files are validated and
 // never overwritten. --questions only prints the questions (JSON) for the
 // agent; --answers takes the agent's replies as JSON keyed by question id.
 func cmdInit(args []string, e env) error {
@@ -93,8 +94,7 @@ func initValues(qs []setup.Question, answers string, e env) (setup.Values, error
 		in = strings.NewReader("")
 	}
 	if answers == "" {
-		_, _ = fmt.Fprintln(e.stdout, "Answer each question; Enter takes the [default]; separate list items with commas.")
-		return setup.Ask(qs, in, e.stdout)
+		return askValues(qs, in, e.stdout)
 	}
 	if answers != "-" {
 		f, err := os.Open(answers)
@@ -105,7 +105,7 @@ func initValues(qs []setup.Question, answers string, e env) (setup.Values, error
 		in = f
 	}
 	var raw map[string]any
-	if err := json.NewDecoder(in).Decode(&raw); err != nil && err != io.EOF {
+	if err := json.NewDecoder(in).Decode(&raw); err != nil {
 		return nil, usageErr("--answers: want a JSON object keyed by question id: %v", err)
 	}
 	v, err := setup.FromJSON(qs, raw)
@@ -113,6 +113,18 @@ func initValues(qs []setup.Question, answers string, e env) (setup.Values, error
 		return nil, usageErr("--answers: %v", err)
 	}
 	return v, nil
+}
+
+// askValues asks on the terminal. Input that ends before a single byte means
+// nobody is there to answer, so no file is written from defaults alone.
+func askValues(qs []setup.Question, in io.Reader, out io.Writer) (setup.Values, error) {
+	r := bufio.NewReader(in)
+	if _, err := r.Peek(1); err != nil {
+		return nil, usageErr("no answers on standard input: run `caddie init` in a terminal, " +
+			"or `caddie init --questions` and then `caddie init --answers <file>`")
+	}
+	_, _ = fmt.Fprintln(out, "Answer each question; Enter takes the [default]; separate list items with commas.")
+	return setup.Ask(qs, r, out)
 }
 
 func writeMissing(e env, l workspace.Layout, missing []string, v setup.Values) error {

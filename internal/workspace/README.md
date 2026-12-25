@@ -2,7 +2,8 @@
 
 The workspace's shape and the posting lifecycle
 ([ADR 0008](../../docs/adr/0008-workspace-tracking.md),
-[ADR 0011](../../docs/adr/0011-posting-state-machine.md)).
+[ADR 0011](../../docs/adr/0011-posting-state-machine.md), amended by
+[0040](../../docs/adr/0040-status-and-outcomes.md)).
 
 | File | Holds |
 |------|-------|
@@ -29,7 +30,7 @@ are the slugs whose application has ended.
 
 ## Contributing
 
-- Add a status or transition only with an ADR amending 0011, and extend
+- Add a status or transition only with an ADR amending 0040, and extend
   `state_test.go`, which checks every legal pair and rejects all others.
 - Frontmatter fields follow PRD §12.3; add them to the fixture in
   `testdata/postings/` with the code.

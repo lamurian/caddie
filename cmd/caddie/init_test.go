@@ -101,6 +101,28 @@ func TestInitBadAnswerAtEOF(t *testing.T) {
 	}
 }
 
+// Nobody answering is an error, not a silent set of defaults. `{}` given to
+// --answers is the way to say "keep every default".
+func TestInitWithoutAnswers(t *testing.T) {
+	for name, args := range map[string][]string{
+		"terminal": {"init"}, "answers": {"init", "--answers", "-"},
+	} {
+		root := initRoot(t)
+		r := runInit(t, root, "", args...)
+		if r.code != exitUsage || !strings.Contains(r.stderr, "caddie init: usage error") {
+			t.Errorf("%s: exit %d: %s", name, r.code, r.stderr)
+		}
+		for _, f := range []string{"preferences.yml", "answers.yml"} {
+			if _, err := os.Stat(filepath.Join(root, f)); err == nil {
+				t.Errorf("%s: %s written", name, f)
+			}
+		}
+	}
+	if r := runInit(t, initRoot(t), "{}", "init", "--answers", "-"); r.code != exitOK {
+		t.Errorf("{}: exit %d: %s", r.code, r.stderr)
+	}
+}
+
 func TestValidate(t *testing.T) {
 	root := initRoot(t)
 	r := runInit(t, root, "", "validate")

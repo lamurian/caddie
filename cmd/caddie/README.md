@@ -5,6 +5,47 @@ from errors to exit codes. The contract (commands, exit codes, `--json`) is
 in [`cmd/README.md`](../README.md) and
 [ADR 0014](../../docs/adr/0014-cli-contract.md).
 
+## Commands
+
+Flags may come before or after arguments. `verify`, `keywords`, `render`,
+`follow-ups` and `doctor` print text unless `--json` is given; `init` and
+`validate` print text; the rest print JSON.
+
+| Setup and reading | Does |
+|-------------------|------|
+| `init [--questions] [--answers <file\|->]` | First-run files ([ADR 0032](../../docs/adr/0032-setup-init-and-schemas.md)); no input at all is exit 2 |
+| `validate [preferences\|answers]` | Checks both files |
+| `doctor [--json]` | Health checks |
+| `profile [--json] [--with-contact] [--with-family]` | `history/` and preferences |
+
+| One job | Does |
+|---------|------|
+| `posting save <url> [--force]` | Fetches a posting and linked pages; refuses a closed one (ADR 0033) |
+| `posting save --text <file\|-> [--url u] [--title t] [--company c]` | The same from pasted text |
+| `posting add-page <slug> <url>` or `--text <file\|-> [--url u]` | One more linked page |
+| `posting check <slug>` | Re-checks whether it is open |
+| `finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"` | Stores a fact whose quote is on the page ([ADR 0034](../../docs/adr/0034-findings.md)) |
+| `finding show <company>` | Findings, missing kinds, research pages |
+| `fit <slug> --table <file\|->` | Checks evidence, computes bands ([ADR 0035](../../docs/adr/0035-fit-bands-and-outcomes.md)) |
+| `salary <slug> [--country cc] [--isco code]` | Saves a report of figures in source order, never merged ([ADR 0038](../../docs/adr/0038-salary-lookup.md), keys in [`internal/salary`](../../internal/salary/README.md)); no figure is exit 0 |
+| `brief <slug>` | The one-page briefing ([ADR 0039](../../docs/adr/0039-briefing-page.md)) |
+
+| Documents | Does |
+|-----------|------|
+| `answers add --key k --scope s "<text>"` | Stores an answer ([ADR 0020](../../docs/adr/0020-answers-scopes-and-form-keys.md)) |
+| `answers show [--for <slug>] [--form]`, `answers list` | Stored answers |
+| `verify <doc.md> [--json]` | Traces claims ([ADR 0021](../../docs/adr/0021-claim-extraction-and-non-factual-prose.md)) |
+| `keywords <posting.md> <doc.md> [--json]` | Advisory coverage |
+| `render resume\|cover-letter <slug> [--json]` | Verified draft to PDF ([ADR 0022](../../docs/adr/0022-render-naming-and-gate.md)) |
+
+| Afterwards | Does |
+|------------|------|
+| `outcome add <slug> <stage> [--on <date>] [--note "…"]` | Logs a stage; `applied` archives ([ADR 0040](../../docs/adr/0040-status-and-outcomes.md)) |
+| `outcome list [<slug>]`, `outcome stats` | The log and counts |
+| `follow-ups [--json]` | Due follow-ups and deadlines ([ADR 0027](../../docs/adr/0027-follow-ups.md)) |
+| `similar <slug> [--limit n] [--include-seen]` | Openings like a saved posting ([ADR 0037](../../docs/adr/0037-similar-matching-and-scoring.md)) |
+| `seen add <id…> --shown\|--rejected`, `seen list [--rejected]` | What was shown or rejected |
+
 ## Files
 
 | File | Holds |
@@ -39,7 +80,7 @@ golden that `internal/document` owns. `runWith` answers HTTP from
 ## Contributing
 
 - One file per subcommand group; register it in the `commands` map in
-  `main.go`. Handlers are plumbing only: load config, call one `internal/`
+  `main.go`. Define every flag before parsing: the docs test reads `-h`. Handlers are plumbing only: load config, call one `internal/`
   function, print, return an error.
 - A new error kind needs an exit code in `exit.go`, in the table in
   `cmd/README.md` and in `.agents/skills/caddie/SKILL.md` (a test compares them).
