@@ -75,8 +75,10 @@ func TestVerifyPassRecordsHash(t *testing.T) {
 	content, _ := os.ReadFile(path)
 	hash := document.Hash(content)
 	r := runCaddie(t, vars, "verify", path)
-	if r.code != exitOK || r.stderr != "" || strings.Count(r.stdout, "\n") != 1 ||
-		!strings.HasPrefix(r.stdout, "verified "+path+": ") || !strings.HasSuffix(r.stdout, " hash "+hash+"\n") {
+	lines := strings.Split(strings.TrimSuffix(r.stdout, "\n"), "\n")
+	last := lines[len(lines)-1]
+	if r.code != exitOK || r.stderr != "" || strings.Count(r.stdout, "verified ") != 1 ||
+		!strings.HasPrefix(last, "verified "+path+": ") || !strings.HasSuffix(last, " hash "+hash) {
 		t.Fatalf("exit %d: %q %q", r.code, r.stdout, r.stderr)
 	}
 	state := filepath.Join(vars["CADDIE_WORKSPACE"], ".caddie")

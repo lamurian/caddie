@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -17,12 +18,13 @@ import (
 // verifyOutput is what `caddie verify --json` prints. Hash is set only on
 // a pass; the arrays are never null.
 type verifyOutput struct {
-	Path        string           `json:"path"`
-	OK          bool             `json:"ok"`
-	Claims      int              `json:"claims"`
-	Untraceable []document.Claim `json:"untraceable"`
-	Hash        string           `json:"hash,omitempty"`
-	Notices     []string         `json:"notices"`
+	Path        string               `json:"path"`
+	OK          bool                 `json:"ok"`
+	Claims      int                  `json:"claims"`
+	Untraceable []document.Claim     `json:"untraceable"`
+	Reworded    []document.Rewording `json:"reworded"`
+	Hash        string               `json:"hash,omitempty"`
+	Notices     []string             `json:"notices"`
 }
 
 func cmdVerify(args []string, e env) error {
@@ -49,7 +51,8 @@ func cmdVerify(args []string, e env) error {
 		return err
 	}
 	r := document.Verify(content, src)
-	out := verifyOutput{Path: path, OK: r.OK(), Claims: r.Claims, Untraceable: r.Untraceable, Notices: notices}
+	out := verifyOutput{Path: path, OK: r.OK(), Claims: r.Claims,
+		Untraceable: r.Untraceable, Reworded: r.Reworded, Notices: notices}
 	if out.OK {
 		if out.Hash, err = recordVerified(layout, path, content, e.today()); err != nil {
 			return err
@@ -58,10 +61,18 @@ func cmdVerify(args []string, e env) error {
 	if err := printVerify(e.stdout, out, *asJSON); err != nil {
 		return err
 	}
-	if !out.OK {
-		return fmt.Errorf("%w: %d untraceable claim(s) in %s", errCheckFailed, len(out.Untraceable), path)
+	return verifyFailure(out)
+}
+
+// verifyFailure is the error of a draft that did not pass, else nil.
+func verifyFailure(out verifyOutput) error {
+	switch {
+	case out.OK:
+		return nil
+	case out.Claims == 0:
+		return fmt.Errorf("%w: the draft states no claims: %s", errCheckFailed, out.Path)
 	}
-	return nil
+	return fmt.Errorf("%w: %d untraceable claim(s) in %s", errCheckFailed, len(out.Untraceable), out.Path)
 }
 
 // recordVerified records content as verified under the draft's path
@@ -135,7 +146,8 @@ func answerValues(list []memory.Answer) []string {
 }
 
 // printVerify prints the report: each untraceable claim as
-// "<path>:<line>: <kind>: <text>", then notes, then one summary line.
+// "<path>:<line>: <kind>: <text>", a three-line block per reworded bullet,
+// then notes, then one summary line.
 func printVerify(w io.Writer, out verifyOutput, asJSON bool) error {
 	if asJSON {
 		return writeJSON(w, out)
@@ -144,14 +156,25 @@ func printVerify(w io.Writer, out verifyOutput, asJSON bool) error {
 	for _, c := range out.Untraceable {
 		fmt.Fprintf(&b, "%s:%d: %s: %s\n", out.Path, c.Line, c.Kind, c.Text)
 	}
+	for _, r := range out.Reworded {
+		fmt.Fprintf(&b, "reworded (not a failure) %s:%d\n  draft:   %s\n  history: %s\n",
+			out.Path, r.Line, r.Text, cmp.Or(r.History, "(no bullet in this entry)"))
+	}
 	for _, n := range out.Notices {
 		fmt.Fprintf(&b, "note: %s\n", n)
 	}
-	if out.OK {
-		fmt.Fprintf(&b, "verified %s: %d claims traced, hash %s\n", out.Path, out.Claims, out.Hash)
-	} else {
-		fmt.Fprintf(&b, "%s: %d of %d claims untraceable\n", out.Path, len(out.Untraceable), out.Claims)
-	}
+	b.WriteString(verifySummary(out))
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+// verifySummary is the last line of the text report.
+func verifySummary(out verifyOutput) string {
+	switch {
+	case out.OK:
+		return fmt.Sprintf("verified %s: %d claims traced, hash %s\n", out.Path, out.Claims, out.Hash)
+	case out.Claims == 0:
+		return fmt.Sprintf("%s: not verified: the draft states no claims\n", out.Path)
+	}
+	return fmt.Sprintf("%s: %d of %d claims untraceable\n", out.Path, len(out.Untraceable), out.Claims)
 }

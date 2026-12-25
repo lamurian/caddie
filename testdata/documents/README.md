@@ -18,6 +18,8 @@ adds them). A resume starts at `## About`; a letter at its salutation.
 | `resume-upgraded-title.md` | "Senior Data Analyst"; a title moved onto another employer |
 | `resume-invented-skill.md` | PyTorch and Kubernetes in prose and in the skills list |
 | `cover-letter-answers.md` | Passes only with its answers (a named taskforce, a start date) |
+| `resume-inflated.md` | Every claim traces, but bullets are inflated, cut short or added: `reworded` notices; verbatim (emphasised, wrapped) bullets give none |
+| `cover-letter-opinion-only.md` | Opinion only: states no claims, so it fails |
 | `keywords-draft-lead-biostatistician.md` | Resume draft for `postings/lead-biostatistician-at-globex.md`: covers most keywords, omits some the history supports, adds an unbacked one (SAS), which is also its only verify failure |
 
 ## Contributing

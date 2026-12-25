@@ -16,6 +16,20 @@ type verifyLine struct {
 // "Institute for Imaginary Epidemiology | Leiden, Netherlands".
 const verifyFieldSep = "|·•"
 
+// entryFields returns the field lines that directly follow the "###"
+// title on line i (at most three, up to a blank line, list item or
+// heading) and the index of the line after them.
+func entryFields(lines []string, i int) (fields []verifyLine, next int) {
+	for next = i + 1; next < len(lines) && len(fields) < 3; next++ {
+		t := strings.TrimSpace(lines[next])
+		if t == "" || strings.HasPrefix(t, "#") || verifyMarkerRe.MatchString(t) {
+			break
+		}
+		fields = append(fields, verifyLine{n: next + 1, text: t})
+	}
+	return fields, next
+}
+
 // checkEntry traces a "###" block. The title must equal a history entry or
 // work title, and every field line (or "|"-separated part of one) must
 // equal a field of that same entry: organisation, location or date range

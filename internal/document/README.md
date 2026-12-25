@@ -9,6 +9,8 @@ Checks the agent's tailored Markdown drafts (`resumes/<slug>.md`,
 |------|-------|
 | `verify.go` | `Verify`, `Sources`, `Claim`, `Report`: walks frontmatter, headings, skills section, entries and prose |
 | `verify_entry.go` | A `###` block against one history entry or work (title, fields, date range) |
+| `verify_reword.go` | `Rewording`: entry bullets against the closest history bullet |
+| `verify_bullets.go` | The `###` blocks of a draft and their bullets, wrapped lines joined |
 | `verify_prose.go` | Prose lines (URLs, dates, numbers, term phrases) and skills items |
 | `verify_corpus.go` | What a draft may claim: profile, answers, targets |
 | `verify_dates.go` | Dates in free text → `YYYY-MM-DD`, `YYYY-MM`, `YYYY` via `profile.ParseDate` |
@@ -29,6 +31,20 @@ A `verified/<sha256>` record is JSON `{"path", "at"}`; `path` comes from
 `RecordPath`: relative to the workspace root and slash-separated
 (`resumes/<slug>.md`), absolute only for a draft outside the workspace.
 Only the hash is authoritative; `path` is informational.
+
+A draft that states no claims (empty, headings only, opinion only) is not
+`OK`: no hash is stored.
+
+## Reworded bullets
+
+Every list item under a `###` block that names a history entry or work is
+compared with that record's bullets (records with the same title that fit
+the field lines equally well are pooled). It is listed in `reworded`, unless
+equal to one of them after folding spacing, case, diacritics, end punctuation
+and Markdown emphasis. Cutting words is a rewording. The closest bullet has
+the highest Dice coefficient over the words `Keywords` would match (earlier
+wins a tie); `history` is empty when the record has no bullets. Notices never
+change `OK` or the exit code. Skills lists and prose are not compared.
 
 ## Keywords
 
