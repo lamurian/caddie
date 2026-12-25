@@ -85,7 +85,7 @@ func listed(b source.Block) source.Block {
 // Extract sorts description HTML into sections (ADR 0017). Text before the
 // first recognised heading, and after any heading no cue matches, belongs
 // to Description; but a heading with no text between it and a section's
-// heading starts that section's sub-headings (ADR 0039). A heading that
+// heading starts that section's sub-headings (ADR 0040). A heading that
 // repeats a job title is dropped.
 func Extract(descHTML string, titles ...string) Sections {
 	var s Sections

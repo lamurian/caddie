@@ -1,4 +1,4 @@
-# 0039. Fields a job page shows are read, never guessed
+# 0040. Fields a job page shows are read, never guessed
 
 - **Status:** Accepted
 - **Date:** 2026-12-25

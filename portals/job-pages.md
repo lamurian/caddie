@@ -1,7 +1,7 @@
 # Reading one job page
 
 Two optional keys of `portals/<org>.yml` that only `posting save` and
-`posting check` use ([ADR 0039](../docs/adr/0039-posting-fields.md)).
+`posting check` use ([ADR 0040](../docs/adr/0040-posting-fields.md)).
 
 ## headquarters
 

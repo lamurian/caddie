@@ -14,7 +14,7 @@ fields:
   deadline: endDate
 detail_url: https://careers.un.org/jobSearchDescription/{id}?language=en
 # A job page is an empty JavaScript shell: `posting save` reads the job from
-# the same list API, searched for its id (ADR 0039).
+# the same list API, searched for its id (ADR 0040).
 job:
   url: https://careers.un.org/api/public/opening/jo/list/filteredV2/en
   method: post

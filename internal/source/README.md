@@ -20,7 +20,7 @@ The job boards behind `caddie search` and the fetcher behind
 | `fetch.go` | `Fetch` one posting (Greenhouse/Lever API, else a page) and `ID` from a URL |
 | `page.go`, `jsonld.go` | Careers pages: schema.org `JobPosting` JSON-LD, else title and main text |
 | `text.go` | `ParseSalary`, `Deadline`, `Date`, `WorkMode`, summaries |
-| `labels.go`, `fields.go`, `gradelabel.go` | Grade, location, contract and closing date from labelled rows; grade forms; `Expand` headquarters (ADR 0039) |
+| `labels.go`, `fields.go`, `gradelabel.go` | Grade, location, contract and closing date from labelled rows; grade forms; `Expand` headquarters (ADR 0040) |
 | `record.go`, `taleo.go` | One job from an employer's API (portal `job`); filling a Taleo page from its script |
 | `html.go` | `Blocks`/`Text`: description HTML → paragraphs, headings, list items |
 | `portal_config.go` | `Portal`: `portals/<org>.yml` load, validation, `Hosts`, `Matches` (ADR 0019) |

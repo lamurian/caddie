@@ -43,7 +43,7 @@ accepted ADR without superseding it.
 | [0034](0034-findings.md) | Employer facts live in `findings/`, apart from `reviews/` | §6.2, §12.9, D23 |
 | [0035](0035-fit-bands-and-outcomes.md) | Selection chances are bands; outcomes are logged | §6.2, §6.5, §12.10, D24, D26 |
 | [0036](0036-salary-sources.md) | Salary figures name their source, in a fixed order | §6.2, §12.11, D25 |
-| [0039](0039-posting-fields.md) | Fields a job page shows are read, never guessed | §6.1, §12.3 |
+| [0040](0040-posting-fields.md) | Fields a job page shows are read, never guessed | §6.1, §12.3 |
 
 ## Writing a new ADR
 

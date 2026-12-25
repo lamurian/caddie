@@ -11,7 +11,7 @@ fields:
   deadline: td.views-field-field-date-closing
 detail_url: https://www.adb.org/careers/{id}
 # Job pages say "Headquarters in Manila" and label the location "Asian
-# Development Bank Headquarters" (ADR 0039).
+# Development Bank Headquarters" (ADR 0040).
 headquarters: Manila, Philippines
 ats: bespoke
 # Official pages, loaded 2026-12-25 (ADR 0034): budget series, annual

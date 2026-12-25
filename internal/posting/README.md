@@ -12,7 +12,7 @@
 | `linked.go`, `linked_section.go`, `addpage.go` | Reading a page, `## Linked pages`, `AddPage` |
 | `pdf.go` | `PDFToText`: `pdftotext` without a shell, with a timeout |
 | `check.go` | Availability on save (`ErrClosed` unless `Force`) and `Check`, which rewrites only its three fields |
-| `sections.go` | `Extract`: description blocks → Description, Responsibilities, Requirements, Perks and benefits (sub-headings and cues: [ADR 0039](../../docs/adr/0039-posting-fields.md)) |
+| `sections.go` | `Extract`: description blocks → Description, Responsibilities, Requirements, Perks and benefits (sub-headings and cues: [ADR 0040](../../docs/adr/0040-posting-fields.md)) |
 | `files.go` | Finding a saved URL, free slugs (`-2`, `-3`…), `reviews/<company>.md` lookup |
 | `manual.go` | `SetManualSteps` / `MergeManualSteps`: the `## Manual steps` checklist |
 
