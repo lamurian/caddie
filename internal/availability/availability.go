@@ -3,7 +3,6 @@ package availability
 import (
 	"fmt"
 	"net/url"
-	"slices"
 	"strings"
 	"time"
 
@@ -145,9 +144,6 @@ const (
 	jobBoard               // an aggregator or a job site
 )
 
-// jobSites are host labels of sites that list other employers' jobs.
-var jobSites = []string{"adzuna", "remotive", "arbeitnow", "linkedin", "indeed", "glassdoor"}
-
 // origin says who published what was read. How a page was read (board API,
 // portal config) counts before the source a search remembered.
 func (in Input) origin() origin {
@@ -172,15 +168,6 @@ func (in Input) url() string {
 		return in.Page.URL
 	}
 	return in.Job.URL
-}
-
-func onJobSite(raw string) bool {
-	u, err := url.Parse(raw)
-	if err != nil {
-		return false
-	}
-	return slices.ContainsFunc(strings.Split(strings.ToLower(u.Hostname()), "."),
-		func(label string) bool { return slices.Contains(jobSites, label) })
 }
 
 func valid(date string) bool {

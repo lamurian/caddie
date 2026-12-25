@@ -8,6 +8,7 @@ Is this job open? ([ADR 0033](../../docs/adr/0033-navigator-scope.md),
 |------|-------|
 | `availability.go` | `Assess(Input)`: the rules, pure, no network |
 | `closing.go` | The English phrases that say a job is closed |
+| `sites.go` | The job boards and aggregators, matched by domain |
 | `page.go` | `Look` (fetch one posting page) and `Page.Assess`, which reads the portal's listing when the page does not settle it |
 
 `posting save` and `posting check` use `Look` and `Page.Assess`. A caller
@@ -21,8 +22,7 @@ with a job just read from a source's listing (no page) calls
 3. A deadline before today (the source's, the page's `validThrough` or one
    in the text): closed. A deadline of today has not passed. A recorded
    earlier deadline counts only when nothing states a new one.
-4. A job board (adzuna, remotive, arbeitnow, LinkedIn, Indeed, Glassdoor):
-   unconfirmed, never open.
+4. A job board or aggregator (`sites.go`): unconfirmed, never open.
 5. A current entry in the employer's listing or API (Greenhouse, Lever,
    `portals/*.yml`): open.
 6. A deadline not yet passed: open. On a host that is neither a board nor
@@ -36,6 +36,9 @@ portals (`js_rendered`, `skip_reason`) are never asked for a listing.
 
 ## Contributing
 
+- A new job site goes in `sites.go`: in `jobSiteDomains` when one domain is
+  meant, in `jobSiteNames` when the name is theirs under any TLD. Sites are
+  matched on the domain, so `indeed.example.org` stays an employer's page.
 - A new closing phrase needs a case in both lists of `TestClosingText`: what
   it must match and the harmless sentence nearest to it. A false `closed`
   makes a user skip a job, so prefer to miss a phrase.
