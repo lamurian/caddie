@@ -1,0 +1,5 @@
+name: Example
+listing_url: https://careers.example.org/
+ats: bespoke
+js_rendered: true
+no_fetch: true

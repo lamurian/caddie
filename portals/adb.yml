@@ -11,6 +11,12 @@ fields:
   deadline: td.views-field-field-date-closing
 detail_url: https://www.adb.org/careers/{id}
 ats: bespoke
+# Official pages, loaded 2026-12-25 (ADR 0034): budget series, annual
+# report series, news.
+research:
+  - https://www.adb.org/documents/series/budget-asian-development-bank
+  - https://www.adb.org/documents/series/adb-annual-reports
+  - https://www.adb.org/news
 notes: >-
   VERIFIED live 2026-11-03 with caddie's own user agent: the careers page
   (work-with-us/careers) shows only the 5 latest vacancies and links "View

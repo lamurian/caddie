@@ -84,6 +84,16 @@ type statusError int
 
 func (s statusError) Error() string { return fmt.Sprintf("HTTP %d", int(s)) }
 
+// Status returns the HTTP status a fetch failed with, or 0 when it failed
+// for another reason.
+func Status(err error) int {
+	var s statusError
+	if errors.As(err, &s) {
+		return int(s)
+	}
+	return 0
+}
+
 // redact drops the query string and any user info from a URL.
 func redact(rawURL string) string {
 	u, err := url.Parse(rawURL)

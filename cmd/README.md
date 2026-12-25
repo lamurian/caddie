@@ -19,7 +19,9 @@ phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 `profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
 `search [--source s] [--limit n] [--include-seen]`,
 `seen add <id…> --shown|--rejected`, `seen list [--rejected]` and
-`posting save <url>` (phase 02); `search --source portal[:<org>]` and `posting save` for portal URLs
+`posting save <url>` (phase 02); `posting save [--force]` refusing a closed
+job and `posting check <slug>` (phase 10,
+[ADR 0033](../docs/adr/0033-navigator-scope.md)); `search --source portal[:<org>]` and `posting save` for portal URLs
 (phase 03); `answers add --key k --scope s "<text>"`,
 `answers show [--for <slug>] [--form]` and `answers list` (phase 04,
 [ADR 0020](../docs/adr/0020-answers-scopes-and-form-keys.md));
@@ -40,6 +42,10 @@ unknown `--for` slug or a missing file is exit 5.
 `fit <slug> --table <file|->` (phase 11,
 [ADR 0035](../docs/adr/0035-fit-bands-and-outcomes.md); a malformed table is
 exit 4, a slug not in `postings/` exit 5).
+`finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"`
+and `finding show <company>` (phase 11,
+[ADR 0034](../docs/adr/0034-findings.md); a quote not on the page, a private
+address or a `no_fetch` site is exit 7, a malformed findings file exit 4).
 
 ## Exit codes
 
@@ -57,7 +63,7 @@ Defined in `cmd/caddie/exit.go`, the contract of
 | 4 | Malformed input: `history/` or a posting breaks its schema; the message names file and line | Show the file and line to the user |
 | 5 | Not found: no job posting at a URL, an unknown slug or a missing file | Check the URL, slug or path |
 | 6 | Illegal posting status transition | Do not edit `status` by hand; follow the workflow |
-| 7 | Refused by a safety rule: `render` on an unverified or edited draft | Stop; never work around it |
+| 7 | Refused by a safety rule: `posting save` of a closed job without `--force`; `render` on an unverified or edited draft; `finding add` with a quote not on the page, a private address or a `no_fetch` site | Stop; never work around it |
 | 8 | External tool or network failure: HTTP or `quarto` | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->

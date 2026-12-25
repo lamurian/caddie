@@ -16,6 +16,12 @@ detail_url: https://careers.un.org/jobSearchDescription/{id}?language=en
 # endDate is 23:59 New York time sent as UTC: convert it (ADR 0029).
 deadline_tz: America/New_York
 ats: inspira
+# Official pages, loaded 2026-12-25 (ADR 0034): the budget committee, the
+# Secretary-General's annual report and UN News.
+research:
+  - https://www.un.org/en/ga/fifth/
+  - https://www.un.org/annualreport/
+  - https://news.un.org/en/
 notes: >-
   careers.un.org is an Angular SPA; its job list comes from the JSON API in
   listing_url, which this config calls directly, so no JavaScript is needed.

@@ -1,0 +1,7 @@
+# A research page without a scheme.
+name: Example Organization
+listing_url: https://careers.example.org/
+ats: workday
+js_rendered: true
+research:
+  - careers.example.org/budget

@@ -17,6 +17,7 @@ the `cmd/caddie` search and `posting save` tests through a fake HTTP client.
 | `lever-globex-posting.json` | Lever single posting with `salaryRange` and `lists` |
 | `page-jsonld.html` | A careers page with schema.org `JobPosting` JSON-LD in an `@graph` |
 | `page-plain.html` | A careers page without JSON-LD: bold and colon headings |
+| `finding-budget.html` | An official budget page `caddie finding add` checks a quote against |
 
 ## Contributing
 

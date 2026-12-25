@@ -14,6 +14,7 @@ func ldDetail(o map[string]any) Detail {
 		Location: ldLocation(o["jobLocation"]),
 		Deadline: Date(str(o["validThrough"])),
 		Posted:   Date(str(o["datePosted"])),
+		Contract: ldContract(o["employmentType"]),
 	}
 	if strings.EqualFold(str(o["jobLocationType"]), "TELECOMMUTE") {
 		j.WorkMode = "wfh"
@@ -21,7 +22,31 @@ func ldDetail(o map[string]any) Detail {
 		j.WorkMode = WorkMode(j.Location, j.Title)
 	}
 	ldSalary(obj(o["baseSalary"])).apply(&j)
-	return Detail{Job: j, HTML: desc}
+	return Detail{Job: j, HTML: desc, ValidThrough: str(o["validThrough"])}
+}
+
+// ldTypes are schema.org's employmentType values in words; OTHER says
+// nothing. Any other value is kept as the page writes it.
+var ldTypes = map[string]string{"FULL_TIME": "full-time", "PART_TIME": "part-time",
+	"CONTRACTOR": "contractor", "TEMPORARY": "temporary", "INTERN": "internship",
+	"VOLUNTEER": "volunteer", "PER_DIEM": "per diem", "OTHER": ""}
+
+func ldContract(v any) string {
+	list, ok := v.([]any)
+	if !ok {
+		list = []any{v}
+	}
+	var out []string
+	for _, x := range list {
+		s := str(x)
+		if word, known := ldTypes[strings.ToUpper(s)]; known {
+			s = word
+		}
+		if s != "" {
+			out = append(out, s)
+		}
+	}
+	return strings.Join(out, ", ")
 }
 
 func orgName(v any) string {

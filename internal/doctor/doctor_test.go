@@ -18,8 +18,16 @@ const minimalPrefs = "apply: {follow_up_days: 14}\n"
 func newWorkspace(t *testing.T, prefs string, history map[string]string) string {
 	t.Helper()
 	root := t.TempDir()
-	for _, d := range []string{"postings", "applied", "resumes", "cover-letters", "emails",
-		"reviews", "history"} {
+	for _, d := range []string{
+		"postings",
+		"applied",
+		"resumes",
+		"cover-letters",
+		"emails",
+		"reviews",
+		"findings",
+		"history",
+	} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
 			t.Fatal(err)
 		}

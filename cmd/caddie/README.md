@@ -18,6 +18,7 @@ in [`cmd/README.md`](../README.md) and
 | `posting.go` | `caddie posting save <url>`; `posting` subcommand dispatch |
 | `outcome.go` | `caddie outcome add\|list\|stats` over `internal/outcome` |
 | `answers.go` | `caddie answers add\|show\|list` over `answers.yml`; finds a posting by slug |
+| `finding.go` | `caddie finding add\|show` over `internal/finding`; portal orgs resolve to portal names |
 | `verify.go` | `caddie verify <doc.md> [--json]`: traces claims of a draft or `emails/` email, records the verified hash; `readDoc` |
 | `fit.go` | `caddie fit <slug> --table <file\|->` over `internal/fit` |
 | `keywords.go` | `caddie keywords <posting.md> <doc.md> [--json]`: advisory keyword coverage |

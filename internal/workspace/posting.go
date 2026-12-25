@@ -28,11 +28,18 @@ type Posting struct {
 	SalaryCurrency string `yaml:"salary_currency" json:"salary_currency"`
 	SalaryPeriod   string `yaml:"salary_period" json:"salary_period"`
 	Deadline       string `yaml:"deadline" json:"deadline"`
-	Status         Status `yaml:"status" json:"status"`
-	SavedAt        string `yaml:"saved_at" json:"saved_at"`
-	AppliedAt      string `yaml:"applied_at" json:"applied_at"`
-	FollowUpAfter  string `yaml:"follow_up_after" json:"follow_up_after"`
-	ManualReason   string `yaml:"manual_reason" json:"manual_reason"`
+	Grade          string `yaml:"grade" json:"grade"`
+	Contract       string `yaml:"contract" json:"contract"`
+	// Availability is open, closed or unconfirmed (ADR 0033), with the
+	// evidence and the day it was checked.
+	Availability         string `yaml:"availability" json:"availability"`
+	AvailabilityEvidence string `yaml:"availability_evidence" json:"availability_evidence"`
+	CheckedAt            string `yaml:"checked_at" json:"checked_at"`
+	Status               Status `yaml:"status" json:"status"`
+	SavedAt              string `yaml:"saved_at" json:"saved_at"`
+	AppliedAt            string `yaml:"applied_at" json:"applied_at"`
+	FollowUpAfter        string `yaml:"follow_up_after" json:"follow_up_after"`
+	ManualReason         string `yaml:"manual_reason" json:"manual_reason"`
 }
 
 var fence = []byte("---")
