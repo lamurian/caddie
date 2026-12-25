@@ -14,7 +14,7 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 ## Subcommands
 
 `profile`, `search`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
-`render`, `move`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
+`render`, `outcome`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
 phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 `profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
 `search [--source s] [--limit n] [--include-seen]`,
@@ -27,10 +27,10 @@ phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 (phase 04, [ADR 0021](../docs/adr/0021-claim-extraction-and-non-factual-prose.md));
 `render resume|cover-letter <slug> [--json]` (phase 05,
 [ADR 0022](../docs/adr/0022-render-naming-and-gate.md));
-`move <slug> applied|manual [--reason "<one line>"]` (JSON) and
-`posting steps <slug> "<step>"…` (phase 07,
-[ADR 0026](../docs/adr/0026-move-archive-and-trace.md); an existing
-archive or an applied posting is exit 6); `follow-ups [--json]` (phase 08,
+`outcome add <slug> <stage> [--on <date>] [--note "…"]`,
+`outcome list [<slug>]` and `outcome stats` (JSON, phase 12,
+[ADR 0035](../docs/adr/0035-fit-bands-and-outcomes.md); an order rule or an
+existing archive is exit 6); `follow-ups [--json]` (phase 08,
 [ADR 0027](../docs/adr/0027-follow-ups.md); a malformed posting or date is
 exit 4); `init [--questions] [--answers <file|->]` and
 `validate [preferences|answers]` (first-run setup,

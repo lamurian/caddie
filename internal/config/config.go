@@ -22,7 +22,6 @@ type Config struct {
 	Preferences         string
 	Answers             string
 	StateDir            string
-	HandoffDir          string
 	QuartoBin           string
 	ResumeTemplate      string
 	CoverLetterTemplate string
@@ -38,7 +37,6 @@ var Defaults = map[string]string{
 	"CADDIE_PREFERENCES":           "preferences.yml",
 	"CADDIE_ANSWERS":               "answers.yml",
 	"CADDIE_STATE_DIR":             ".caddie",
-	"CADDIE_HANDOFF_DIR":           "handoff",
 	"CADDIE_QUARTO_BIN":            "quarto",
 	"CADDIE_RESUME_TEMPLATE":       "templates/resume.qmd",
 	"CADDIE_COVER_LETTER_TEMPLATE": "templates/cover-letter.qmd",
@@ -48,14 +46,16 @@ var Defaults = map[string]string{
 	"CADDIE_LOG_FORMAT":            "text",
 }
 
-// removed are settings of earlier versions (the browser, ADR 0033). An old
-// .env may still hold them, so they are ignored rather than unknown.
+// removed are settings of earlier versions (the browser and handoff/, ADR
+// 0033). An old .env may still hold them, so they are ignored rather than
+// unknown.
 var removed = map[string]bool{
 	"CADDIE_BROWSER_MODE":    true,
 	"CADDIE_BROWSER_BIN":     true,
 	"CADDIE_COMPOSE_FILE":    true,
 	"CADDIE_COMPOSE_SERVICE": true,
 	"CADDIE_BROWSE_TIMEOUT":  true,
+	"CADDIE_HANDOFF_DIR":     true,
 }
 
 var allowed = map[string][]string{
@@ -115,7 +115,6 @@ func fromValues(v map[string]string) (Config, error) {
 		Preferences:         v["CADDIE_PREFERENCES"],
 		Answers:             v["CADDIE_ANSWERS"],
 		StateDir:            v["CADDIE_STATE_DIR"],
-		HandoffDir:          v["CADDIE_HANDOFF_DIR"],
 		QuartoBin:           v["CADDIE_QUARTO_BIN"],
 		ResumeTemplate:      v["CADDIE_RESUME_TEMPLATE"],
 		CoverLetterTemplate: v["CADDIE_COVER_LETTER_TEMPLATE"],

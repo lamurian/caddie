@@ -48,22 +48,20 @@ type RenderInput struct {
 	Kind              Kind
 	Source            string // draft path, e.g. <ws>/resumes/<slug>.md; PDF goes next to it
 	StateDir          string // .caddie, for IsVerified
-	HandoffDir        string
 	Template          string // path to the .qmd (config: CADDIE_*_TEMPLATE, resolved)
 	Identity          profile.Identity
 	Contact           config.Contact
 	Position, Company string // the posting's title and company
 }
 
-// RenderResult names the rendered PDF next to the source and its copy in
-// the handoff directory.
-type RenderResult struct{ PDF, Handoff string }
+// RenderResult names the rendered PDF next to the source.
+type RenderResult struct{ PDF string }
 
 // Render turns a verified draft into a PDF with quarto. It refuses with
 // ErrNotVerified, before any temporary directory or quarto call, unless
 // the draft's exact content was verified. It renders in a temporary
-// directory (removed afterwards), writes the PDF next to Source and copies
-// it into HandoffDir, overwriting earlier renders (ADR 0022).
+// directory (removed afterwards) and writes the PDF next to Source,
+// overwriting an earlier render (ADR 0022).
 func Render(ctx context.Context, q Quarto, in RenderInput) (RenderResult, error) {
 	content, err := os.ReadFile(in.Source)
 	if err != nil {
@@ -122,20 +120,10 @@ func runQuarto(ctx context.Context, q Quarto, dir, base, name string) error {
 	return nil
 }
 
-// deliver copies the built PDF next to the source and into the handoff
-// directory, creating it if needed.
+// deliver copies the built PDF next to the source.
 func deliver(built string, in RenderInput, name string) (RenderResult, error) {
-	res := RenderResult{
-		PDF:     filepath.Join(filepath.Dir(in.Source), name),
-		Handoff: filepath.Join(in.HandoffDir, name),
-	}
+	res := RenderResult{PDF: filepath.Join(filepath.Dir(in.Source), name)}
 	if err := copyFile(built, res.PDF); err != nil {
-		return RenderResult{}, err
-	}
-	if err := os.MkdirAll(in.HandoffDir, 0o755); err != nil {
-		return RenderResult{}, err
-	}
-	if err := copyFile(built, res.Handoff); err != nil {
 		return RenderResult{}, err
 	}
 	return res, nil

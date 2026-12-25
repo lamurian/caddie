@@ -37,7 +37,7 @@ func fuPost(t *testing.T, l Layout, dir string, p Posting, body string) {
 
 func fuRun(t *testing.T, l Layout, warn int) FollowUpReport {
 	t.Helper()
-	r, err := FollowUps(l, warn, fuToday)
+	r, err := FollowUps(l, warn, fuToday, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,9 +75,11 @@ func TestFollowUpsApplied(t *testing.T) {
 	r := fuRun(t, l, 7)
 	want := []FollowUpDue{
 		{Slug: "a-overdue", Title: "Role a-overdue", Company: "Org", Posting: "applied/a-overdue.md",
-			AppliedAt: "2026-10-01", FollowUpAfter: "2026-10-22", DaysOverdue: 12},
+			AppliedAt: "2026-10-01", FollowUpAfter: "2026-10-22", DaysOverdue: 12,
+			Suggest: "caddie outcome add a-overdue <stage>"},
 		{Slug: "b-due-today", Title: "Role b-due-today", Company: "Org", Posting: "applied/b-due-today.md",
-			AppliedAt: "2026-10-13", FollowUpAfter: "2026-11-03", DaysOverdue: 0},
+			AppliedAt: "2026-10-13", FollowUpAfter: "2026-11-03", DaysOverdue: 0,
+			Suggest: "caddie outcome add b-due-today <stage>"},
 	}
 	if !reflect.DeepEqual(r.FollowUps, want) {
 		t.Errorf("follow_ups = %+v\nwant %+v", r.FollowUps, want)
@@ -102,6 +104,28 @@ func TestFollowUpsManualSteps(t *testing.T) {
 		Items: []string{"Upload the resume", "Answer the essay"}}}
 	if !reflect.DeepEqual(r.ManualSteps, want) {
 		t.Errorf("manual_steps = %+v\nwant %+v", r.ManualSteps, want)
+	}
+}
+
+// A closed application leaves every list, in applied/ and in the v2
+// manual/; a posting still in postings/ is not touched by it.
+func TestFollowUpsSkipsClosed(t *testing.T) {
+	l := fuWS(t)
+	due := Posting{Status: StatusApplied, FollowUpAfter: "2026-10-22"}
+	for _, slug := range []string{"open", "closed"} {
+		due.Slug = slug
+		fuPost(t, l, DirApplied, due, "")
+	}
+	fuPost(t, l, DirManual, Posting{Slug: "closed-manual", Status: StatusManual, Deadline: "2026-11-05"},
+		"\n## Manual steps\n\n- [ ] Send email\n")
+	fuPost(t, l, DirPostings, Posting{Slug: "closed", Deadline: "2026-11-05"}, "")
+	r, err := FollowUps(l, 7, fuToday, map[string]bool{"closed": true, "closed-manual": true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.FollowUps) != 1 || r.FollowUps[0].Slug != "open" || len(r.ManualSteps) != 0 ||
+		len(r.Deadlines) != 1 || r.Deadlines[0].Posting != "postings/closed.md" {
+		t.Errorf("report %+v", r)
 	}
 }
 
@@ -137,11 +161,11 @@ func TestFollowUpsDeadlines(t *testing.T) {
 
 func TestFollowUpsErrors(t *testing.T) {
 	l := fuWS(t)
-	if _, err := FollowUps(l, -1, fuToday); !errors.Is(err, config.ErrConfig) {
+	if _, err := FollowUps(l, -1, fuToday, nil); !errors.Is(err, config.ErrConfig) {
 		t.Errorf("negative warn days: %v", err)
 	}
 	fuPost(t, l, DirPostings, Posting{Slug: "bad-date", Deadline: "14 Nov 2026"}, "")
-	_, err := FollowUps(l, 7, fuToday)
+	_, err := FollowUps(l, 7, fuToday, nil)
 	if !errors.Is(err, ErrBadPosting) || !strings.Contains(err.Error(), "postings/bad-date.md") ||
 		!strings.Contains(err.Error(), "deadline") {
 		t.Errorf("bad date: %v", err)
@@ -151,7 +175,7 @@ func TestFollowUpsErrors(t *testing.T) {
 	}
 	mkdirT(t, l.Dir(DirApplied))
 	writeT(t, filepath.Join(l.Dir(DirApplied), "broken.md"), "no frontmatter\n", 0o644)
-	_, err = FollowUps(l, 7, fuToday)
+	_, err = FollowUps(l, 7, fuToday, nil)
 	if !errors.Is(err, ErrBadPosting) || !strings.Contains(err.Error(), "applied/broken.md") {
 		t.Errorf("malformed posting: %v", err)
 	}

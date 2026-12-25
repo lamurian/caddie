@@ -10,7 +10,7 @@ import (
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
-const postingUsage = "want `posting save <url>` or `posting steps <slug> \"<step>\"…`"
+const postingUsage = "want `posting save <url>`"
 
 func cmdPosting(args []string, e env) error {
 	if len(args) == 0 {
@@ -19,8 +19,6 @@ func cmdPosting(args []string, e env) error {
 	switch args[0] {
 	case "save":
 		return postingSave(args[1:], e)
-	case "steps":
-		return postingSteps(args[1:], e)
 	}
 	return usageErr(postingUsage)
 }

@@ -36,7 +36,7 @@ func TestLoadPrecedence(t *testing.T) {
 		{"env beats default", cfg.LogLevel, "debug"},
 		{".env beats default", cfg.StateDir, "dotenv-state"},
 		{"empty falls back to default", cfg.QuartoBin, "quarto"},
-		{"default when unset", cfg.HandoffDir, "handoff"},
+		{"default when unset", cfg.LogFormat, "text"},
 	}
 	for _, c := range cases {
 		if c.got != c.want {
@@ -50,7 +50,7 @@ func TestLoadMissingDotEnvUsesDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Workspace != "." || cfg.Preferences != "preferences.yml" || cfg.HandoffDir != "handoff" {
+	if cfg.Workspace != "." || cfg.Preferences != "preferences.yml" || cfg.StateDir != ".caddie" {
 		t.Errorf("unexpected defaults: %+v", cfg)
 	}
 }
@@ -116,10 +116,11 @@ func TestLoadRejectsBadValues(t *testing.T) {
 	}
 }
 
-// The browser settings a v2 .env holds, with values v2 itself refused.
+// The browser and handoff settings a v2 .env holds, the browser ones with
+// values v2 itself refused.
 const removedSettings = "CADDIE_BROWSER_MODE=remote\nCADDIE_BROWSER_BIN=agent-browser\n" +
 	"CADDIE_COMPOSE_FILE=docker/compose.yml\nCADDIE_COMPOSE_SERVICE=browser\n" +
-	"CADDIE_BROWSE_TIMEOUT=soon\n"
+	"CADDIE_BROWSE_TIMEOUT=soon\nCADDIE_HANDOFF_DIR=handoff\n"
 
 func TestLoadIgnoresRemovedSettings(t *testing.T) {
 	dotenv := writeFile(t, removedSettings+"CADDIE_STATE_DIR=kept\n")

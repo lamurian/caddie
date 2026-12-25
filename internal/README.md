@@ -8,15 +8,16 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 | Package | Responsibility | PRD |
 |---------|----------------|-----|
 | [`config`](config/README.md) | Load `.env`, env vars (env wins), `preferences.yml` | §12.7–12.8 |
-| [`workspace`](workspace/README.md) | Directory layout, slugs, posting state machine, `Move` | §6.5, §12.3 |
+| [`workspace`](workspace/README.md) | Directory layout, slugs, posting state machine, `Archive` | §6.5, §12.3 |
 | [`profile`](profile/README.md) | Parse `history/*.md` + `about.md` into a struct → JSON | §12.1–12.2 |
 | [`doctor`](doctor/README.md) | Health checks behind `caddie doctor`; reports, never changes | §7 |
-| [`posting`](posting/README.md) | Fetch, extract, frontmatter, reviews merge, manual checklist | §6.1, §12.3–12.4 |
+| [`posting`](posting/README.md) | Fetch, extract, frontmatter, reviews merge | §6.1, §12.3–12.4 |
 | [`source`](source/README.md) | Adapters: adzuna, remotive, arbeitnow, greenhouse, lever, portal | §7 |
 | [`memory`](memory/README.md) | `.caddie/seen.jsonl`, the last-search cache, `answers.yml` | §12.5 |
 | [`document`](document/README.md) | `Verify`, `Keywords`, `Render` (Quarto) + verified hashes | §6.2–6.3 |
 | [`salary`](salary/README.md) | Load official pay scales, look up a grade and duty station | §12.11 |
 | [`setup`](setup/README.md) | First run: setup questions, `preferences.yml`/`answers.yml` writing and checks | §12.5, §12.7 |
+| [`outcome`](outcome/README.md) | `.caddie/outcomes.jsonl`: order rules, archive on `applied`, counts (ADR 0035) | §6.5, §12.10 |
 | [`fit`](fit/README.md) | Requirement table checked against `history/`, selection bands (ADR 0035) | §12.10 |
 
 ## Dependency direction
@@ -27,7 +28,8 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 `doctor` may use every package it checks. `source` uses only `config`,
 returns plain structs and never touches the filesystem layout; `memory`
 stores `source.Job` values in its search cache. `setup` uses `config` and
-`memory`; `fit` uses only `profile`; `salary` uses no other package.
+`memory`; `fit` uses only `profile`; `salary` uses no other package;
+`outcome` uses `workspace`, `document`, `fit` and `memory`.
 No cycles; no package imports `cmd`.
 
 ## Conventions

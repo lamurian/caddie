@@ -78,7 +78,7 @@ func realRender(t *testing.T, tools realTools, kind Kind, body []byte) (RenderRe
 	}
 	in := RenderInput{
 		Kind: kind, Source: src, StateDir: state,
-		HandoffDir: filepath.Join(ws, "handoff"), Template: tpl,
+		Template: tpl,
 		Identity: fixtureProfile(t).Identity, Contact: fixtureContact(t),
 		Position: realPosition, Company: realCompany,
 	}
@@ -142,11 +142,8 @@ func checkRealGolden(t *testing.T, tools realTools, kind Kind, body []byte, gold
 	res, ws, text := realRender(t, tools, kind, body)
 	t.Logf("rendered %s in %s", filepath.Base(res.PDF), time.Since(start).Round(time.Millisecond))
 	name := PDFName(fixtureProfile(t).Identity.Name, kind, realPosition, realCompany)
-	if filepath.Base(res.PDF) != name || filepath.Base(res.Handoff) != name {
-		t.Errorf("result %+v, want both named %s", res, name)
-	}
-	if pdf, handoff := readFixture(t, res.PDF), readFixture(t, res.Handoff); string(pdf) != string(handoff) {
-		t.Error("handoff copy differs from the PDF")
+	if filepath.Base(res.PDF) != name {
+		t.Errorf("result %+v, want it named %s", res, name)
 	}
 	checkGolden(t, filepath.Join("..", "..", "testdata", "golden", golden), []byte(text))
 	for _, s := range []string{contact.Email, contact.Phone} {

@@ -18,8 +18,8 @@ const minimalPrefs = "apply: {follow_up_days: 14}\n"
 func newWorkspace(t *testing.T, prefs string, history map[string]string) string {
 	t.Helper()
 	root := t.TempDir()
-	for _, d := range []string{"postings", "applied", "manual", "resumes", "cover-letters", "emails",
-		"reviews", "history", "handoff"} {
+	for _, d := range []string{"postings", "applied", "resumes", "cover-letters", "emails",
+		"reviews", "history"} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -122,13 +122,13 @@ func TestMalformedHistoryFails(t *testing.T) {
 
 func TestMissingDirsAndPreferences(t *testing.T) {
 	root := newWorkspace(t, minimalPrefs, nil)
-	for _, p := range []string{"handoff", "preferences.yml"} {
+	for _, p := range []string{"reviews", "preferences.yml"} {
 		if err := os.Remove(filepath.Join(root, p)); err != nil {
 			t.Fatal(err)
 		}
 	}
 	r := run(root, true)
-	if r.OK || !strings.Contains(status(r, "workspace").Message, "handoff") {
+	if r.OK || !strings.Contains(status(r, "workspace").Message, "reviews") {
 		t.Errorf("workspace: %+v", status(r, "workspace"))
 	}
 	if c := status(r, "preferences"); c.Status != StatusFail || !strings.Contains(c.Message, "preferences.example.yml") {

@@ -61,10 +61,11 @@ Start your agent in this directory; it loads the skill in
 | "find jobs" | Ranked top N with match reasoning; reply e.g. "keep 1, 4, 7" to save them to `postings/<slug>.md` |
 | "tailor &lt;slug&gt;" | Resume draft, checked by `caddie verify` and `caddie keywords`; iterate, then approve to render the PDF |
 | "cover letter &lt;slug&gt;" | At most five questions (only unanswered ones), a verified draft, then the PDF |
-| "follow-ups" | Morning check: overdue replies, open manual checklists, near deadlines |
+| "I applied", "I got an interview" | Logged with `caddie outcome add`; applying archives the posting and its documents |
+| "follow-ups" | Morning check: overdue replies, near deadlines |
 
-Caddie never applies for you. After you have applied, `caddie move <slug>
-applied` archives the posting. A scheduled search never applies:
+Caddie never applies for you. After you have applied, `caddie outcome add
+<slug> applied` archives the posting. A scheduled search never applies:
 
 ```bash
 paseo run --provider pi "find jobs, save the top 5 to postings/ without asking, then stop"
@@ -75,8 +76,8 @@ Bain and McKinsey are discovery-only (read their sites yourself; saving a
 job URL still works); you apply on any portal yourself
 ([`portals/`](portals/README.md)).
 
-**Files:** `postings/` (saved), `resumes/`, `cover-letters/` (drafts, PDFs;
-copies in `handoff/`), `applied/` (submitted), `manual/` (checklists).
+**Files:** `postings/` (saved), `resumes/`, `cover-letters/` (drafts, PDFs),
+`applied/` (submitted), `manual/` (old checklists, read-only).
 
 ## The CLI directly
 

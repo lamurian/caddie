@@ -1,23 +1,21 @@
 # manual/
 
-Postings you finish **by hand**, archived with `caddie move <slug> manual`.
-Caddie never fills in a form and routes nothing here by itself
-([ADR 0033](../docs/adr/0033-navigator-scope.md)); `caddie follow-ups` still
-reads the files an earlier version put here.
+**Read-only.** Postings an earlier version of Caddie archived to be finished
+by hand. Nothing new is routed here
+([ADR 0033](../docs/adr/0033-navigator-scope.md)), and a workspace does not
+need this directory.
 
 ## What a file holds
 
-The posting `<slug>.md` (with `status: manual` and `manual_reason`), moved
-together with its resume and cover letter. The posting may hold a
-`## Manual steps` section of `- [ ]` items: what is left to do, as a
-checklist.
+The posting `<slug>.md` (with `status: manual` and `manual_reason`), beside
+its resume and cover letter in `<slug>/`. The posting may hold a
+`## Manual steps` section of `- [ ]` items: what was left to do.
 
-## Lifecycle
+## What still reads it
 
-1. `caddie posting steps <slug> "<step>"` writes the checklist, then
-   `caddie move <slug> manual --reason "<one line>"` archives the posting.
-2. The user applies on the portal and ticks the items.
-3. `caddie follow-ups` lists entries with unticked items or a near deadline.
+- `caddie follow-ups` lists entries with unticked items or a near deadline.
+- `caddie outcome add <slug> applied` logs that you applied; the files stay
+  here. Once the last outcome ends the process, `follow-ups` skips the entry.
 
 ## Contributing
 

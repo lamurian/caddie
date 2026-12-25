@@ -7,7 +7,7 @@ Loads Caddie's settings ([PRD §12.7–12.8](../../PROPOSAL.md)).
   env var > `.env` > built-in defaults; an empty value falls back to the
   default. Defaults equal `.env.example` (a test checks this). A malformed
   line is an error naming the file and line; an unknown key is an error too,
-  except the removed browser settings of v2, which are ignored.
+  except the removed v2 settings (browser, handoff), which are ignored.
 - **`preferences.yml`** (`preferences.go`, `navigator.go`):
   `LoadPreferences` parses it strictly (typos are errors; negative amounts
   and day counts too). Removed keys (`ranking`, `apply.require_gate`) are

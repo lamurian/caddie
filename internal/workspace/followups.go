@@ -23,7 +23,8 @@ type FollowUpReport struct {
 }
 
 // FollowUpDue is an applied/ posting whose follow_up_after has been reached.
-// DaysOverdue is 0 on the follow_up_after day itself.
+// DaysOverdue is 0 on the follow_up_after day itself. Suggest is the command
+// that records what happened.
 type FollowUpDue struct {
 	Slug          string `json:"slug"`
 	Title         string `json:"title"`
@@ -32,6 +33,7 @@ type FollowUpDue struct {
 	AppliedAt     string `json:"applied_at"`
 	FollowUpAfter string `json:"follow_up_after"`
 	DaysOverdue   int    `json:"days_overdue"`
+	Suggest       string `json:"suggest"`
 }
 
 // OpenChecklist is a manual/ posting with unticked `- [ ]` items in its
@@ -62,10 +64,11 @@ type DeadlineWarning struct {
 
 // FollowUps scans applied/, manual/ and postings/ for what needs attention
 // on the calendar day of today (its own location; the clock is injected).
-// Missing directories count as empty. A malformed posting or an
+// Archived postings (applied/, manual/) whose slug is in closed have ended
+// and are left out. Missing directories count as empty. A malformed posting or an
 // unparseable date wraps ErrBadPosting and names the file; a negative
 // warnDays wraps config.ErrConfig.
-func FollowUps(l Layout, warnDays int, today time.Time) (FollowUpReport, error) {
+func FollowUps(l Layout, warnDays int, today time.Time, closed map[string]bool) (FollowUpReport, error) {
 	if warnDays < 0 {
 		return FollowUpReport{}, fmt.Errorf("%w: apply.deadline_warning_days %d is negative",
 			config.ErrConfig, warnDays)
@@ -81,6 +84,9 @@ func FollowUps(l Layout, warnDays int, today time.Time) (FollowUpReport, error) 
 			return FollowUpReport{}, err
 		}
 		for _, f := range files {
+			if dir != DirPostings && closed[f.slug()] {
+				continue
+			}
 			if err := r.add(dir, f, day, warnDays); err != nil {
 				return FollowUpReport{}, err
 			}
@@ -111,7 +117,8 @@ func (r *FollowUpReport) addFollowUp(f postingFile, day time.Time) error {
 	}
 	r.FollowUps = append(r.FollowUps, FollowUpDue{Slug: p.Slug, Title: p.Title,
 		Company: p.Company, Posting: f.rel, AppliedAt: p.AppliedAt,
-		FollowUpAfter: p.FollowUpAfter, DaysOverdue: daysBetween(due, day)})
+		FollowUpAfter: p.FollowUpAfter, DaysOverdue: daysBetween(due, day),
+		Suggest: "caddie outcome add " + f.slug() + " <stage>"})
 	return nil
 }
 
