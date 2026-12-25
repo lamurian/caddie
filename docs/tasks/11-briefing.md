@@ -42,7 +42,7 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
       comes from a secondary site.
 
 ### 11.7 Adverts and survey
-- [ ] Clients for Adzuna's histogram and Eurostat's earnings survey return
+- [x] Clients for Adzuna's histogram and Eurostat's earnings survey return
       samples or statistics with source, date and basis; fixtures, no network.
 
 ### 11.8 `caddie salary`

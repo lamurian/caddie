@@ -44,7 +44,7 @@ type adzunaResponse struct {
 		Created string  `json:"created"`
 		Min     float64 `json:"salary_min"`
 		Max     float64 `json:"salary_max"`
-		Guess   string  `json:"salary_is_predicted"`
+		Guess   any     `json:"salary_is_predicted"` // 0, 1, "0" or "1"
 	} `json:"results"`
 }
 
@@ -88,7 +88,7 @@ func (a *adzuna) jobs(country string, resp adzunaResponse) []Job {
 			Deadline: Deadline(r.Desc), Posted: Date(r.Created), Summary: summarise(r.Desc),
 		}
 		// Adzuna estimates salaries it was not given; only stated ones count.
-		if r.Guess != "1" && r.Min > 0 {
+		if fmt.Sprint(r.Guess) != "1" && r.Min > 0 {
 			j.SalaryMin, j.SalaryMax = int(r.Min), int(r.Max)
 			j.SalaryCurrency, j.SalaryPeriod = adzunaCurrency[strings.ToLower(country)], "year"
 		}

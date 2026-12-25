@@ -8,6 +8,9 @@ Official pay scales as tracked data, one `<scale>.yml` each, read by
 |------|-------|
 | `un-common-system.yml` | UN Professional and higher categories, P-1 to D-2, net and gross; entry step; place aliases |
 | `un-post-adjustment.yml` | Post adjustment multiplier of every duty station (a table, not a scale) |
+| `world-bank-group.yml` | World Bank Group, Washington DC, GA to GK, FY27, net USD |
+| `asian-development-bank.yml` | ADB international staff, net USD, 2026 |
+| `asian-development-bank-hq-local.yml` | ADB headquarters local staff, gross PHP, 2026 |
 
 ## Format
 
@@ -44,3 +47,11 @@ Unknown keys are refused.
    the newest consolidated circular and its XML. Use `originalcount` without
    footnote marks as the station name, and check every row against the PDF.
 3. Change the URLs, dates and circular number, then run `mise run check`.
+
+## Finding the next World Bank and ADB editions
+
+- World Bank: a new fiscal year starts on 1 July. Search
+  <https://thedocs.worldbank.org> for "World Bank Group Salary Scale" and the
+  fiscal year (FY28 next); the file's `source` is the FY27 one.
+- ADB (both files): new structures are planned from 2027-01-01; look on
+  <https://www.adb.org/work-with-us/careers/what-we-offer>.
