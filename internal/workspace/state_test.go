@@ -5,14 +5,13 @@ import (
 	"testing"
 )
 
-// legal is the complete set of legal transitions from ADR 0011.
+// legal is the complete set of legal transitions (ADR 0011, 0033, 0035).
 var legal = map[[2]Status]bool{
 	{StatusSaved, StatusTailored}:    true,
 	{StatusTailored, StatusRendered}: true,
 	{StatusRendered, StatusApplied}:  true,
-	{StatusSaved, StatusManual}:      true,
-	{StatusTailored, StatusManual}:   true,
-	{StatusRendered, StatusManual}:   true,
+	{StatusSaved, StatusApplied}:     true,
+	{StatusTailored, StatusApplied}:  true,
 }
 
 func TestEveryLegalTransition(t *testing.T) {
@@ -36,9 +35,9 @@ func TestAllOtherTransitionsAreIllegal(t *testing.T) {
 	}
 }
 
-func TestIllegalSkipToApplied(t *testing.T) {
-	err := Transition(StatusSaved, StatusApplied)
-	if !errors.Is(err, ErrIllegalTransition) || err.Error() != "illegal status transition: saved → applied" {
+func TestIllegalTransitionMessage(t *testing.T) {
+	err := Transition(StatusSaved, StatusManual)
+	if !errors.Is(err, ErrIllegalTransition) || err.Error() != "illegal status transition: saved → manual" {
 		t.Errorf("got %v", err)
 	}
 }

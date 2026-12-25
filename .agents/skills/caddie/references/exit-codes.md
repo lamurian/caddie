@@ -51,9 +51,6 @@ invalid `.env`; those are left out below unless something else causes them.
 - `caddie finding add|show`: 2 a bad argument or field; 3 a `portals/*.yml`
   is invalid; 4 the findings file is malformed; 7 (`add`) the quote is not
   on the page, or the source is a private address or a `no_fetch` site.
-- `caddie posting steps <slug> "<step>"…`: 2 no step, an empty step or
-  a bad slug; 4 the posting is malformed; 5 no posting in `postings/` or
-  `manual/`; 6 the posting is already in `applied/`.
 - `caddie answers add|show|list`: 2 bad `--key`, `--scope` or slug; 4
   `answers.yml` (file and line given) or the `--for` posting is
   malformed; 5 `--for` names no posting in `postings/`, `manual/` or
@@ -67,13 +64,15 @@ invalid `.env`; those are left out below unless something else causes them.
   malformed; 5 no draft or no posting; 6 the posting is in `applied/` or
   `manual/`, or its status is past `rendered`; 7 the draft is unverified
   or changed since `caddie verify`: verify again; 8 quarto failed.
-- `caddie move <slug> applied|manual`: 2 bad target, `manual` without a
-  one-line `--reason`, or `--reason` with `applied`; 3 `preferences.yml`
-  invalid; 4 the posting or `history/` is malformed; 5 no posting
-  anywhere; 6 `applied` from a status other than `rendered`, the posting
-  already archived, or `<dest>/<slug>` exists: tell the user, never
-  delete anything; 9 after the JSON: moved, but `handoff/` was not
-  cleared: do not move again, tell the user.
+- `caddie outcome add <slug> <stage>`: 2 unknown stage, a bad or future
+  `--on`, or a note of several lines; 3 `preferences.yml` invalid; 4 the
+  posting, `history/` or the fit result is malformed; 5 no posting
+  anywhere; 6 `applied` twice, a later stage before `applied`, anything
+  after `accepted`, `rejected` or `withdrawn`, or `applied/<slug>`
+  exists: tell the user, never delete anything.
+- `caddie outcome list [<slug>]`: 5 an unknown slug; a bad
+  `outcomes.jsonl` line is a `problems` entry. `caddie outcome stats`:
+  nothing else.
 - `caddie follow-ups`: 3 `preferences.yml` invalid (a negative
   `apply.deadline_warning_days`); 4 a posting in `applied/`, `manual/` or
   `postings/` is malformed or has a date that is not `YYYY-MM-DD` (file

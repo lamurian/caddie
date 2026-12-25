@@ -42,7 +42,7 @@ var commands = map[string]command{
 	"keywords":   cmdKeywords,
 	"fit":        cmdFit,
 	"render":     cmdRender,
-	"move":       cmdMove,
+	"outcome":    cmdOutcome,
 	"follow-ups": cmdFollowUps,
 	"doctor":     cmdDoctor,
 	"init":       cmdInit,
@@ -64,7 +64,6 @@ Commands:
   seen list [--rejected]              JSON of seen.jsonl, one entry per job
   posting save <url> [--force]        fetch a posting into postings/<slug>.md
   posting check <slug>                re-check whether a saved posting is open
-  posting steps <slug> "<step>"…      add steps to a posting's manual checklist
   finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"
                                       store an employer fact if its quote is on the page
   finding show <company>              JSON findings, missing kinds, research pages
@@ -78,9 +77,11 @@ Commands:
                                       keyword coverage of a draft against a posting
   fit <slug> --table <file|->         check evidence in history/, compute the bands
   render resume|cover-letter <slug> [--json]
-                                      verified draft to PDF, copied to handoff/
-  move <slug> applied|manual [--reason "<one line>"]
-                                      archive a posting and its documents (JSON)
+                                      verified draft to PDF
+  outcome add <slug> <stage> [--on <date>] [--note "…"]
+                                      log applied|test|interview|offer|accepted|
+                                      rejected|withdrawn|no_reply; applied archives
+  outcome list [<slug>] | stats       JSON of the logged outcomes, or their counts
   follow-ups [--json]                 follow-ups due, open manual steps, deadlines
   doctor [--json]                     check configuration, workspace and history
   help                                show this help

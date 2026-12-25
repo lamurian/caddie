@@ -119,7 +119,7 @@ func TestRenderResume(t *testing.T) {
 	before := body()
 	q := &fakeQuarto{}
 	r := runQuarto(t, vars, nil, q, "render", "resume", acmeSlug)
-	want := "rendered resumes/" + resumePDF + "\nhandoff handoff/" + resumePDF + "\nstatus rendered\n"
+	want := "resumes/" + resumePDF + "\n"
 	if r.code != exitOK || r.stdout != want || r.stderr != "" {
 		t.Fatalf("exit %d: %q %q", r.code, r.stdout, r.stderr)
 	}
@@ -130,10 +130,9 @@ func TestRenderResume(t *testing.T) {
 	if !strings.Contains(q.json, "mira@example.org") || !strings.Contains(q.json, `"Senior Data Scientist"`) {
 		t.Errorf("_caddie.json %s", q.json)
 	}
-	for _, p := range []string{"resumes/" + resumePDF, "handoff/" + resumePDF} {
-		if data, err := os.ReadFile(filepath.Join(root, p)); err != nil || string(data) != "%PDF-fake" {
-			t.Errorf("%s: %q, %v", p, data, err)
-		}
+	p := filepath.Join(root, "resumes", resumePDF)
+	if data, err := os.ReadFile(p); err != nil || string(data) != "%PDF-fake" {
+		t.Errorf("%s: %q, %v", p, data, err)
 	}
 	if s := postingStatus(t, root); s != "rendered" {
 		t.Errorf("status %q", s)
@@ -160,7 +159,7 @@ func TestRenderCoverLetterAfterResume(t *testing.T) {
 		t.Fatalf("exit %d: %v: %s%s", r.code, err, r.stdout, r.stderr)
 	}
 	want := map[string]string{"kind": "cover-letter", "slug": acmeSlug, "status": "rendered",
-		"pdf": "cover-letters/" + letterPDF, "handoff": "handoff/" + letterPDF}
+		"pdf": "cover-letters/" + letterPDF}
 	if len(out) != len(want) {
 		t.Errorf("--json %v, want %v", out, want)
 	}
@@ -263,8 +262,8 @@ func TestRenderQuartoFailure(t *testing.T) {
 	if s := postingStatus(t, root); s != "saved" {
 		t.Errorf("status %q", s)
 	}
-	if _, err := os.Stat(filepath.Join(root, "handoff", resumePDF)); err == nil {
-		t.Error("handoff copy after a failed render")
+	if _, err := os.Stat(filepath.Join(root, "resumes", resumePDF)); err == nil {
+		t.Error("PDF left after a failed render")
 	}
 }
 

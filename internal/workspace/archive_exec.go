@@ -10,7 +10,7 @@ import (
 	"syscall"
 )
 
-// Filesystem operations Move goes through; tests swap them to inject
+// Filesystem operations Archive goes through; tests swap them to inject
 // failures. rename is used for every artefact move and its undo.
 var (
 	rename       = os.Rename
@@ -24,11 +24,22 @@ const (
 	stepDir  stepKind = iota // created directory; undo removes it (if empty)
 	stepMove                 // moved file; undo moves it back
 	stepFile                 // created file; undo removes it
+	stepGone                 // removed file; undo writes it back
 )
 
 type step struct {
 	kind     stepKind
 	from, to string
+	content  []byte      // stepGone only
+	mode     os.FileMode // stepGone only
+}
+
+// postingMove is the posting's own relocation: dst gets the new content
+// and src, whose bytes are old, is removed.
+type postingMove struct {
+	src, dst string
+	old, new []byte
+	mode     os.FileMode
 }
 
 func (s step) String() string {
@@ -37,6 +48,8 @@ func (s step) String() string {
 		return "create " + s.to
 	case stepMove:
 		return "move " + s.from + " → " + s.to
+	case stepGone:
+		return "remove " + s.to
 	default:
 		return "write " + s.to
 	}
@@ -48,10 +61,10 @@ type journal struct {
 	dirs map[string]bool
 }
 
-// execute runs the plan: create <dest>/<slug>/, move the artefacts, write
-// the new posting last, then remove the source posting. Any failure undoes
-// what was done.
-func execute(plan movePlan, src, post string, content []byte, mode os.FileMode) error {
+// execute runs the plan: create applied/<slug>/, move the artefacts, write
+// the new posting, remove the source posting, then commit. Any failure
+// undoes what was done.
+func execute(plan movePlan, post postingMove, commit func() error) error {
 	j := &journal{dirs: map[string]bool{}}
 	if err := j.mkdir(plan.dir); err != nil {
 		return j.fail("create "+plan.dir, err)
@@ -63,14 +76,21 @@ func execute(plan movePlan, src, post string, content []byte, mode os.FileMode) 
 		if err := moveFile(m.from, m.to); err != nil {
 			return j.fail("move "+m.from, err)
 		}
-		j.done = append(j.done, step{stepMove, m.from, m.to})
+		j.done = append(j.done, step{kind: stepMove, from: m.from, to: m.to})
 	}
-	if err := writePosting(post, content, mode); err != nil {
-		return j.fail("write "+post, err)
+	if err := writePosting(post.dst, post.new, post.mode); err != nil {
+		return j.fail("write "+post.dst, err)
 	}
-	j.done = append(j.done, step{kind: stepFile, to: post})
-	if err := removeFile(src); err != nil {
-		return j.fail("remove "+src, err)
+	j.done = append(j.done, step{kind: stepFile, to: post.dst})
+	if err := removeFile(post.src); err != nil {
+		return j.fail("remove "+post.src, err)
+	}
+	j.done = append(j.done, step{kind: stepGone, to: post.src, content: post.old, mode: post.mode})
+	if commit == nil {
+		return nil
+	}
+	if err := commit(); err != nil {
+		return j.fail("commit", err)
 	}
 	return nil
 }
@@ -90,7 +110,7 @@ func (j *journal) mkdir(dir string) error {
 // fail undoes every recorded step in reverse and returns the original
 // error, joined with one naming each step that could not be undone.
 func (j *journal) fail(what string, cause error) error {
-	err := fmt.Errorf("move: %s: %w", what, cause)
+	err := fmt.Errorf("archive: %s: %w", what, cause)
 	var stuck []string
 	for i := len(j.done) - 1; i >= 0; i-- {
 		s := j.done[i]
@@ -108,6 +128,8 @@ func undo(s step) error {
 	switch s.kind {
 	case stepMove:
 		return moveFile(s.to, s.from)
+	case stepGone:
+		return writeNew(s.to, s.content, s.mode)
 	default:
 		return os.Remove(s.to)
 	}

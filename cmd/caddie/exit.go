@@ -9,6 +9,7 @@ import (
 	"github.com/lamurian/caddie/internal/finding"
 	"github.com/lamurian/caddie/internal/fit"
 	"github.com/lamurian/caddie/internal/memory"
+	"github.com/lamurian/caddie/internal/outcome"
 	"github.com/lamurian/caddie/internal/posting"
 	"github.com/lamurian/caddie/internal/profile"
 	"github.com/lamurian/caddie/internal/setup"
@@ -58,14 +59,15 @@ var exitCodes = []struct {
 	{finding.ErrMalformed, exitMalformed},
 	{memory.ErrMalformedAnswers, exitMalformed},
 	{fit.ErrMalformed, exitMalformed},
-	{workspace.ErrBadMove, exitUsage},
-	{posting.ErrNoSteps, exitUsage},
-	{posting.ErrEmptyStep, exitUsage},
+	{workspace.ErrBadArchive, exitUsage},
+	{outcome.ErrInvalid, exitUsage},
 	{workspace.ErrIllegalTransition, exitIllegalState},
 	{workspace.ErrDestExists, exitIllegalState},
+	{outcome.ErrState, exitIllegalState},
 	{posting.ErrNoPosting, exitNotFound},
 	{errNotFound, exitNotFound},
 	{fit.ErrNotFound, exitNotFound},
+	{outcome.ErrNotFound, exitNotFound},
 	{document.ErrNotVerified, exitRefused},
 	{posting.ErrClosed, exitRefused},
 	{finding.ErrQuoteAbsent, exitRefused},

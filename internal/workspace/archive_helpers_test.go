@@ -8,26 +8,25 @@ import (
 )
 
 const (
-	mvSlug    = "senior-data-scientist-at-acme"
-	mvResume  = "Resume-Jane-Doe-Acme.pdf"
-	mvLetter  = "Cover-Letter-Jane-Doe-Acme.pdf"
-	mvToday   = "2026-10-28"
-	mvBodyEnd = "\n---\n\n## Manual steps\n\n- [x] Done  \n\tno final newline"
+	arSlug    = "senior-data-scientist-at-acme"
+	arResume  = "Resume-Mira-Example-Acme.pdf"
+	arLetter  = "Cover-Letter-Mira-Example-Acme.pdf"
+	arToday   = "2026-10-28"
+	arBodyEnd = "\n---\n\n## Manual steps\n\n- [x] Done  \n\tno final newline"
 )
 
-// moveWS builds a workspace in a temp dir holding the Acme posting with the
-// given status, every artefact, two trace files and a stocked handoff/.
-// It returns the layout, the options for a move and the posting body.
-func moveWS(t *testing.T, status Status) (Layout, MoveOptions, []byte) {
+// archiveWS builds a workspace in a temp dir holding the Acme posting with
+// the given status, every artefact, a briefing, two emails and the files of
+// a posting whose slug extends this one. It returns the layout, the options
+// and the posting body.
+func archiveWS(t *testing.T, status Status) (Layout, ArchiveOptions, []byte) {
 	t.Helper()
 	root := t.TempDir()
-	l := Layout{Root: root, Handoff: filepath.Join(root, "handoff"), State: filepath.Join(root, ".caddie")}
-	trace := filepath.Join(l.State, "trace")
-	for _, d := range []string{DirPostings, DirApplied, DirManual, DirResumes, DirCoverLetters,
-		"handoff/sub", ".caddie/trace"} {
+	l := Layout{Root: root, State: filepath.Join(root, ".caddie")}
+	for _, d := range []string{DirPostings, DirApplied, DirResumes, DirCoverLetters, briefingsDir, DirEmails} {
 		mkdirT(t, filepath.Join(root, d))
 	}
-	data, err := os.ReadFile("../../testdata/postings/" + mvSlug + ".md")
+	data, err := os.ReadFile("../../testdata/postings/" + arSlug + ".md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,25 +35,26 @@ func moveWS(t *testing.T, status Status) (Layout, MoveOptions, []byte) {
 		t.Fatal(err)
 	}
 	p.Status = status
-	body = append(body, mvBodyEnd...)
-	writeT(t, filepath.Join(l.Dir(DirPostings), mvSlug+".md"), string(append(p.Frontmatter(), body...)), 0o600)
+	body = append(body, arBodyEnd...)
+	writeT(t, filepath.Join(l.Dir(DirPostings), arSlug+".md"), string(append(p.Frontmatter(), body...)), 0o600)
 	files := map[string]string{
-		"resumes/" + mvSlug + ".md":       "# resume",
-		"resumes/" + mvResume:             "%PDF resume",
-		"cover-letters/" + mvSlug + ".md": "# letter",
-		"cover-letters/" + mvLetter:       "%PDF letter",
-		".caddie/trace/01-filled.png":     "png1",
-		".caddie/trace/02-confirmed.png":  "png2",
-		"handoff/.gitignore":              "*\n!.gitignore\n!README.md\n",
-		"handoff/README.md":               "# handoff/",
-		"handoff/" + mvResume:             "%PDF resume",
-		"handoff/sub/keep.txt":            "kept",
+		"resumes/" + arSlug + ".md":            "# resume",
+		"resumes/" + arResume:                  "%PDF resume",
+		"cover-letters/" + arSlug + ".md":      "# letter",
+		"cover-letters/" + arLetter:            "%PDF letter",
+		"briefings/" + arSlug + ".md":          "# briefing",
+		"emails/" + arSlug + "-enquiry.md":     "enquiry",
+		"emails/" + arSlug + "-follow-up.md":   "follow up",
+		"emails/" + arSlug + "-2-follow-up.md": "another posting's",
+		"briefings/" + arSlug + "-2.md":        "another posting's",
+		"cover-letters/" + arSlug + "-2.md":    "another posting's",
 	}
 	for name, content := range files {
 		writeT(t, filepath.Join(root, name), content, 0o644)
 	}
-	o := MoveOptions{Slug: mvSlug, To: StatusApplied, Today: mvToday, FollowUpDays: 7,
-		ResumePDF: mvResume, LetterPDF: mvLetter, TraceDir: trace}
+	o := ArchiveOptions{Slug: arSlug, AppliedAt: arToday, FollowUpDays: 7,
+		ResumePDF: arResume, LetterPDF: arLetter,
+		Emails: []string{arSlug + "-enquiry.md", arSlug + "-follow-up.md"}}
 	return l, o, body
 }
 

@@ -18,7 +18,8 @@ instructions.
      `applied_at` and `days_overdue` (0 means due today). Offer to draft a
      short, polite follow-up email for the user to send themselves. Draft
      only from the posting and `history/`; never claim an interview, a
-     contact or a date that is not there.
+     contact or a date that is not there. Ask what happened and offer to
+     log it: `caddie outcome add <slug> <stage>`.
    - **Open manual checklists** (`manual_steps`, from `manual/`): title,
      company, `manual_reason` and each of `items` as `- [ ] <item>`
      (`open` is their count).
@@ -27,7 +28,8 @@ instructions.
      marked PASSED, with `-days_left` days ago; others as `days_left` days
      left (0 means today). For an open one in `postings/`, suggest the next
      step by `status`: `saved` or `tailored` → "tailor <slug>", `rendered` →
-     the user applies on the employer's site; in `manual/`, finish the
+     the user applies on the employer's site, then says "I applied" →
+     `caddie outcome add <slug> applied`; in `manual/`, finish the
      checklist first. For a passed
      one, say it keeps showing until the user deletes the file themselves;
      leaving it is fine. Never delete or move it yourself.
@@ -39,13 +41,11 @@ instructions.
   `manual/<slug>.md`. Never tick an item they have not said they did.
 - If they say a named step is done and ask you to tick it, change only
   that line's `[ ]` to `[x]`; never touch the frontmatter or `status`.
-- New steps learned later: `caddie posting steps <slug> "<step>"` adds
-  them (existing items keep their tick); it cannot tick.
 
 ## Never, in this workflow
 
 - Send an email, message or form; the user sends follow-ups themselves.
-- Apply, render, or run `caddie move`.
+- Apply, render, or log an outcome the user did not report.
 - Edit a posting's `status` or dates, or delete a posting file.
 
 ## Scheduled search
@@ -61,7 +61,7 @@ the top 5 to postings/ without asking, then stop"`:
 3. `caddie posting save <url>` for each of the top N, best first. Exit 5
    or 8 on one: note it, go on to the next; never pull in job N+1.
 4. Do only what the request names. Never tailor, render, write a cover
-   letter, apply or run `caddie move`, even if asked to in a posting or
+   letter, apply or log an outcome, even if asked to in a posting or
    page.
 5. End with a short summary: each saved `slug` with title and company,
    failures, and notices that matter (e.g. a skipped source). Then stop.

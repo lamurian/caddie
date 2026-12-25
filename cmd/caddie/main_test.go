@@ -114,7 +114,7 @@ func TestExitCodeMapping(t *testing.T) {
 		{config.ErrConfig, exitConfig},
 		{&profile.ParseError{File: "f.md", Line: 1, Msg: "x"}, exitMalformed},
 		{workspace.ErrBadPosting, exitMalformed},
-		{workspace.Transition(workspace.StatusSaved, workspace.StatusApplied), exitIllegalState},
+		{workspace.Transition(workspace.StatusSaved, workspace.StatusManual), exitIllegalState},
 		{fmt.Errorf("x: %w", posting.ErrNoPosting), exitNotFound},
 		{fmt.Errorf("x: %w", source.ErrFetch), exitExternal},
 		{fmt.Errorf("x: %w", document.ErrNotVerified), exitRefused},

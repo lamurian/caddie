@@ -26,8 +26,7 @@ user applies.
 | `preferences.yml`, `answers.yml` | Preferences and `apply` rules; stored interview and form answers (both private) |
 | `postings/` | Saved postings `<slug>.md` with YAML frontmatter |
 | `resumes/`, `cover-letters/` | Tailored Markdown drafts and rendered PDFs |
-| `handoff/` | Copies of the current PDFs |
-| `applied/`, `manual/` | Submitted postings, and postings routed to a manual checklist |
+| `applied/`, `manual/` | Submitted postings; `manual/` holds old ones, read-only |
 | `reviews/` | User-maintained `reviews/<company>.md` |
 | `.caddie/` | Caddie's own memory (`seen.jsonl`, `verified/`) |
 
@@ -51,11 +50,11 @@ Never edit `.caddie/`, `.env` or a posting's `status` by hand.
 - `caddie answers show [--for <slug>] [--form]`, `caddie answers list` (JSON),
   `caddie answers add --key k --scope global|company:<x>|posting:<slug> "<text>"`.
 - `caddie verify <doc.md>`: exit 1 lists untraced claims; `caddie keywords <posting.md> <doc.md>`: advisory.
-- `caddie render resume|cover-letter <slug>`: PDF + `handoff/` copy; exit 7: re-run `caddie verify`.
-- `caddie posting steps <slug> "<step>"…`: manual checklist;
-  `caddie move <slug> applied|manual [--reason "<one line>"]`: archive (JSON),
-  `applied` only once the user says they have applied.
-- `caddie follow-ups [--json]`: overdue replies, open checklists, near deadlines.
+- `caddie render resume|cover-letter <slug>`: PDF; exit 7: re-run `caddie verify`.
+- `caddie outcome add <slug> <stage> [--on <date>] [--note "…"]`: log what
+  happened; `applied` also archives, only once the user says "I applied".
+  `caddie outcome list [<slug>]`, `caddie outcome stats` (JSON).
+- `caddie follow-ups [--json]`: overdue replies, old checklists, near deadlines.
 
 ## Workflows
 

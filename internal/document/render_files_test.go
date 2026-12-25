@@ -80,9 +80,9 @@ func TestRenderContactStaysInTempDir(t *testing.T) {
 	}
 }
 
-// assertContactOnlyInPDFs checks that the workspace holds exactly two PDFs
-// (next to the draft and in handoff/) and that no other file holds the
-// e-mail address or the phone number.
+// assertContactOnlyInPDFs checks that the workspace holds exactly one PDF,
+// next to the draft, and that no other file holds the e-mail address or the
+// phone number.
 func assertContactOnlyInPDFs(t *testing.T, ws, email, phone string) {
 	t.Helper()
 	pdfs := 0
@@ -95,8 +95,8 @@ func assertContactOnlyInPDFs(t *testing.T, ws, email, phone string) {
 			t.Errorf("contact leaked into %s", rel)
 		}
 	}
-	if pdfs != 2 {
-		t.Errorf("found %d PDFs, want 2 (source dir and handoff)", pdfs)
+	if pdfs != 1 {
+		t.Errorf("found %d PDFs, want 1 (next to the draft)", pdfs)
 	}
 }
 

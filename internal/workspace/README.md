@@ -12,19 +12,20 @@ The workspace's shape and the posting lifecycle
 | `frontmatter.go` | `Posting.Frontmatter`: writes it back in PRD §12.3 order, unset values empty; `SetAvailability` rewrites only those lines |
 | `state.go` | `Status` and `Transition(from, to)`: the only legal status changes |
 | `advance.go` | `StatusPath` (the single steps from → to) and `AdvanceStatus`: rewrites a posting's `status` atomically, body byte for byte; same status → file untouched |
-| `move.go` | `Move`, `MoveOptions`, `MoveResult`, `ErrDestExists`, `ErrBadMove`: preconditions and frontmatter of `caddie move` ([ADR 0026](../../docs/adr/0026-move-archive-and-trace.md)) |
-| `move_plan.go` | Which artefacts exist and land in `<dest>/<slug>/`; `ClearHandoff` |
-| `move_exec.go` | The journal: renames (copy + remove across devices), posting written last, rollback in reverse |
-| `followups.go` | `FollowUps`, `FollowUpReport` and its entries: due follow-ups, open manual steps, near or past deadlines ([ADR 0027](../../docs/adr/0027-follow-ups.md)) |
+| `archive.go` | `Archive`, `ArchiveOptions`, `ArchiveResult`, `ErrDestExists`, `ErrBadArchive`: `postings/` → `applied/` ([ADR 0026](../../docs/adr/0026-move-archive-and-trace.md)) |
+| `archive_plan.go` | Which drafts, PDFs, briefing and emails exist and land in `applied/<slug>/` |
+| `archive_exec.go` | The journal: renames (copy + remove across devices), posting written after them, a final commit, rollback in reverse |
+| `followups.go` | `FollowUps`, `FollowUpReport` and its entries: due follow-ups, open v2 manual steps, near or past deadlines ([ADR 0027](../../docs/adr/0027-follow-ups.md)) |
 | `followups_scan.go` | Reads `<dir>/*.md` postings (missing dir = none) and the open `- [ ]` items of `## Manual steps` |
 
-`AdvanceStatus` changes only the frontmatter in place. `Move` relocates the
-posting to `<dest>/<slug>.md` and its artefacts to `<dest>/<slug>/`; every
-check runs first and a failure mid-move is undone. Afterwards it deletes
-the files in `handoff/` (not the tracked `.gitignore` and `README.md`, not subdirectories) and leaves
-the trace directory present but empty.
+`AdvanceStatus` changes only the frontmatter in place. `Archive` relocates
+the posting to `applied/<slug>.md`, its documents and briefing to
+`applied/<slug>/` and the emails named by the caller to
+`applied/<slug>/emails/`. Every check runs first; a failure mid-way, or of
+the caller's `Commit`, is undone. `manual/` is only read.
 
-`FollowUps` only reads; its clock is passed in, so tests fix the date.
+`FollowUps` only reads; its clock is passed in, so tests fix the date, as
+are the slugs whose application has ended.
 
 ## Contributing
 
@@ -32,6 +33,6 @@ the trace directory present but empty.
   `state_test.go`, which checks every legal pair and rejects all others.
 - Frontmatter fields follow PRD §12.3; add them to the fixture in
   `testdata/postings/` with the code.
-- Move tests swap the package vars `rename`, `writePosting` and
+- Archive tests swap the package vars `rename`, `writePosting` and
   `removeFile` to inject failures; they must not run in parallel.
 - Illegal transitions wrap a sentinel the CLI maps to exit code 6.

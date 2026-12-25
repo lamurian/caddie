@@ -16,8 +16,7 @@ in [`cmd/README.md`](../README.md) and
 | `search.go` | `caddie search [--source s] [--limit n] [--include-seen]`; workspace loading helpers |
 | `seen.go` | `caddie seen add <id…> --shown\|--rejected` and `caddie seen list [--rejected]` |
 | `posting.go` | `caddie posting save <url>`; `posting` subcommand dispatch |
-| `posting_steps.go` | `caddie posting steps <slug> "<step>"…`: the `## Manual steps` checklist |
-| `move.go` | `caddie move <slug> applied\|manual [--reason …]` over `workspace.Move` |
+| `outcome.go` | `caddie outcome add\|list\|stats` over `internal/outcome` |
 | `answers.go` | `caddie answers add\|show\|list` over `answers.yml`; finds a posting by slug |
 | `finding.go` | `caddie finding add\|show` over `internal/finding`; portal orgs resolve to portal names |
 | `verify.go` | `caddie verify <doc.md> [--json]`: traces claims of a draft or `emails/` email, records the verified hash; `readDoc` |

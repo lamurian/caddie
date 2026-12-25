@@ -91,9 +91,8 @@ func newRenderFixture(t *testing.T, verify bool) (in RenderInput, ws, tmp string
 	}
 	return RenderInput{
 		Kind: KindResume, Source: src,
-		StateDir:   filepath.Join(ws, ".caddie"),
-		HandoffDir: filepath.Join(ws, "handoff"),
-		Template:   filepath.Join(tpl, "resume.qmd"),
+		StateDir: filepath.Join(ws, ".caddie"),
+		Template: filepath.Join(tpl, "resume.qmd"),
 		Identity: profile.Identity{Name: "Mira Example-Halvorsen", Location: "Utrecht, NL",
 			Links: map[string]string{"orcid": "https://orcid.org/0000", "github": "https://github.com/example", "blog": ""}},
 		Contact:  config.Contact{Email: testEmail, Phone: testPhone},
@@ -101,14 +100,11 @@ func newRenderFixture(t *testing.T, verify bool) (in RenderInput, ws, tmp string
 	}, ws, tmp
 }
 
-// assertNoOutput checks that no PDF, handoff file or temp dir is left.
+// assertNoOutput checks that no PDF or temp dir is left.
 func assertNoOutput(t *testing.T, in RenderInput, tmp string) {
 	t.Helper()
 	if pdfs, _ := filepath.Glob(filepath.Join(filepath.Dir(in.Source), "*.pdf")); len(pdfs) > 0 {
 		t.Errorf("PDF left next to the source: %v", pdfs)
-	}
-	if entries, _ := os.ReadDir(in.HandoffDir); len(entries) > 0 {
-		t.Errorf("handoff not empty: %v", entries)
 	}
 	if entries, _ := os.ReadDir(tmp); len(entries) > 0 {
 		t.Errorf("temp render dir left behind: %v", entries)
@@ -142,11 +138,11 @@ func TestRenderRefusesUnverified(t *testing.T) {
 	}
 }
 
-func TestRenderWritesPDFAndHandoff(t *testing.T) {
+func TestRenderWritesPDF(t *testing.T) {
 	for _, existing := range []bool{false, true} {
 		in, ws, tmp := newRenderFixture(t, true)
 		if existing {
-			writeTestFile(t, filepath.Join(in.HandoffDir, testPDF), "old render")
+			writeTestFile(t, filepath.Join(ws, "resumes", testPDF), "old render")
 		}
 		q := &fakeQuarto{}
 		res, err := Render(context.Background(), q, in)
@@ -154,14 +150,12 @@ func TestRenderWritesPDFAndHandoff(t *testing.T) {
 			t.Fatal(err)
 		}
 		checkQuartoCall(t, q, tmp)
-		want := RenderResult{PDF: filepath.Join(ws, "resumes", testPDF), Handoff: filepath.Join(ws, "handoff", testPDF)}
+		want := RenderResult{PDF: filepath.Join(ws, "resumes", testPDF)}
 		if res != want {
 			t.Errorf("result = %+v, want %+v", res, want)
 		}
-		for _, p := range []string{res.PDF, res.Handoff} {
-			if data, err := os.ReadFile(p); err != nil || !strings.HasPrefix(string(data), "%PDF-fake") {
-				t.Errorf("%s: %q, %v", p, data, err)
-			}
+		if data, err := os.ReadFile(res.PDF); err != nil || !strings.HasPrefix(string(data), "%PDF-fake") {
+			t.Errorf("%s: %q, %v", res.PDF, data, err)
 		}
 		if _, err := os.Stat(q.dir); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("temp dir %s not removed: %v", q.dir, err)

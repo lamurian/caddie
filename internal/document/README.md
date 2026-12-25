@@ -20,7 +20,7 @@ Checks the agent's tailored Markdown drafts (`resumes/<slug>.md`,
 | `keywords.go` | `Keywords(posting, draft, profile)` → `KeywordReport`, its statuses and `Text()` |
 | `keywords_extract.go` | `## Requirements` → de-duplicated keyword phrases, filler stripping |
 | `keywords_match.go` | Folding, tokens, plural stem, phrase boundaries, the history text |
-| `render.go` | `Kind`, `ParseKind`, `RenderInput`, `RenderResult`, `Render`: the verified gate, quarto, PDF and handoff copy |
+| `render.go` | `Kind`, `ParseKind`, `RenderInput`, `RenderResult`, `Render`: the verified gate, quarto, PDF |
 | `render_name.go` | `PDFName`: `<Name>-<kind>-<position-slug>-<company-slug>.pdf` |
 | `render_quarto.go` | `Quarto` interface and `ExecQuarto`, the real binary |
 | `render_files.go` | The temp render dir: template copy, `_caddie-body.md`, `_caddie.json` |
@@ -78,7 +78,7 @@ template's directory (no dot-entries) into `os.MkdirTemp`, writes
 `_caddie-body.md` (the draft minus frontmatter) and `_caddie.json` (identity,
 contact, kind, position, company; empty fields omitted, links sorted), runs
 `quarto render <template> --to typst --output <PDFName>` there, and copies
-the PDF next to the draft and into `handoff/` (overwriting). Quarto failures
+the PDF next to the draft (overwriting). Quarto failures
 wrap `ErrQuarto` (exit 8) with the output's tail. Contact details exist only
 in that temp dir and the PDF. The body is escaped so Quarto reads it
 literally: `{{<` → `{\{<` (no shortcode), `<!--` → `<\!--` and a `---`

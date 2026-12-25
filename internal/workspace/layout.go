@@ -24,7 +24,6 @@ const (
 // Layout resolves workspace paths from the configuration.
 type Layout struct {
 	Root        string
-	Handoff     string
 	State       string
 	Preferences string
 	Answers     string
@@ -34,7 +33,6 @@ type Layout struct {
 func New(cfg config.Config) Layout {
 	return Layout{
 		Root:        cfg.Workspace,
-		Handoff:     cfg.Resolve(cfg.HandoffDir),
 		State:       cfg.Resolve(cfg.StateDir),
 		Preferences: cfg.Resolve(cfg.Preferences),
 		Answers:     cfg.Resolve(cfg.Answers),
@@ -53,7 +51,6 @@ func (l Layout) Required() []string {
 	dirs := []string{
 		DirPostings,
 		DirApplied,
-		DirManual,
 		DirResumes,
 		DirCoverLetters,
 		DirEmails,
@@ -61,11 +58,11 @@ func (l Layout) Required() []string {
 		DirFindings,
 		DirHistory,
 	}
-	out := make([]string, 0, len(dirs)+1)
+	out := make([]string, 0, len(dirs))
 	for _, d := range dirs {
 		out = append(out, l.Dir(d))
 	}
-	return append(out, l.Handoff)
+	return out
 }
 
 // Missing returns the required directories that do not exist.
