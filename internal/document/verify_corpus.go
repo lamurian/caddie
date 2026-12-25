@@ -26,6 +26,7 @@ type verifyRecord struct {
 	fields     map[string]bool // organisation, location or venue
 	authors    string
 	start, end string
+	bullets    []string // as written, for reworded notices
 }
 
 // verifyURLRe finds URLs, e-mail addresses and bare "host.tld/path" links.
@@ -69,7 +70,7 @@ func (c *verifyCorpus) addEntry(e profile.Entry) {
 			addVerifyDate(c.dates, d)
 		}
 	}
-	c.records = append(c.records, verifyRecord{title: foldField(e.Title), start: e.Start, end: e.End,
+	c.records = append(c.records, verifyRecord{title: foldField(e.Title), start: e.Start, end: e.End, bullets: e.Bullets,
 		fields: map[string]bool{foldField(e.Organisation): true, foldField(e.Location): true}})
 }
 
@@ -78,7 +79,8 @@ func (c *verifyCorpus) addWork(w profile.Work) {
 	c.add(w.Bullets...)
 	addVerifyDate(c.dates, w.Date)
 	c.records = append(c.records, verifyRecord{work: true, title: foldField(w.Title),
-		fields: map[string]bool{foldField(w.Venue): true}, authors: authorsKey(w.Authors), start: w.Date})
+		fields: map[string]bool{foldField(w.Venue): true}, authors: authorsKey(w.Authors), start: w.Date,
+		bullets: w.Bullets})
 }
 
 // add indexes texts for every claim kind: URLs, dates, numbers, phrases.
