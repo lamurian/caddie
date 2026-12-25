@@ -20,21 +20,27 @@ func Exists(path string) bool {
 	return err == nil
 }
 
-// CheckPreferences validates preferences.yml as every command loads it,
-// and refuses apply.require_gate: false (ADR 0003).
+// CheckPreferences validates preferences.yml as every command loads it.
 func CheckPreferences(path string) error {
 	if !Exists(path) {
 		return fmt.Errorf("%w: %s (run caddie init)", ErrMissing, path)
 	}
+	_, err := config.LoadPreferences(path)
+	return err
+}
+
+// Notices reports the keys in a valid preferences.yml that no longer do
+// anything; it is empty when the file cannot be loaded.
+func Notices(path string) []string {
 	p, err := config.LoadPreferences(path)
 	if err != nil {
-		return err
+		return nil
 	}
-	if !p.Apply.RequireGate {
-		return fmt.Errorf("%w: %s: apply.require_gate: must be true; "+
-			"the human submit gate cannot be disabled (ADR 0003)", config.ErrConfig, path)
+	var notes []string
+	for _, key := range p.RemovedKeys() {
+		notes = append(notes, key+" no longer does anything and can be deleted")
 	}
-	return nil
+	return notes
 }
 
 // CheckAnswers validates answers.yml's structure (ADR 0007).

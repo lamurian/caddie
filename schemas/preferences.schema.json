@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/lamurian/caddie/schemas/preferences.schema.json",
   "title": "Caddie preferences.yml",
-  "description": "Search, ranking and apply preferences (PRD §12.7). Enforced by caddie validate; internal/config/schema_test.go keeps this file in step with the Go loader.",
+  "description": "Search, visa, family, career and follow-up preferences (PRD §12.7). Enforced by caddie validate; internal/config/schema_test.go keeps this file in step with the Go loader.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -53,6 +53,44 @@
         "exclude": { "$ref": "#/$defs/strings" }
       }
     },
+    "visa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sponsorship": { "enum": ["", "required", "helpful", "not_needed"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "family": {
+      "description": "Private; caddie profile prints it only with --with-family.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "relocating_with": { "$ref": "#/$defs/strings" },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["need", "importance"],
+            "properties": {
+              "need": { "type": "string", "minLength": 1 },
+              "importance": { "enum": ["required", "helpful"] }
+            }
+          }
+        },
+        "max_travel_percent": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "career": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "direction": { "type": "string" },
+        "want_more_of": { "$ref": "#/$defs/strings" },
+        "want_less_of": { "$ref": "#/$defs/strings" }
+      }
+    },
     "sources": {
       "type": "object",
       "additionalProperties": false,
@@ -72,28 +110,10 @@
         "portals": { "$ref": "#/$defs/strings" }
       }
     },
-    "ranking": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "top_n": { "type": "integer", "minimum": 1 },
-        "weights": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "skills_match": { "type": "number" },
-            "salary_fit": { "type": "number" },
-            "work_mode_fit": { "type": "number" },
-            "location_fit": { "type": "number" }
-          }
-        }
-      }
-    },
     "apply": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "require_gate": { "const": true, "description": "The human submit gate cannot be disabled (ADR 0003)." },
         "follow_up_days": { "type": "integer", "minimum": 0 },
         "deadline_warning_days": { "type": "integer", "minimum": 0 }
       }

@@ -73,9 +73,15 @@ func TestInitQuestionsAndAnswers(t *testing.T) {
 	if r.code != exitUsage || !strings.Contains(r.stderr, `unknown question id "role.include"`) {
 		t.Errorf("typo: exit %d: %s", r.code, r.stderr)
 	}
-	r = runInit(t, root, `{"roles.include": ["epidemiologist"], "global.notice_period": "1 month"}`, "init", "--answers", "-")
+	answers := `{"roles.include": ["epidemiologist"], "global.notice_period": "1 month",
+		"visa.sponsorship": "required", "family.needs": ["partner can work"]}`
+	r = runInit(t, root, answers, "init", "--answers", "-")
 	if r.code != exitOK {
 		t.Fatalf("answers: exit %d: %s%s", r.code, r.stdout, r.stderr)
+	}
+	p, err := config.LoadPreferences(filepath.Join(root, "preferences.yml"))
+	if err != nil || p.Visa.Sponsorship != "required" || len(p.Family.Needs) != 1 {
+		t.Errorf("preferences: %+v, %v", p, err)
 	}
 	data, _ := os.ReadFile(filepath.Join(root, "answers.yml"))
 	if !strings.Contains(string(data), "notice_period: 1 month") {
@@ -110,15 +116,24 @@ func TestValidate(t *testing.T) {
 		t.Errorf("malformed answers: exit %d: %s", r.code, r.stderr)
 	}
 	for content, want := range map[string]string{
-		"apply:\n  require_gat: true\n":   "require_gat",
-		"apply:\n  require_gate: false\n": "must be true",
-		"work_mode: [office]\n":           "work_mode",
-		"salary:\n  minimum: -1\n":        "must not be negative",
+		"apply:\n  require_gat: true\n": "require_gat",
+		"visa: {sponsorship: maybe}\n":  "visa.sponsorship",
+		"rankings: {top_n: 3}\n":        "rankings",
+		"work_mode: [office]\n":         "work_mode",
+		"salary:\n  minimum: -1\n":      "must not be negative",
 	} {
 		write("preferences.yml", content)
 		if r := runInit(t, root, "", "validate", "preferences"); r.code != exitConfig || !strings.Contains(r.stderr, want) {
 			t.Errorf("%q: exit %d: %s", content, r.code, r.stderr)
 		}
+	}
+	write("preferences.yml", "ranking: {top_n: 3}\napply:\n  require_gate: false\n")
+	r = runInit(t, root, "", "validate", "preferences")
+	want := "ok   preferences: preferences.yml\n" +
+		"note preferences: ranking no longer does anything and can be deleted\n" +
+		"note preferences: apply.require_gate no longer does anything and can be deleted\n"
+	if r.code != exitOK || r.stdout != want {
+		t.Errorf("removed keys: exit %d: %q %s", r.code, r.stdout, r.stderr)
 	}
 	if r := runInit(t, root, "", "validate", "history"); r.code != exitUsage {
 		t.Errorf("unknown file: exit %d", r.code)

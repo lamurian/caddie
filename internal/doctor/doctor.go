@@ -85,19 +85,12 @@ func checkDirs(r *Report, l workspace.Layout) {
 }
 
 func checkPreferences(r *Report, l workspace.Layout) {
-	prefs, err := config.LoadPreferences(l.Preferences)
+	_, err := config.LoadPreferences(l.Preferences)
 	if err != nil {
 		r.add("preferences", StatusFail, "%v", err)
-		r.add("gate", StatusFail, "cannot check apply.require_gate: preferences did not load")
 		return
 	}
 	r.add("preferences", StatusOK, "%s parsed", l.Preferences)
-	if !prefs.Apply.RequireGate {
-		r.add("gate", StatusFail, "apply.require_gate is false in %s: it must be true; "+
-			"the human submit gate cannot be disabled (ADR 0003)", l.Preferences)
-		return
-	}
-	r.add("gate", StatusOK, "apply.require_gate is true")
 }
 
 // checkAnswers warns while answers.yml is missing (the agent's first-run

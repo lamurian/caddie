@@ -9,7 +9,6 @@ Run at the start of every session, before any other workflow.
    - Exit 3 with `file not found`: a file is missing. Go to step 2.
    - Exit 3 or 4 otherwise: show the message (file, key or line) to the
      user, fix the file with them, then run `caddie validate` again.
-     Never set `apply.require_gate` to `false`.
 
 ## 2. Ask
 

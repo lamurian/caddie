@@ -54,17 +54,6 @@ func TestDoctorHealthy(t *testing.T) {
 	}
 }
 
-func TestDoctorGateDisabled(t *testing.T) {
-	r := runCaddie(t, workspaceWith(t, "apply: {require_gate: false}\n", nil), "doctor")
-	if r.code != exitCheckFailed || !strings.Contains(r.stdout, "fail  gate") ||
-		!strings.Contains(r.stdout, "apply.require_gate is false") {
-		t.Errorf("got %+v", r)
-	}
-	if !strings.Contains(r.stderr, "1 problem(s) found") {
-		t.Errorf("stderr = %q", r.stderr)
-	}
-}
-
 func TestDoctorMalformedHistory(t *testing.T) {
 	vars := workspaceWith(t, "apply: {require_gate: true}\n",
 		map[string]string{"teaching.md": "## Teaching\n### TA\nUniversity\nsometime\n"})

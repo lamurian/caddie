@@ -88,7 +88,7 @@ func TestHealthy(t *testing.T) {
 	if !r.OK {
 		t.Fatalf("expected healthy: %+v", r.Checks)
 	}
-	for _, name := range []string{"config", "workspace", "preferences", "gate", "history", "quarto", "docker"} {
+	for _, name := range []string{"config", "workspace", "preferences", "history", "quarto", "docker"} {
 		if c := status(r, name); c.Status != StatusOK {
 			t.Errorf("%s: %+v", name, c)
 		}
@@ -99,14 +99,6 @@ func TestMissingToolsAreWarnings(t *testing.T) {
 	r := run(newWorkspace(t, gateOn, nil), false)
 	if !r.OK || status(r, "quarto").Status != StatusWarn || status(r, "docker").Status != StatusWarn {
 		t.Errorf("missing tools must warn, not fail: %+v", r.Checks)
-	}
-}
-
-func TestGateDisabledFails(t *testing.T) {
-	r := run(newWorkspace(t, "apply: {require_gate: false}\n", nil), true)
-	c := status(r, "gate")
-	if r.OK || c.Status != StatusFail || !strings.Contains(c.Message, "require_gate is false") {
-		t.Errorf("got %+v", c)
 	}
 }
 
@@ -131,9 +123,6 @@ func TestMissingDirsAndPreferences(t *testing.T) {
 	}
 	if c := status(r, "preferences"); c.Status != StatusFail || !strings.Contains(c.Message, "preferences.example.yml") {
 		t.Errorf("preferences: %+v", c)
-	}
-	if status(r, "gate").Status != StatusFail {
-		t.Error("gate must fail when preferences do not load")
 	}
 }
 

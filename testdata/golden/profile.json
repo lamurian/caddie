@@ -207,6 +207,19 @@
         "ExampleCorp"
       ]
     },
+    "visa": {
+      "sponsorship": "not_needed",
+      "notes": "Fictional spouse permit"
+    },
+    "career": {
+      "direction": "Lead a fictional trial statistics team",
+      "want_more_of": [
+        "mentoring"
+      ],
+      "want_less_of": [
+        "routine reporting"
+      ]
+    },
     "sources": {
       "adzuna": {
         "enabled": false,
@@ -228,17 +241,7 @@
         "who"
       ]
     },
-    "ranking": {
-      "top_n": 5,
-      "weights": {
-        "skills_match": 0.5,
-        "salary_fit": 0.2,
-        "work_mode_fit": 0.2,
-        "location_fit": 0.1
-      }
-    },
     "apply": {
-      "require_gate": true,
       "follow_up_days": 14,
       "deadline_warning_days": 5
     }

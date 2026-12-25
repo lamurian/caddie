@@ -55,8 +55,8 @@ the top 5 to postings/ without asking, then stop"`:
 1. Follow [`discover.md`](discover.md) steps 1–4: `caddie profile`,
    `caddie search`, rank, then `caddie seen add <id> … --shown` for every
    job you rank into the top N.
-2. N is the number in the request, else `preferences.ranking.top_n` (10
-   unless set). Do not ask the user to confirm a subset.
+2. N is the number in the request, else 10. Do not ask the user to
+   confirm a subset.
 3. `caddie posting save <url>` for each of the top N, best first. Exit 5
    or 8 on one: note it, go on to the next; never pull in job N+1.
 4. Do only what the request names. Never tailor, render, write a cover
@@ -65,6 +65,5 @@ the top 5 to postings/ without asking, then stop"`:
 5. End with a short summary: each saved `slug` with title and company,
    failures, and notices that matter (e.g. a skipped source). Then stop.
 
-`apply.require_gate` must stay `true`; a scheduled run never applies,
-whatever the request says. If it asks to apply, save as above and say
+A scheduled run never applies, whatever the request says. If it asks to apply, save as above and say
 the user must run "apply <slug>" themselves.

@@ -13,7 +13,8 @@ const validateUsage = "want `validate`, `validate preferences` or `validate answ
 
 // cmdValidate checks preferences.yml and answers.yml with the loaders every
 // command uses (schemas/ documents the same rules for editors). It prints
-// one ok/fail line per file; a missing file or bad preferences exits 3,
+// one ok/fail line per file, then a note per removed preferences key (which
+// does not change the exit code); a missing file or bad preferences exits 3,
 // malformed answers exit 4.
 func cmdValidate(args []string, e env) error {
 	pos, err := parseArgs(newFlags("validate", e), args)
@@ -39,7 +40,7 @@ func cmdValidate(args []string, e env) error {
 		if which != "" && which != c.name {
 			continue
 		}
-		errs = append(errs, report(e, c.name, c.path, c.check(c.path)))
+		errs = append(errs, validateFile(e, c))
 	}
 	return errors.Join(errs...)
 }
@@ -54,6 +55,18 @@ func checks(l workspace.Layout) []fileCheck {
 		{setup.FilePreferences, l.Preferences, setup.CheckPreferences},
 		{setup.FileAnswers, l.Answers, setup.CheckAnswers},
 	}
+}
+
+// validateFile checks one file, reports it and, for preferences, notes the
+// keys that no longer do anything.
+func validateFile(e env, c fileCheck) error {
+	err := report(e, c.name, c.path, c.check(c.path))
+	if err == nil && c.name == setup.FilePreferences {
+		for _, note := range setup.Notices(c.path) {
+			_, _ = fmt.Fprintf(e.stdout, "note %s: %s\n", c.name, note)
+		}
+	}
+	return err
 }
 
 // report prints the ok or fail line for one file and passes err on.

@@ -11,7 +11,7 @@ in [`cmd/README.md`](../README.md) and
 |------|-------|
 | `main.go` | `env` (stdout, stderr, env lookup, `.env` path), dispatch table, usage |
 | `exit.go` | Exit-code constants and the error → code mapping |
-| `profile.go` | `caddie profile [--json] [--with-contact]` |
+| `profile.go` | `caddie profile [--json] [--with-contact] [--with-family]` |
 | `doctor.go` | `caddie doctor [--json]`, a thin wrapper over `internal/doctor` |
 | `search.go` | `caddie search [--source s] [--limit n] [--include-seen]`; workspace loading helpers |
 | `seen.go` | `caddie seen add <id…> --shown\|--rejected` and `caddie seen list [--rejected]` |

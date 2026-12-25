@@ -57,7 +57,8 @@ Commands:
                                       first run: ask the setup questions, write
                                       .env, preferences.yml and answers.yml if missing
   validate [preferences|answers]      check both files against their schema
-  profile [--json] [--with-contact]   JSON summary of history/ + preferences.yml
+  profile [--json] [--with-contact] [--with-family]
+                                      JSON summary of history/ + preferences.yml
   search [--source s] [--limit n] [--include-seen]
                                       JSON jobs from enabled boards and portals
   seen add <id…> --shown|--rejected   record jobs shown to or rejected by the user
