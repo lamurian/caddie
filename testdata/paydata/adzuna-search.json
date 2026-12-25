@@ -1,0 +1,16 @@
+{"count":14,"results":[
+  {"id":"5100000000","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":30000,"salary_max":32000},
+  {"id":"5100000001","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":31000,"salary_max":33000},
+  {"id":"5100000002","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":32000,"salary_max":34000},
+  {"id":"5100000003","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":33000,"salary_max":35000},
+  {"id":"5100000004","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":34000,"salary_max":36000},
+  {"id":"5100000005","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":35000,"salary_max":37000},
+  {"id":"5100000006","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":36000,"salary_max":38000},
+  {"id":"5100000007","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":37000,"salary_max":39000},
+  {"id":"5100000008","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":38000,"salary_max":40000},
+  {"id":"5100000009","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":39000,"salary_max":41000},
+  {"id":"5100000010","title":"Data Analyst","company":{"display_name":"Globex"},"salary_is_predicted":0,"salary_min":60000},
+  {"id":"5100000011","title":"Data Analyst","company":{"display_name":"Umbrella"},"salary_is_predicted":"1","salary_min":90000,"salary_max":90000},
+  {"id":"5100000012","title":"Data Analyst","company":{"display_name":"Umbrella"},"salary_is_predicted":1,"salary_min":95000,"salary_max":95000},
+  {"id":"5100000013","title":"Data Analyst","company":{"display_name":"Hooli"},"salary_is_predicted":"0"}
+]}

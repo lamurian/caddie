@@ -1,0 +1,5 @@
+{"count":3,"results":[
+  {"id":"5100000001","title":"Data Analyst","company":{"display_name":"Initech"},"salary_is_predicted":"0","salary_min":50000,"salary_max":60000},
+  {"id":"5100000002","title":"Data Analyst","company":{"display_name":"Globex"},"salary_is_predicted":"0","salary_max":45000},
+  {"id":"5100000003","title":"Data Analyst","company":{"display_name":"Hooli"},"salary_is_predicted":"1","salary_min":70000,"salary_max":70000}
+]}
