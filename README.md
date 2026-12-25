@@ -7,8 +7,8 @@ Caddie is an AI-assisted job application workflow: a single Go binary plus an
 Agent Skill that any coding agent (Pi, Goose, Claude Code…, driven remotely
 through Paseo) can load. It:
 
-- finds postings on EU job boards and organisation portals, ranks them
-  against your history and preferences, and remembers what you rejected;
+- finds openings similar to one you saved, on the employer's own listing,
+  job boards and organisation portals, and remembers what you rejected;
 - writes a tailored resume and cover letter whose every claim traces back to
   your `history/`, rendered to PDF with Quarto;
 - tracks follow-ups and deadlines. It **never fills in or submits an
@@ -58,19 +58,14 @@ Start your agent in this directory; it loads the skill in
 
 | You say | What happens |
 |---------|--------------|
-| "find jobs" | Ranked top N with match reasoning; reply e.g. "keep 1, 4, 7" to save them to `postings/<slug>.md` |
 | "tailor &lt;slug&gt;" | Resume draft, checked by `caddie verify` and `caddie keywords`; iterate, then approve to render the PDF |
 | "cover letter &lt;slug&gt;" | At most five questions (only unanswered ones), a verified draft, then the PDF |
 | "follow-ups" | Morning check: overdue replies, open manual checklists, near deadlines |
 
 Caddie never applies for you. After you have applied, `caddie move <slug>
-applied` archives the posting. A scheduled search never applies:
+applied` archives the posting.
 
-```bash
-paseo run --provider pi "find jobs, save the top 5 to postings/ without asking, then stop"
-```
-
-Organisation portals: WHO, UN, ADB, IsDB and BCG are searched; World Bank,
+Organisation portals: WHO, UN, ADB, IsDB and BCG listings are read; World Bank,
 Bain and McKinsey are discovery-only (read their sites yourself; saving a
 job URL still works); you apply on any portal yourself
 ([`portals/`](portals/README.md)).
@@ -85,7 +80,7 @@ exit codes: [`cmd/README.md`](cmd/README.md).
 
 ```bash
 caddie validate
-caddie search --source portal:who --limit 20
+caddie similar <slug> --limit 10
 caddie seen list --rejected
 caddie follow-ups
 ```

@@ -1,9 +1,9 @@
 ---
 name: caddie
 description: >-
-  AI-assisted job application workflow. Use when the user wants to find
-  jobs, rank postings against their career history, tailor a resume or
-  cover letter or check follow-ups. You supply judgment; the `caddie` CLI
+  AI-assisted job application workflow. Use when the user wants to rank
+  postings against their career history, tailor a resume or cover letter
+  or check follow-ups. You supply judgment; the `caddie` CLI
   supplies parsing, checks and file mechanics. It never fills in or submits
   an application form.
 ---
@@ -59,14 +59,12 @@ Never edit `.caddie/`, `.env` or a posting's `status` by hand.
 
 ## Workflows
 
-- **Discover** ("find jobs"): [`references/discover.md`](references/discover.md)
-  (`caddie search`, `caddie seen add|list`, `caddie posting save <url>`).
 - **Tailor** ("tailor <slug>"): [`references/tailor.md`](references/tailor.md)
   (draft, `caddie verify`, `caddie keywords`, iterate, `caddie render`).
 - **Cover letter** ("cover letter <slug>"): [`references/cover-letter.md`](references/cover-letter.md).
   Interview: `caddie answers show --for <slug>` first, then at most five questions in one
   message, only for keys not stored (`why_org`, `why_role`, `lead_story`, `start_date`, `constraints`).
-- **Follow-ups** ("follow-ups"), scheduled search (top N, never apply): [`references/follow-up.md`](references/follow-up.md).
+- **Follow-ups** ("follow-ups"): [`references/follow-up.md`](references/follow-up.md).
 
 ## Exit codes
 

@@ -90,10 +90,7 @@ func fetchGreenhouse(ctx context.Context, c Doer, r ref) (Detail, error) {
 }
 
 func fetchLever(ctx context.Context, c Doer, r ref, host string) (Detail, error) {
-	base := leverBase
-	if host == "jobs.eu.lever.co" {
-		base = strings.Replace(base, "api.lever.co", "api.eu.lever.co", 1)
-	}
+	base := leverAPI(host == "jobs.eu.lever.co")
 	var x leverJob
 	u := fmt.Sprintf("%s/%s/%s?mode=json", base, url.PathEscape(r.board), r.id)
 	if err := getJSON(ctx, c, u, &x); err != nil {

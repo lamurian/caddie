@@ -14,7 +14,7 @@ research:
   - https://financesone.worldbank.org/
   - https://www.worldbank.org/ext/en/news
 notes: >-
-  Unsupported for search, so caddie search skips it with a notice; posting
+  Unsupported for listing, so caddie similar skips it with a notice; posting
   save still recognises its job pages. VERIFIED live 2026-11-03 with
   caddie's own user agent: www.worldbank.org/en/about/careers redirects to
   /ext/en/careers, whose "find jobs" links go to Cornerstone career site 1

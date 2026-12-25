@@ -9,9 +9,9 @@ Configured: `who`, `un` (phase [03](../docs/tasks/03-discover-portals.md)),
 ## Config shape
 
 `portals/<org>.yml`, where `<org>` matches `[a-z0-9-]+` and is the name
-used in `sources.portals` and `--source portal:<org>`
+used in `sources.portals` and in job IDs (`portal:<org>:<id>`)
 ([ADR 0019](../docs/adr/0019-portal-config-schema.md)). Unknown keys are
-errors; `caddie search` exits 3 naming the file and the key.
+errors; `caddie similar` exits 3 naming the file and the key.
 
 | Key | Meaning |
 |-----|---------|
@@ -27,10 +27,10 @@ errors; `caddie search` exits 3 naming the file and the key.
 | `page_size` | Items per page (1–1000), for an API paged by item offset: `{offset}` (instead of `{page}`) becomes 0, `page_size`, 2×`page_size`… ([ADR 0030](../docs/adr/0030-portal-offset-paging.md)) |
 | `ats` | ATS label: taleo, oracle, successfactors, workday, inspira, cornerstone, phenom, avature, bespoke (required) |
 | `js_rendered` | `true` if the listing needs JavaScript: skipped with a notice |
-| `skip_reason` | Any other reason search skips the portal (an API refusal, the terms); the notice quotes it |
+| `skip_reason` | Any other reason `similar` skips the portal (an API refusal, the terms); the notice quotes it |
 | `deadline_tz` | IANA zone (`America/New_York`): an RFC 3339 deadline with an offset becomes this zone's date ([ADR 0029](../docs/adr/0029-portal-deadline-timezone.md)) |
 | `notes` | Free text: limitations, terms of use |
-| `research` | Official pages (budget or funding, annual report, newsroom) where `finding add` starts; `finding show` lists them ([ADR 0034](../docs/adr/0034-findings.md)); never fetched by `search` |
+| `research` | Official pages (budget or funding, annual report, newsroom) where `finding add` starts; `finding show` lists them ([ADR 0034](../docs/adr/0034-findings.md)); never fetched by `similar` |
 | `no_fetch` | `true` if the terms forbid automated collection: `finding add` refuses sources on the portal's domain and its subdomains (exit 7). Needs `skip_reason`; no `research` |
 
 For HTML a field is a CSS selector inside the item, optionally ending in
@@ -52,12 +52,11 @@ detail_url: https://careers.example.org/job?id={id}
 ats: taleo
 ```
 
-`preferences.yml` → `sources.portals` enables them; `--source portal[:<org>]`
-queries all or one. `posting save` recognises every config here.
+`preferences.yml` → `sources.portals` enables them; `similar` also reads the
+saved posting's own portal. `posting save` recognises every config here.
 
 Each item becomes a job with ID `portal:<org>:<id>` (`fields.id`, else the
-`{id}` `detail_url` captures from the URL, else a URL hash). `roles.include`
-matches the title only. `deadline` text may hold other words ("Closing: 30
+`{id}` `detail_url` captures from the URL, else a URL hash). `deadline` text may hold other words ("Closing: 30
 Nov 2026"): the first `2026-11-30`, `30 Nov 2026`, `30 November 2026`, `Nov
 30, 2026` or `30-Nov-2026` in it is used; `30/11/2026` is ambiguous and
 ignored. `salary` counts only with a currency or period ("USD 90,000",

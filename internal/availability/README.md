@@ -11,7 +11,8 @@ Is this job open? ([ADR 0033](../../docs/adr/0033-navigator-scope.md),
 | `sites.go` | The job boards and aggregators, matched by domain |
 | `page.go` | `Look` (fetch one posting page) and `Page.Assess`, which reads the portal's listing when the page does not settle it |
 
-`posting save` and `posting check` use `Look` and `Page.Assess`. A caller
+`posting save` and `posting check` use `Look` and `Page.Assess`; `similar`
+uses `Look` and `Assess`. A caller
 with a job just read from a source's listing (no page) calls
 `Assess(Input{Job: j, Listed: true, Today: today})`.
 

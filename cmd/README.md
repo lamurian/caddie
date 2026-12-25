@@ -13,16 +13,17 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 
 ## Subcommands
 
-`profile`, `search`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
+`profile`, `similar`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
 `render`, `move`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
 phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 `profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
-`search [--source s] [--limit n] [--include-seen]`,
 `seen add <id…> --shown|--rejected`, `seen list [--rejected]` and
 `posting save <url>` (phase 02); `posting save [--force]` refusing a closed
 job and `posting check <slug>` (phase 10,
-[ADR 0033](../docs/adr/0033-navigator-scope.md)); `search --source portal[:<org>]` and `posting save` for portal URLs
-(phase 03); `answers add --key k --scope s "<text>"`,
+[ADR 0033](../docs/adr/0033-navigator-scope.md)); `posting save` for portal URLs
+(phase 03); `similar <slug> [--limit n] [--include-seen]` (JSON, phase 13,
+[ADR 0037](../docs/adr/0037-similar-matching-and-scoring.md); replaces
+`search`; an unknown slug is exit 5, every source failing exit 8); `answers add --key k --scope s "<text>"`,
 `answers show [--for <slug>] [--form]` and `answers list` (phase 04,
 [ADR 0020](../docs/adr/0020-answers-scopes-and-form-keys.md));
 `verify <doc.md> [--json]` and `keywords <posting.md> <doc.md> [--json]`

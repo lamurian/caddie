@@ -26,6 +26,9 @@ func TestGrade(t *testing.T) {
 		"P2P Platform Lead":                  "",
 		"Senior Data Scientist":              "",
 		"Officer, Fictional Affairs (FS-6) ": "FS-6",
+		"Fictional Officer (P 3)":            "P-3",
+		"National Officer, NO C":             "NO-C",
+		"Head, G 7 Engagement":               "",
 	}
 	for title, want := range cases {
 		if got := Grade(title); got != want {

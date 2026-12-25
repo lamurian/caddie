@@ -1,6 +1,6 @@
 # 0018. Company boards match titles; --limit is shared across feeds
 
-- **Status:** Accepted
+- **Status:** Accepted; the `--limit` share is superseded by [0037](0037-similar-matching-and-scoring.md)
 - **Date:** 2026-10-28
 - **PRD refs:** §6.1, §7
 

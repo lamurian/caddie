@@ -35,9 +35,6 @@ invalid `.env`; those are left out below unless something else causes them.
   fine).
 - `caddie profile`: 3 `preferences.yml` missing or invalid; 4 `history/`
   breaks its schema.
-- `caddie search`: 2 unknown `--source` or negative `--limit`; 3
-  `preferences.yml` or a `portals/*.yml` is invalid; 8 every source
-  failed (one failing source is only a `notices` line).
 - `caddie seen add|list`: nothing else; a bad `seen.jsonl` line is a
   `problems` entry, not an error.
 - `caddie posting save <url>`: 2 not an http(s) URL; 3 a `portals/*.yml`

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/lamurian/caddie/internal/config"
@@ -76,7 +77,7 @@ func SourceOf(id string) string {
 		}
 		return ""
 	}
-	if Known(prefix) {
+	if slices.Contains(Names, prefix) {
 		return prefix
 	}
 	return ""
