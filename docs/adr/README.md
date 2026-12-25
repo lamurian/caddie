@@ -44,6 +44,7 @@ accepted ADR without superseding it.
 | [0035](0035-fit-bands-and-outcomes.md) | Selection chances are bands; outcomes are logged | §6.2, §6.5, §12.10, D24, D26 |
 | [0036](0036-salary-sources.md) | Salary figures name their source, in a fixed order | §6.2, §12.11, D25 |
 | [0037](0037-similar-matching-and-scoring.md) | `similar`: what counts as similar, the score, the page limit | §6.6, §7, D27 |
+| [0038](0038-salary-lookup.md) | Which pay scale a posting gets, and where a scale applies | §7, §12.11, D25 |
 
 ## Writing a new ADR
 

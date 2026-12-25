@@ -26,6 +26,7 @@ Official pay scales as tracked data, one `<scale>.yml` each, read by
 | `gross_steps` | Per grade, optional: gross values beside a net scale's `steps` |
 | `entry_step` | `step`, and `source` or `assumption: true` with a `note` |
 | `post_adjustment` | Net scales only: `source`, `effective`, `stations` or `stations_file`, `aliases`, `circular` |
+| `stations` | A scale for some duty stations only: `covers`, `places`, `broader` (too wide to decide) |
 
 An organisation that publishes nothing gets `status: unavailable`, `checked`
 (the page that was read), `note`, optionally `checked_on`, and `grades: {}`.

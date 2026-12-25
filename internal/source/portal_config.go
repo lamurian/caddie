@@ -43,8 +43,9 @@ type Portal struct {
 	SkipReason   string            `yaml:"skip_reason"` // any other reason search skips it: the notice says why
 	DeadlineTZ   string            `yaml:"deadline_tz"` // IANA zone for timestamp deadlines (ADR 0029)
 	Notes        string            `yaml:"notes"`
-	Research     []string          `yaml:"research"` // official pages for `finding add` (ADR 0034)
-	NoFetch      bool              `yaml:"no_fetch"` // terms forbid automated collection (ADR 0034)
+	Research     []string          `yaml:"research"`   // official pages for `finding add` (ADR 0034)
+	NoFetch      bool              `yaml:"no_fetch"`   // terms forbid automated collection (ADR 0034)
+	PayScales    []string          `yaml:"pay_scales"` // names in pay-scales/ (ADR 0036)
 }
 
 // PortalFields maps Job fields to selectors (HTML) or key paths (JSON).
@@ -124,7 +125,7 @@ type problem struct{ field, msg string }
 // skip_reason) is never fetched, so it needs only name, listing_url and ats.
 func (p Portal) Validate() error {
 	checks := []func() *problem{p.checkBasics, p.checkRequest, p.checkPages, p.checkHeaders, p.checkDeadlineTZ,
-		p.checkResearch, p.checkNoFetch}
+		p.checkResearch, p.checkNoFetch, p.checkPayScales}
 	if _, skipped := p.Skip(); !skipped {
 		checks = append(checks, p.checkExtraction, p.checkJSONPaths, p.checkLinks, p.checkSelectors)
 	}

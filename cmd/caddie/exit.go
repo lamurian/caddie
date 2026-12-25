@@ -10,8 +10,10 @@ import (
 	"github.com/lamurian/caddie/internal/fit"
 	"github.com/lamurian/caddie/internal/memory"
 	"github.com/lamurian/caddie/internal/outcome"
+	"github.com/lamurian/caddie/internal/paydata"
 	"github.com/lamurian/caddie/internal/posting"
 	"github.com/lamurian/caddie/internal/profile"
+	"github.com/lamurian/caddie/internal/salary"
 	"github.com/lamurian/caddie/internal/setup"
 	"github.com/lamurian/caddie/internal/similar"
 	"github.com/lamurian/caddie/internal/source"
@@ -76,6 +78,17 @@ var exitCodes = []struct {
 	{finding.ErrRefused, exitRefused},
 	{finding.ErrNoFetch, exitRefused},
 	{source.ErrFetch, exitExternal},
+	// `salary` reports most of these as gaps; the codes are for other callers.
+	{salary.ErrInput, exitUsage},
+	{paydata.ErrInput, exitUsage},
+	{salary.ErrBadScale, exitConfig},
+	{paydata.ErrNotConfigured, exitConfig},
+	{salary.ErrNoScale, exitNotFound},
+	{salary.ErrUnknownGrade, exitNotFound},
+	{salary.ErrNotCovered, exitNotFound},
+	{salary.ErrNotFound, exitNotFound},
+	{paydata.ErrNoData, exitNotFound},
+	{salary.ErrExcluded, exitRefused},
 	{document.ErrQuarto, exitExternal},
 }
 

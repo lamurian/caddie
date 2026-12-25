@@ -11,6 +11,7 @@ fields:
   deadline: td.views-field-field-date-closing
 detail_url: https://www.adb.org/careers/{id}
 ats: bespoke
+pay_scales: [asian-development-bank, asian-development-bank-hq-local]
 # Official pages, loaded 2026-12-25 (ADR 0034): budget series, annual
 # report series, news.
 research:

@@ -35,6 +35,9 @@ invalid `.env`; those are left out below unless something else causes them.
   fine).
 - `caddie profile`: 3 `preferences.yml` missing or invalid; 4 `history/`
   breaks its schema.
+- `caddie similar <slug>`: 2 a bad slug or `--limit`; 3
+  `preferences.yml` or a `portals/*.yml` is invalid; 4 the posting is
+  malformed; 5 no saved posting; 8 every source failed.
 - `caddie seen add|list`: nothing else; a bad `seen.jsonl` line is a
   `problems` entry, not an error.
 - `caddie posting save <url>`: 2 not an http(s) URL; 3 a `portals/*.yml`
@@ -48,6 +51,9 @@ invalid `.env`; those are left out below unless something else causes them.
 - `caddie finding add|show`: 2 a bad argument or field; 3 a `portals/*.yml`
   is invalid; 4 the findings file is malformed; 7 (`add`) the quote is not
   on the page, or the source is a private address or a `no_fetch` site.
+- `caddie salary <slug>`: 2 a bad slug, `--country` or `--isco`; 3 a
+  `portals/*.yml` or pay scale file is invalid; 4 the posting is
+  malformed; 5 no posting in `postings/`. No figure is still exit 0.
 - `caddie answers add|show|list`: 2 bad `--key`, `--scope` or slug; 4
   `answers.yml` (file and line given) or the `--for` posting is
   malformed; 5 `--for` names no posting in `postings/`, `manual/` or

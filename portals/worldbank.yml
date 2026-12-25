@@ -6,6 +6,7 @@ name: World Bank Group
 listing_url: https://worldbankgroup.csod.com/ux/ats/careersite/1/home?c=worldbankgroup
 detail_url: https://worldbankgroup.csod.com/ux/ats/careersite/1/home/requisition/{id}?c=worldbankgroup
 ats: cornerstone
+pay_scales: [world-bank-group]
 js_rendered: true
 # Official pages, loaded 2026-12-25 (ADR 0034): annual report (with the
 # financial statements), WBG Finances One, news.

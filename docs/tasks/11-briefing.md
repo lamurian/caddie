@@ -46,7 +46,7 @@ PRD §6.2–§6.3, §12.9–§12.11; ADRs [0034](../adr/0034-findings.md),
       samples or statistics with source, date and basis; fixtures, no network.
 
 ### 11.8 `caddie salary`
-- [ ] Follows the source order and every rule of ADR 0036; saves
+- [x] Follows the source order and every rule of ADR 0036; saves
       `.caddie/salary/<slug>.json`. Consultancies, internships and local
       posts never get the professional scale.
 
