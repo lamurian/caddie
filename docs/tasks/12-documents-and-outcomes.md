@@ -15,8 +15,8 @@ PRD §6.4–§6.5, §12.10; ADRs [0035](../adr/0035-fit-bands-and-outcomes.md),
 ## Scope and Definition of Done
 
 ### 12.1 Emails
-- [ ] `emails/` exists like the other workspace directories.
-- [ ] `verify emails/<slug>-<kind>.md` finds the posting for the kinds in
+- [x] `emails/` exists like the other workspace directories.
+- [x] `verify emails/<slug>-<kind>.md` finds the posting for the kinds in
       PRD §6.4, uses its answers, and accepts a `Subject:` first line.
       Another kind is exit 2.
 
