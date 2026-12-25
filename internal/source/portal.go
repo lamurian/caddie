@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/url"
-	"slices"
 	"strings"
 )
 
@@ -76,52 +75,27 @@ func (p Portal) detailFor(id string) string {
 	return strings.ReplaceAll(strings.TrimSuffix(p.DetailURL, slugSuffix), "{id}", esc(id))
 }
 
-// knownPortal reports whether name is "portal" or "portal:<org>".
-func knownPortal(name string) bool {
-	org, ok := strings.CutPrefix(name, PortalFamily+":")
-	return name == PortalFamily || ok && portalOrg.MatchString(org)
-}
-
-// selects reports whether --source only selects the source called name.
-func selects(only, name string) bool {
-	return only == "" || only == name || only == PortalFamily && strings.HasPrefix(name, PortalFamily+":")
-}
-
-// PortalOrgs lists the orgs in sources.portals that --source only selects,
-// in order: the configs search must load.
-func PortalOrgs(enabled []string, only string) []string {
-	var orgs []string
-	for _, org := range enabled {
-		if selects(only, PortalFamily+":"+org) {
-			orgs = append(orgs, org)
-		}
+// Open returns the source that reads the portal's listing. A skipped portal
+// (js_rendered or skip_reason) is never read: the notice says why.
+func (p Portal) Open(c Doer) (Source, string) {
+	if reason, skipped := p.Skip(); skipped {
+		return nil, fmt.Sprintf("%s: skipped: %s (see portals/%s.yml notes)", p.SourceName(), reason, p.Org)
 	}
-	return orgs
+	return &portalSource{p: p, client: c}, ""
 }
 
-// portalSources turns the loaded portals that only selects into sources. A
-// skipped portal (js_rendered or skip_reason), or a --source portal that preferences.yml does not
-// enable, is a notice.
-func portalSources(enabled []string, portals []Portal, only string, c Doer) ([]Source, []string) {
+// portalSources turns the loaded portals into sources; a skipped one is a
+// notice.
+func portalSources(portals []Portal, c Doer) ([]Source, []string) {
 	var srcs []Source
 	var notices []string
-	org, named := strings.CutPrefix(only, PortalFamily+":")
-	switch {
-	case only == PortalFamily && len(enabled) == 0:
-		notices = append(notices, "portal: skipped: sources.portals is empty in preferences.yml")
-	case named && !slices.Contains(enabled, org):
-		notices = append(notices, only+": skipped: not in sources.portals in preferences.yml")
-	}
 	for _, p := range portals {
-		if !selects(only, p.SourceName()) {
+		s, notice := p.Open(c)
+		if s == nil {
+			notices = append(notices, notice)
 			continue
 		}
-		if reason, skipped := p.Skip(); skipped {
-			notices = append(notices, fmt.Sprintf("%s: skipped: %s (see portals/%s.yml notes)",
-				p.SourceName(), reason, p.Org))
-			continue
-		}
-		srcs = append(srcs, &portalSource{p: p, client: c})
+		srcs = append(srcs, s)
 	}
 	return srcs, notices
 }

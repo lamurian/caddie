@@ -14,6 +14,7 @@ var leverBase = "https://api.lever.co/v0/postings"
 type lever struct {
 	client Doer
 	boards []string
+	eu     bool // the boards are on Lever's EU API
 }
 
 func (l *lever) Name() string { return Lever }
@@ -51,7 +52,7 @@ type leverJob struct {
 func (l *lever) Search(ctx context.Context, terms []string) ([]Job, error) {
 	return searchBoards(Lever, "sources.lever_boards", l.boards, func(board string) ([]Job, error) {
 		var resp []leverJob
-		u := fmt.Sprintf("%s/%s?mode=json", leverBase, url.PathEscape(board))
+		u := fmt.Sprintf("%s/%s?mode=json", leverAPI(l.eu), url.PathEscape(board))
 		if err := getJSON(ctx, l.client, u, &resp); err != nil {
 			return nil, err
 		}
@@ -63,6 +64,14 @@ func (l *lever) Search(ctx context.Context, terms []string) ([]Job, error) {
 		}
 		return jobs, nil
 	})
+}
+
+// leverAPI is the postings API of the global or the EU instance.
+func leverAPI(eu bool) string {
+	if eu {
+		return strings.Replace(leverBase, "api.lever.co", "api.eu.lever.co", 1)
+	}
+	return leverBase
 }
 
 var leverModes = map[string]string{"remote": "wfh", "hybrid": "hybrid", "on-site": "wfo", "onsite": "wfo"}

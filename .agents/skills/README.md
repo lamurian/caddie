@@ -10,7 +10,6 @@ The Agent Skill that Pi, Goose or any other agent loads to drive Caddie:
 ├── README.md           # for contributors; agents read SKILL.md
 ├── SKILL.md            # entry: what caddie is, hard rules, workflow index
 └── references/         # one file per workflow or table, loaded on demand
-    ├── discover.md     # §6.1
     ├── tailor.md       # §6.2
     ├── cover-letter.md # §6.3 + interview guidance
     ├── follow-up.md    # §6.5

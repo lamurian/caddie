@@ -13,7 +13,8 @@ in [`cmd/README.md`](../README.md) and
 | `exit.go` | Exit-code constants and the error → code mapping |
 | `profile.go` | `caddie profile [--json] [--with-contact] [--with-family]` |
 | `doctor.go` | `caddie doctor [--json]`, a thin wrapper over `internal/doctor` |
-| `search.go` | `caddie search [--source s] [--limit n] [--include-seen]`; workspace loading helpers |
+| `similar.go` | `caddie similar <slug> [--limit n] [--include-seen]` over `internal/similar` |
+| `load.go` | Settings, workspace layout and preferences loading helpers |
 | `seen.go` | `caddie seen add <id…> --shown\|--rejected` and `caddie seen list [--rejected]` |
 | `posting.go` | `caddie posting save <url>`; `posting` subcommand dispatch |
 | `outcome.go` | `caddie outcome add\|list\|stats` over `internal/outcome` |
@@ -30,7 +31,7 @@ output and the exit code. `profile_test.go` owns `-update` for
 `testdata/golden/profile.json`; `keywords_test.go` reads the keywords
 golden that `internal/document` owns. `runWith` answers HTTP from
 `testdata/sources/` (portal listings from `testdata/portals/`, see
-`search_portal_test.go`) so no test touches the network.
+`similar_portal_test.go`) so no test touches the network.
 
 ## Contributing
 

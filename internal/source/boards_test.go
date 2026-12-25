@@ -30,33 +30,31 @@ func TestBadBoardIsSkippedAlone(t *testing.T) {
 	for _, c := range boardCases {
 		t.Run(c.name, func(t *testing.T) {
 			fake := newFake(t, map[string]string{c.good: c.file})
-			res, err := Search(context.Background(), []Source{c.src(fake)}, nil, Filter{})
-			if err != nil {
-				t.Fatal(err)
+			jobs, notices, ok := Collect(context.Background(), c.src(fake), nil)
+			if !ok || len(jobs) == 0 || len(fake.calls) != 2 || fake.calls[0] != c.bad {
+				t.Errorf("%d jobs from %d calls, want the good board's jobs", len(jobs), len(fake.calls))
 			}
-			if len(res.Jobs) == 0 || len(fake.calls) != 2 || fake.calls[0] != c.bad {
-				t.Errorf("%d jobs from %d calls, want the good board's jobs", len(res.Jobs), len(fake.calls))
-			}
-			if len(res.Notices) != 1 || res.Notices[0] != c.notice {
-				t.Errorf("notices = %q, want %q", res.Notices, c.notice)
+			if len(notices) != 1 || notices[0] != c.notice {
+				t.Errorf("notices = %q, want %q", notices, c.notice)
 			}
 		})
 	}
 }
 
-// When every board fails the source fails, and with it a search of only it.
+// When every board fails the source fails.
 func TestEveryBoardFailingFailsSource(t *testing.T) {
 	for _, c := range boardCases {
 		t.Run(c.name, func(t *testing.T) {
 			fake := newFake(t, map[string]string{c.good: "!err"})
-			res, err := Search(context.Background(), []Source{c.src(fake)}, nil, Filter{})
-			if !errors.Is(err, ErrFetch) || len(res.Jobs) != 0 {
-				t.Fatalf("got %d jobs, err %v", len(res.Jobs), err)
+			_, err := c.src(fake).Search(context.Background(), nil)
+			jobs, notices, ok := Collect(context.Background(), c.src(fake), nil)
+			if !errors.Is(err, ErrFetch) || ok || len(jobs) != 0 {
+				t.Fatalf("got %d jobs, ok %v, err %v", len(jobs), ok, err)
 			}
 			for _, want := range []string{"every board failed", "board nosuchco skipped: HTTP 404",
 				"connection refused"} {
-				if len(res.Notices) != 1 || !strings.Contains(res.Notices[0], want) {
-					t.Errorf("notices = %q, want %q", res.Notices, want)
+				if len(notices) != 1 || !strings.Contains(notices[0], want) {
+					t.Errorf("notices = %q, want %q", notices, want)
 				}
 			}
 		})

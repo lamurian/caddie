@@ -26,9 +26,8 @@ locations:
     - Switzerland
   excluded:
     - United States
-# caddie search sends roles.include as search terms (Greenhouse and Lever
-# boards match them on title and department only) and drops jobs whose
-# title contains a roles.exclude entry or whose company is excluded.
+# caddie similar drops jobs whose title contains a roles.exclude entry or
+# whose company is excluded; it matches on a saved posting, not on include.
 roles:
   include:
     - data scientist

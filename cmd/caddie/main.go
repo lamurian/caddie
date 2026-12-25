@@ -24,7 +24,7 @@ type env struct {
 	lookup         config.LookupFunc
 	dotenv         string
 	lookPath       func(string) (string, error)
-	client         source.Doer   // HTTP for search and posting save
+	client         source.Doer   // HTTP for similar and posting
 	today          func() string // the date as YYYY-MM-DD
 	quarto         func(bin string) document.Quarto
 }
@@ -33,7 +33,7 @@ type command func(args []string, e env) error
 
 var commands = map[string]command{
 	"profile":    cmdProfile,
-	"search":     cmdSearch,
+	"similar":    cmdSimilar,
 	"seen":       cmdSeen,
 	"posting":    cmdPosting,
 	"finding":    cmdFinding,
@@ -58,8 +58,8 @@ Commands:
   validate [preferences|answers]      check both files against their schema
   profile [--json] [--with-contact] [--with-family]
                                       JSON summary of history/ + preferences.yml
-  search [--source s] [--limit n] [--include-seen]
-                                      JSON jobs from enabled boards and portals
+  similar <slug> [--limit n] [--include-seen]
+                                      JSON openings like a saved posting, and whether open
   seen add <id…> --shown|--rejected   record jobs shown to or rejected by the user
   seen list [--rejected]              JSON of seen.jsonl, one entry per job
   posting save <url> [--force]        fetch a posting into postings/<slug>.md

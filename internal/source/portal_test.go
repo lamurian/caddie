@@ -143,62 +143,26 @@ func TestPortalSalaryNeedsCurrencyOrPeriod(t *testing.T) {
 	}
 }
 
+// Enabled portals follow the boards in order; a skipped one is a notice.
 func TestBuildPortals(t *testing.T) {
 	html, js := loadExample(t, "example-html"), loadExample(t, "example-json")
 	jsr := Portal{Org: "un", Name: "UN", JSRendered: true}
 	why := Portal{Org: "acme", Name: "Acme", JSRendered: true, SkipReason: "terms forbid it"}
-	prefs := allEnabled()
-	prefs.Portals = []string{"example-html", "example-json", "un", "acme"}
-	portals := []Portal{html, js, jsr, why}
-	cases := []struct {
-		only, notice string
-		want         []string
-	}{
-		{"", "portal:un: skipped: listing needs JavaScript (see portals/un.yml notes)",
-			append(append([]string{}, Names...), "portal:example-html", "portal:example-json")},
-		{"portal", "portal:un: skipped: listing needs JavaScript", []string{"portal:example-html", "portal:example-json"}},
-		{"portal:example-json", "", []string{"portal:example-json"}},
-		{"portal:acme", "portal:acme: skipped: terms forbid it (see portals/acme.yml notes)", nil},
-		{"portal:who", "portal:who: skipped: not in sources.portals in preferences.yml", nil},
-		{Remotive, "", []string{Remotive}},
-	}
-	for _, c := range cases {
-		srcs, notices := Build(prefs, Keys{"id", "key"}, c.only, nil, portals)
-		if !reflect.DeepEqual(names(srcs), c.want) || !strings.Contains(strings.Join(notices, "\n"), c.notice) ||
-			(c.notice == "") != (len(notices) == 0) {
-			t.Errorf("--source %q: %v, notices %v", c.only, names(srcs), notices)
-		}
-	}
-	prefs.Portals = nil
-	if _, notices := Build(prefs, Keys{"id", "key"}, "portal", nil, nil); len(notices) != 1 ||
-		!strings.Contains(notices[0], "sources.portals is empty") {
-		t.Errorf("no portals enabled: %v", notices)
+	srcs, notices := Build(allEnabled(), Keys{"id", "key"}, nil, []Portal{html, js, jsr, why})
+	want := append(append([]string{}, Names...), "portal:example-html", "portal:example-json")
+	wantNotices := []string{"portal:un: skipped: listing needs JavaScript (see portals/un.yml notes)",
+		"portal:acme: skipped: terms forbid it (see portals/acme.yml notes)"}
+	if !reflect.DeepEqual(names(srcs), want) || !reflect.DeepEqual(notices, wantNotices) {
+		t.Errorf("sources %v, notices %v", names(srcs), notices)
 	}
 }
 
-func TestPortalOrgsAndKnown(t *testing.T) {
-	enabled := []string{"who", "un"}
-	for only, want := range map[string][]string{"": enabled, "portal": enabled, "portal:un": {"un"}, "lever-board": nil} {
-		if got := PortalOrgs(enabled, only); !reflect.DeepEqual(got, want) {
-			t.Errorf("PortalOrgs(%q) = %v, want %v", only, got, want)
-		}
-	}
-	for name, want := range map[string]bool{"portal": true, "portal:who": true, "portal:un-dpo2": true,
-		"portal:": false, "portal:WHO": false, "portals": false, "remotive": true, "bogus": false} {
-		if Known(name) != want {
-			t.Errorf("Known(%q) = %v", name, !want)
-		}
-	}
-}
-
-// A failing portal is a notice; the other sources still return.
+// A failing portal is a notice, and the source counts as failed.
 func TestPortalFailureIsNotice(t *testing.T) {
 	d := &portalDoer{t: t, routes: map[string]string{}}
-	srcs := []Source{&portalSource{p: loadExample(t, "example-html"), client: d},
-		stubSource{name: Remotive, jobs: []Job{job("remotive:1", "https://r.example/1", "Analyst", "R")}}}
-	res, err := Search(context.Background(), srcs, nil, Filter{})
-	if err != nil || len(res.Jobs) != 1 || len(res.Notices) != 1 ||
-		!strings.HasPrefix(res.Notices[0], "portal:example-html: skipped: fetch failed: https://careers.example.org/vacancies") {
-		t.Errorf("got %+v, %v", res, err)
+	jobs, notices, ok := Collect(context.Background(), &portalSource{p: loadExample(t, "example-html"), client: d}, nil)
+	if ok || len(jobs) != 0 || len(notices) != 1 ||
+		!strings.HasPrefix(notices[0], "portal:example-html: skipped: fetch failed: https://careers.example.org/vacancies") {
+		t.Errorf("got %v, %v, %v", jobs, notices, ok)
 	}
 }

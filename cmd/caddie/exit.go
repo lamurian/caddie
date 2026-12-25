@@ -13,6 +13,7 @@ import (
 	"github.com/lamurian/caddie/internal/posting"
 	"github.com/lamurian/caddie/internal/profile"
 	"github.com/lamurian/caddie/internal/setup"
+	"github.com/lamurian/caddie/internal/similar"
 	"github.com/lamurian/caddie/internal/source"
 	"github.com/lamurian/caddie/internal/workspace"
 )
@@ -68,6 +69,7 @@ var exitCodes = []struct {
 	{errNotFound, exitNotFound},
 	{fit.ErrNotFound, exitNotFound},
 	{outcome.ErrNotFound, exitNotFound},
+	{similar.ErrNoSeed, exitNotFound},
 	{document.ErrNotVerified, exitRefused},
 	{posting.ErrClosed, exitRefused},
 	{finding.ErrQuoteAbsent, exitRefused},

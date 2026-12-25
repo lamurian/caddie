@@ -11,7 +11,7 @@ import (
 const bcgSlugJob = "https://careers.bcg.com/global/en/job/900201/Consultant-Fictional-Public-Sector-Practice"
 
 // `caddie posting save` on a slugged BCG job page takes the bcg portal's
-// source, ats and the same ID search gives that job (ADR 0031).
+// source, ats and the same ID its listing gives that job (ADR 0031).
 func TestPostingSavePortalBCGSlug(t *testing.T) {
 	vars := portalWorkspace(t, "", map[string]string{"bcg": "../../portals/bcg.yml"})
 	bcgHTTP := fakeHTTP{bcgSlugJob: "../portals/bcg/detail-900201.html"}

@@ -104,7 +104,7 @@ func LoadPortals(dir string, orgs []string) ([]Portal, []string, error) {
 	return portals, notices, nil
 }
 
-// SourceName is the portal's Job.Source and --source value, "portal:<org>".
+// SourceName is the portal's Job.Source, "portal:<org>".
 func (p Portal) SourceName() string { return PortalFamily + ":" + p.Org }
 
 // Skip says why search skips the portal: skip_reason when set, else
