@@ -40,6 +40,10 @@ exit 4); `init [--questions] [--answers <file|->]` and
 [ADR 0032](../docs/adr/0032-setup-init-and-schemas.md)). Flags may
 come before or after arguments. A malformed `answers.yml` is exit 4; an
 unknown `--for` slug or a missing file is exit 5.
+`finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"`
+and `finding show <company>` (phase 11,
+[ADR 0034](../docs/adr/0034-findings.md)); a quote not on the page or a
+private address is exit 7, a malformed findings file exit 4.
 
 ## Exit codes
 

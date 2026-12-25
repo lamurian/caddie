@@ -30,6 +30,7 @@ errors; `caddie search` exits 3 naming the file and the key.
 | `skip_reason` | Any other reason search skips the portal (an API refusal, the terms); the notice quotes it |
 | `deadline_tz` | IANA zone (`America/New_York`): an RFC 3339 deadline with an offset becomes this zone's date ([ADR 0029](../docs/adr/0029-portal-deadline-timezone.md)) |
 | `notes` | Free text: limitations, terms of use |
+| `research` | Official pages (budget or funding, annual report, newsroom) where `finding add` starts; `finding show` lists them ([ADR 0034](../docs/adr/0034-findings.md)); never fetched by `search`, so not on the allowlist |
 
 For HTML a field is a CSS selector inside the item, optionally ending in
 `@attr` (`a@href`; `@data-id` is the item's own attribute). For JSON it is a
@@ -50,9 +51,8 @@ detail_url: https://careers.example.org/job?id={id}
 ats: taleo
 ```
 
-Enabled in `preferences.yml` → `sources.portals`; `--source portal` queries
-every enabled portal, `--source portal:<org>` one. `posting save`
-recognises every config here, enabled or not, and takes `ats` from it.
+`preferences.yml` → `sources.portals` enables them; `--source portal[:<org>]`
+queries all or one. `posting save` recognises every config here.
 
 Each item becomes a job with ID `portal:<org>:<id>` (`fields.id`, else the
 `{id}` `detail_url` captures from the URL, else a URL hash). `roles.include`
@@ -79,15 +79,14 @@ below (`internal/source/allowlist_test.go` checks it).
 | `bain` | `www.bain.com` | Discovery-only | The listing API refuses direct access (403), so search skips it; `posting save` reads job pages' JSON-LD |
 | `mckinsey` | `www.mckinsey.com` | Discovery-only | Terms forbid automated collection, so search calls nothing; applying is on `mckinsey.avature.net` (account); `gateway.mckinsey.com` is the page's own search XHR |
 
-Discovery-only portals set `js_rendered: true` (notice: "listing needs
-JavaScript") or `skip_reason`, which the notice quotes: bain's API refusal,
-mckinsey's terms. Browse `listing_url` by hand; `posting save` still
-recognises their job pages.
+Discovery-only portals set `js_rendered: true` or `skip_reason` (the notice
+quotes it). Browse `listing_url` by hand; `posting save` still recognises
+their job pages.
 
 ## Discovery, not application
 
-These portals usually need accounts, multi-page forms and CAPTCHAs, so
-applying normally ends in the **manual checklist**: the designed outcome.
+These portals need accounts and CAPTCHAs, so applying ends in the **manual
+checklist**: the designed outcome.
 
 ## Contributing a portal
 
@@ -96,4 +95,5 @@ applying normally ends in the **manual checklist**: the designed outcome.
 2. Write `portals/<org>.yml` against the schema.
 3. Add a test that parses the fixture into the expected postings.
 4. List its hosts above and add them to `docker/proxy/allowlist.conf`.
+   Give 2–4 `research` pages that you loaded, or say which you could not.
 5. Only scrape sites whose terms allow automated access (PRD §3).

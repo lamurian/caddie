@@ -7,6 +7,12 @@ listing_url: https://worldbankgroup.csod.com/ux/ats/careersite/1/home?c=worldban
 detail_url: https://worldbankgroup.csod.com/ux/ats/careersite/1/home/requisition/{id}?c=worldbankgroup
 ats: cornerstone
 js_rendered: true
+# Official pages, loaded 2026-12-25 (ADR 0034): annual report (with the
+# financial statements), WBG Finances One, news.
+research:
+  - https://www.worldbank.org/en/about/annual-report
+  - https://financesone.worldbank.org/
+  - https://www.worldbank.org/ext/en/news
 notes: >-
   Unsupported for search, so caddie search skips it with a notice; posting
   save still recognises its job pages. VERIFIED live 2026-11-03 with

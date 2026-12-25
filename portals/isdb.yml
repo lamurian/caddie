@@ -9,6 +9,12 @@ fields:
   url: "@data-url"
   location: .sub-section-desktop .section-field.location div
 ats: successfactors
+# Official pages, loaded 2026-12-25 (ADR 0034): funding (investor
+# relations), publications (annual reports), news.
+research:
+  - https://www.isdb.org/investor-relations
+  - https://www.isdb.org/publications
+  - https://www.isdb.org/news
 notes: >-
   www.isdb.org/careers is a 404; the site's Careers link goes to
   careers.isdb.org, a SAP SuccessFactors (Recruiting Marketing) career

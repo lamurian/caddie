@@ -7,6 +7,7 @@ import (
 	"github.com/lamurian/caddie/internal/browse"
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/document"
+	"github.com/lamurian/caddie/internal/finding"
 	"github.com/lamurian/caddie/internal/memory"
 	"github.com/lamurian/caddie/internal/posting"
 	"github.com/lamurian/caddie/internal/profile"
@@ -48,11 +49,13 @@ var exitCodes = []struct {
 	{errCheckFailed, exitCheckFailed},
 	{errUsage, exitUsage},
 	{document.ErrKind, exitUsage},
+	{finding.ErrInput, exitUsage},
 	{setup.ErrAnswer, exitUsage},
 	{config.ErrConfig, exitConfig},
 	{profile.ErrMalformed, exitMalformed},
 	{workspace.ErrBadPosting, exitMalformed},
 	{workspace.ErrUnknownStatus, exitMalformed},
+	{finding.ErrMalformed, exitMalformed},
 	{memory.ErrMalformedAnswers, exitMalformed},
 	{workspace.ErrBadMove, exitUsage},
 	{posting.ErrNoSteps, exitUsage},
@@ -62,6 +65,8 @@ var exitCodes = []struct {
 	{posting.ErrNoPosting, exitNotFound},
 	{errNotFound, exitNotFound},
 	{document.ErrNotVerified, exitRefused},
+	{finding.ErrQuoteAbsent, exitRefused},
+	{finding.ErrRefused, exitRefused},
 	{browse.ErrInvalidSession, exitRefused},
 	{browse.ErrUploadOutsideHandoff, exitRefused},
 	{browse.ErrScreenshotOutsideTrace, exitRefused},

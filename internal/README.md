@@ -12,6 +12,7 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 | [`profile`](profile/README.md) | Parse `history/*.md` + `about.md` into a struct → JSON | §12.1–12.2 |
 | [`doctor`](doctor/README.md) | Health checks behind `caddie doctor`; reports, never changes | §7 |
 | [`posting`](posting/README.md) | Fetch, extract, frontmatter, reviews merge, manual checklist | §6.1, §12.3–12.4 |
+| [`finding`](finding/README.md) | Sourced employer facts in `findings/`, the quote check, staleness | §12.9 |
 | [`source`](source/README.md) | Adapters: adzuna, remotive, arbeitnow, greenhouse, lever, portal | §7 |
 | [`memory`](memory/README.md) | `.caddie/seen.jsonl`, the last-search cache, `answers.yml` | §12.5 |
 | [`document`](document/README.md) | `Verify`, `Keywords`, `Render` (Quarto) + verified hashes | §6.2–6.3 |
@@ -26,7 +27,7 @@ tested against `testdata/` ([ADR 0001](../docs/adr/0001-skill-plus-cli.md)).
 `doctor` may use every package it checks. `source` uses only `config`,
 returns plain structs and never touches the filesystem layout; `memory`
 stores `source.Job` values in its search cache. `browse` depends only on `config`; `setup` uses `config` and `memory`. No cycles; no package
-imports `cmd`.
+imports `cmd`. `finding` uses `source` (HTTP, page text) and `workspace` (`Slug`).
 
 ## Conventions
 

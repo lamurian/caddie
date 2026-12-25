@@ -6,6 +6,13 @@ listing_url: https://www.mckinsey.com/careers/search-jobs
 detail_url: https://www.mckinsey.com/careers/search-jobs/jobs/{id}
 ats: avature
 skip_reason: the terms forbid automated collection
+# Official pages (ADR 0034). NOT VERIFIED by loading: both were found by web
+# search on 2026-12-25, but www.mckinsey.com resets this container's
+# connections. McKinsey's terms forbid automated collection (see notes), so
+# read them in a browser rather than through `finding add`.
+research:
+  - https://www.mckinsey.com/about-us/overview
+  - https://www.mckinsey.com/about-us/media
 notes: >-
   Unsupported for search because of the terms, not the markup: McKinsey's
   terms of use (section 3, last updated 2025-01-28) say you may not

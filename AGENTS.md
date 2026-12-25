@@ -48,7 +48,7 @@ always stays with the human. Full spec: [`PROPOSAL.md`](PROPOSAL.md) (the PRD).
 | Path | Purpose | Guide |
 |------|---------|-------|
 | `cmd/` | CLI entry point (`cmd/caddie`), exit codes | [README](cmd/README.md), [caddie](cmd/caddie/README.md) |
-| `internal/` | All Go packages: config, workspace, profile, doctor, posting, source, memory, document, browse, setup | [README](internal/README.md); one per package |
+| `internal/` | All Go packages: config, workspace, profile, doctor, posting, source, memory, document, browse, setup, finding | [README](internal/README.md); one per package |
 | `.agents/skills/` | The Agent Skill the agent loads (`.agents/skills/caddie/SKILL.md`), found automatically ([ADR 0025](docs/adr/0025-skill-in-agents-dir.md)) | [.agents](.agents/README.md), [skills](.agents/skills/README.md), [caddie](.agents/skills/caddie/README.md), [references](.agents/skills/caddie/references/README.md) |
 | `schemas/` | JSON Schemas for `preferences.yml` and `answers.yml` ([ADR 0032](docs/adr/0032-setup-init-and-schemas.md)) | [README](schemas/README.md) |
 | `templates/` | Quarto templates for resume and cover letter | [README](templates/README.md) |
@@ -76,6 +76,7 @@ nothing else in it is ever committed
 | `resumes/`, `cover-letters/` | Tailored Markdown drafts and rendered PDFs | [resumes](resumes/README.md), [cover-letters](cover-letters/README.md) |
 | `handoff/` | Current PDFs mounted read-only into the browser | [handoff](handoff/README.md) |
 | `reviews/` | User-maintained `reviews/<company>.md` | [reviews](reviews/README.md) |
+| `findings/` | Sourced employer facts `<company>.md`, written by `caddie` only | [findings](findings/README.md) |
 | `.caddie/` | `seen.jsonl`, `verified/` hashes (ignored entirely) | — |
 
 ## Configuration files
