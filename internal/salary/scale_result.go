@@ -9,6 +9,8 @@ type Query struct {
 	Station string
 	// Contract is the kind of contract, such as "consultancy"; may be empty.
 	Contract string
+	// Title is the job title, read for the kind of post; may be empty.
+	Title string
 	// Today dates the staleness warnings; zero gives none.
 	Today time.Time
 }
@@ -56,6 +58,9 @@ type Result struct {
 	Midpoint       *Point      `json:"midpoint,omitempty"`
 	PostAdjustment *Adjustment `json:"post_adjustment,omitempty"`
 	Sources        []Ref       `json:"sources"`
-	Note           string      `json:"note,omitempty"`
-	Warnings       []string    `json:"warnings,omitempty"`
+	// Conditional says what the figures depend on when the duty station does
+	// not settle it.
+	Conditional string   `json:"conditional,omitempty"`
+	Note        string   `json:"note,omitempty"`
+	Warnings    []string `json:"warnings,omitempty"`
 }

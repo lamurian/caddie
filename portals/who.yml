@@ -19,6 +19,10 @@ fields:
   location: column.1
 detail_url: https://careers.who.int/careersection/ex/jobdetail.ftl?job={id}&lang=en
 ats: taleo
+# WHO pays "in accordance with the United Nations Common System which is
+# established by the International Civil Service Commission (ICSC)":
+# https://www.who.int/careers/staff-appointments (read 2026-12-25).
+pay_scales: [un-common-system]
 # Official pages, loaded 2026-12-25 (ADR 0034): funding, budget, news.
 research:
   - https://www.who.int/about/funding

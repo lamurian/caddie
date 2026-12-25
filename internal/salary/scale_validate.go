@@ -20,7 +20,7 @@ func (s *Scale) validate() error {
 	}
 	checks := []func() error{
 		s.validateHeader, s.validateContracts, s.validateGrades,
-		s.validateEntryStep, s.validatePostAdjustment,
+		s.validateEntryStep, s.validatePostAdjustment, s.validateStations,
 	}
 	for _, check := range checks {
 		if err := check(); err != nil {

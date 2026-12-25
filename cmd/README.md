@@ -14,7 +14,7 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 ## Subcommands
 
 `profile`, `search`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
-`render`, `outcome`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
+`render`, `outcome`, `follow-ups`, `doctor`, `init`, `validate`, `salary`. Each is introduced by the
 phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
 `profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
 `search [--source s] [--limit n] [--include-seen]`,
@@ -46,6 +46,12 @@ exit 4, a slug not in `postings/` exit 5).
 and `finding show <company>` (phase 11,
 [ADR 0034](../docs/adr/0034-findings.md); a quote not on the page, a private
 address or a `no_fetch` site is exit 7, a malformed findings file exit 4).
+`salary <slug> [--country cc] [--isco code]` (phase 11,
+[ADR 0037](../docs/adr/0037-salary-lookup.md)) prints and saves
+`{slug, at, job, figures[], missing[], advice?}`; figures are in source order,
+never merged, each with `kind`, `source`, `url`, `date` or `year`, `currency`,
+`period`, `basis`. All keys: [`internal/salary`](../internal/salary/README.md).
+No figure is still exit 0.
 
 ## Exit codes
 

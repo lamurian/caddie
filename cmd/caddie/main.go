@@ -41,6 +41,7 @@ var commands = map[string]command{
 	"verify":     cmdVerify,
 	"keywords":   cmdKeywords,
 	"fit":        cmdFit,
+	"salary":     cmdSalary,
 	"render":     cmdRender,
 	"outcome":    cmdOutcome,
 	"follow-ups": cmdFollowUps,
@@ -76,6 +77,8 @@ Commands:
   keywords <posting.md> <doc.md> [--json]
                                       keyword coverage of a draft against a posting
   fit <slug> --table <file|->         check evidence in history/, compute the bands
+  salary <slug> [--country cc] [--isco code]
+                                      pay from the posting, scales, adverts and survey
   render resume|cover-letter <slug> [--json]
                                       verified draft to PDF
   outcome add <slug> <stage> [--on <date>] [--note "…"]

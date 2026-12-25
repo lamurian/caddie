@@ -19,11 +19,15 @@ func (s *Scale) Excluded(kind string) bool {
 }
 
 // Lookup returns the first, last and usual entry step of a grade, with the
-// take-home pay when the duty station's post adjustment is known. An
+// take-home pay when the duty station's post adjustment is known. It refuses a
+// kind of post the scale excludes and a duty station it does not cover. An
 // unavailable scale gives a result with that status and no figures.
 func (s *Scale) Lookup(q Query) (Result, error) {
 	if s.Excluded(q.Contract) {
 		return Result{}, fmt.Errorf("%w: %s excludes %q", ErrExcluded, s.ID, q.Contract)
+	}
+	if kind, ok := s.excludedKind(postKinds(q.Contract, q.Title, q.Grade)); ok {
+		return Result{}, fmt.Errorf("%w: %s excludes %s", ErrExcluded, s.ID, kind)
 	}
 	r := Result{Scale: s.ID, Name: s.Name, Status: s.Status, Grade: q.Grade, Note: s.Note}
 	if s.Status == StatusUnavailable {
@@ -31,6 +35,11 @@ func (s *Scale) Lookup(q Query) (Result, error) {
 		r.warnStale("the check for a pay scale", s.CheckedOn, q.Today)
 		return r, nil
 	}
+	conditional, err := s.Stations.check(q.Station)
+	if err != nil {
+		return Result{}, err
+	}
+	r.Conditional = conditional
 	name, g, err := s.grade(q.Grade)
 	if err != nil {
 		return Result{}, err

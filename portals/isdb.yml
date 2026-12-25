@@ -9,6 +9,8 @@ fields:
   url: "@data-url"
   location: .sub-section-desktop .section-field.location div
 ats: successfactors
+# IsDB publishes no scale; the file says so. Its P3 and P4 are not UN grades.
+pay_scales: [islamic-development-bank]
 # Official pages, loaded 2026-12-25 (ADR 0034): funding (investor
 # relations), publications (annual reports), news.
 research:

@@ -1,23 +1,42 @@
 # internal/salary
 
-Loads the official pay scales in [`pay-scales/`](../../pay-scales/README.md)
-and looks up a grade and duty station (PRD §12.11,
-[ADR 0036](../../docs/adr/0036-salary-sources.md)). No network, no state.
+What a post pays: the official pay scales in
+[`pay-scales/`](../../pay-scales/README.md), and `Build`, the report behind
+`caddie salary` (PRD §12.11,
+[ADR 0036](../../docs/adr/0036-salary-sources.md),
+[0037](../../docs/adr/0037-salary-lookup.md)).
+
+## Scales (`scale_*.go`)
 
 ```go
 s, err := salary.Load("pay-scales", "un-common-system")
 r, err := s.Lookup(salary.Query{Grade: "P3", Station: "Geneva, Switzerland",
-    Contract: "fixed-term", Today: time.Now()})
+    Contract: "fixed-term", Title: "Analyst (P-3)", Today: time.Now()})
 ```
 
-- `Result` holds the first, last and usual entry step, take-home pay when the
-  station is known, sources and warnings. It never holds a mean or a median.
-- A figure more than 15 months older than `Today` draws a warning.
-- Errors: `ErrNoScale`, `ErrBadScale`, `ErrUnknownGrade`, `ErrExcluded`.
-- An `unavailable` scale is not an error: the result has no figures.
+`Result` holds the first, last and usual entry step, take-home pay when the
+station is known, sources and warnings; never a mean or a median. Errors:
+`ErrNoScale`, `ErrBadScale`, `ErrUnknownGrade`, `ErrExcluded`,
+`ErrNotCovered`. An `unavailable` scale is not an error: it has no figures.
+
+## Report (`report_*.go`)
+
+`Build(ctx, Input)` asks the posting, the portal's scales, Adzuna and
+Eurostat, in that order. A source without a figure is an entry in `missing`,
+never an error. `Save` and `LoadReport` keep one report per posting in
+`.caddie/salary/`.
+
+| Key | Holds |
+|-----|-------|
+| `job` | what was looked up, with `country`, `portal` and `isco` as read |
+| `figures[]` | `kind` (`posting`, `pay_scale`, `adverts`, `survey`), `source`, `url`, `date` or `year`, `currency`, `period`, `basis`, `estimated`, `notes`; when known `range{low,high,of}`, `mean`, `median`, `sample_size`, `values`, `buckets`, `median_bucket`, `conditional` |
+| `figures[].scale` | the `Result`: `first`, `entry`, `last`, `midpoint`, `post_adjustment`, `sources`, `warnings` |
+| `missing[]` | `kind`, `source`, `reason`, `url` |
+| `advice` | set only when there is no figure |
 
 ## Contributing
 
-Keep the loader general: a new organisation should need a data file only.
-Tests use fictional scales, plus checks of the real files against cells read
-from the official documents.
+Keep the loader general: a new organisation should need a data file and a
+`pay_scales` line in its portal config. Add report keys; never rename them.
+Tests use fictional people, `testdata/paydata/`, and checks of the real scale
+files against cells read from the official documents.

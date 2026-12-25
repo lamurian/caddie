@@ -16,6 +16,7 @@ detail_url: https://careers.un.org/jobSearchDescription/{id}?language=en
 # endDate is 23:59 New York time sent as UTC: convert it (ADR 0029).
 deadline_tz: America/New_York
 ats: inspira
+pay_scales: [un-common-system]
 # Official pages, loaded 2026-12-25 (ADR 0034): the budget committee, the
 # Secretary-General's annual report and UN News.
 research:

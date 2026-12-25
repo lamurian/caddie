@@ -31,6 +31,7 @@ errors; `caddie search` exits 3 naming the file and the key.
 | `deadline_tz` | IANA zone (`America/New_York`): an RFC 3339 deadline with an offset becomes this zone's date ([ADR 0029](../docs/adr/0029-portal-deadline-timezone.md)) |
 | `notes` | Free text: limitations, terms of use |
 | `research` | Official pages (budget or funding, annual report, newsroom) where `finding add` starts; `finding show` lists them ([ADR 0034](../docs/adr/0034-findings.md)); never fetched by `search` |
+| `pay_scales` | Names in [`pay-scales/`](../pay-scales/README.md) a posting of this employer is read on ([ADR 0037](../docs/adr/0037-salary-lookup.md)) |
 | `no_fetch` | `true` if the terms forbid automated collection: `finding add` refuses sources on the portal's domain and its subdomains (exit 7). Needs `skip_reason`; no `research` |
 
 For HTML a field is a CSS selector inside the item, optionally ending in
@@ -85,8 +86,7 @@ forbid automated collection, also set `no_fetch: true`.
 
 ## Discovery, not application
 
-These portals usually need accounts and CAPTCHAs. You apply there yourself;
-Caddie never fills in a form ([ADR 0033](../docs/adr/0033-navigator-scope.md)).
+These portals usually need accounts and CAPTCHAs: apply there yourself. Caddie never fills in a form ([ADR 0033](../docs/adr/0033-navigator-scope.md)).
 
 ## Contributing a portal
 

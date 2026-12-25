@@ -45,6 +45,8 @@ type Scale struct {
 	EntryStep      *EntryStep       `yaml:"entry_step"`
 	Grades         map[string]Grade `yaml:"grades"`
 	PostAdjustment *PostAdjustment  `yaml:"post_adjustment"`
+	// Stations limits the scale to some duty stations; nil means everywhere.
+	Stations *Coverage `yaml:"stations"`
 }
 
 // Grade is either a list of steps or a min, optional mid and max.
