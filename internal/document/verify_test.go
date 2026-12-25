@@ -87,7 +87,7 @@ func TestVerifyFixtures(t *testing.T) {
 	}
 }
 
-// The settled draft format (references/tailor.md): the template adds name
+// The settled draft format (references/documents.md): the template adds name
 // and contact, so drafts carry none. #/## heading text is structure and
 // passes whatever it says; contact details in the body are claims and fail.
 func TestVerifyDraftFormat(t *testing.T) {

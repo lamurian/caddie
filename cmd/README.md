@@ -13,48 +13,10 @@ The `caddie` CLI entry point lives in `cmd/caddie/main.go`
 
 ## Subcommands
 
-`profile`, `similar`, `seen`, `posting save`, `answers`, `verify`, `keywords`,
-`fit`, `finding`, `salary`, `brief`, `render`, `outcome`, `follow-ups`, `doctor`, `init`, `validate`. Each is introduced by the
-phase in [`docs/tasks/`](../docs/tasks/README.md) that owns it. Implemented:
-`profile [--json] [--with-contact] [--with-family]` and `doctor [--json]` (phase 01);
-`seen add <id…> --shown|--rejected`, `seen list [--rejected]` and
-`posting save <url>` (phase 02); `posting save [--force]` refusing a closed
-job and `posting check <slug>` (phase 10,
-[ADR 0033](../docs/adr/0033-navigator-scope.md)); `posting save --text <file|->`
-and `posting add-page <slug> <url>|--text <file|->`; `posting save` for portal URLs
-(phase 03); `similar <slug> [--limit n] [--include-seen]` (JSON, phase 13,
-[ADR 0037](../docs/adr/0037-similar-matching-and-scoring.md); replaces
-`search`; an unknown slug is exit 5, every source failing exit 8); `answers add --key k --scope s "<text>"`,
-`answers show [--for <slug>] [--form]` and `answers list` (phase 04,
-[ADR 0020](../docs/adr/0020-answers-scopes-and-form-keys.md));
-`verify <doc.md> [--json]` and `keywords <posting.md> <doc.md> [--json]`
-(phase 04, [ADR 0021](../docs/adr/0021-claim-extraction-and-non-factual-prose.md));
-`render resume|cover-letter <slug> [--json]` (phase 05,
-[ADR 0022](../docs/adr/0022-render-naming-and-gate.md));
-`outcome add <slug> <stage> [--on <date>] [--note "…"]`,
-`outcome list [<slug>]` and `outcome stats` (JSON, phase 12,
-[ADR 0035](../docs/adr/0035-fit-bands-and-outcomes.md); an order rule or an
-existing archive is exit 6); `follow-ups [--json]` (phase 08,
-[ADR 0027](../docs/adr/0027-follow-ups.md); a malformed posting or date is
-exit 4); `init [--questions] [--answers <file|->]` and
-`validate [preferences|answers]` (first-run setup,
-[ADR 0032](../docs/adr/0032-setup-init-and-schemas.md)). Flags may
-come before or after arguments. A malformed `answers.yml` is exit 4; an
-unknown `--for` slug or a missing file is exit 5.
-`fit <slug> --table <file|->` (phase 11,
-[ADR 0035](../docs/adr/0035-fit-bands-and-outcomes.md); a malformed table is
-exit 4, a slug not in `postings/` exit 5).
-`finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"`
-and `finding show <company>` (phase 11,
-[ADR 0034](../docs/adr/0034-findings.md); a quote not on the page, a private
-address or a `no_fetch` site is exit 7, a malformed findings file exit 4).
-`salary <slug> [--country cc] [--isco code]` (phase 11,
-[ADR 0038](../docs/adr/0038-salary-lookup.md)) prints and saves
-`{slug, at, job, figures[], missing[], advice?}`; figures are in source order,
-never merged, each with `kind`, `source`, `url`, `date` or `year`, `currency`,
-`period`, `basis`. All keys: [`internal/salary`](../internal/salary/README.md).
-No figure is still exit 0.
-`brief <slug>` ([ADR 0039](../docs/adr/0039-briefing-page.md)): no fit or salary result is exit 5, a refused slot 7.
+`init`, `validate`, `doctor`, `profile`, `posting`, `finding`, `fit`, `salary`,
+`brief`, `answers`, `verify`, `keywords`, `render`, `outcome`, `follow-ups`,
+`similar`, `seen`. Syntax, flags and behaviour of each, grouped by workflow:
+[`cmd/caddie/README.md`](caddie/README.md). `caddie help` prints the same list.
 
 ## Exit codes
 
@@ -67,12 +29,12 @@ Defined in `cmd/caddie/exit.go`, the contract of
 |------|---------|---------------------|
 | 0 | Success | Continue |
 | 1 | A check failed (`doctor` found a problem; `verify` found an untraceable claim) | Read the output, fix the cause, rerun |
-| 2 | Usage error: unknown command, bad flag or argument | Fix the command line |
-| 3 | Configuration error: `.env`, an env var or `preferences.yml` is invalid or missing | Show the message to the user |
-| 4 | Malformed input: `history/` or a posting breaks its schema; the message names file and line | Show the file and line to the user |
-| 5 | Not found: no job posting at a URL, an unknown slug or a missing file | Check the URL, slug or path |
-| 6 | Illegal posting status transition | Do not edit `status` by hand; follow the workflow |
-| 7 | Refused by a safety rule: `posting save` of a closed job without `--force`; `render` on an unverified or edited draft; `finding add` with a quote not on the page; a request to a private address or a `no_fetch` site | Stop; never work around it |
+| 2 | Usage error: unknown command, bad flag or argument, or unusable pasted text | Fix the command line |
+| 3 | Configuration error: `.env`, an env var, `preferences.yml`, a `portals/` file or a pay scale file is invalid or missing | Show the message to the user |
+| 4 | Malformed input: `history/`, a posting, `answers.yml`, a fit table or a findings file breaks its format; the message names the file, and the line where it can | Fix a fit table you wrote; show any other file and line to the user |
+| 5 | Not found: no job posting at a URL, an unknown slug, a missing file, or no `fit` or `salary` result for `brief` | Check the URL, slug or path; run the command the message names |
+| 6 | Illegal posting status transition or outcome order | Do not edit `status` by hand; follow the workflow |
+| 7 | Refused by a safety rule: `posting save` of a closed job without `--force`; `render` on an unverified or edited draft; `finding add` with a quote not on the page; `brief` with slot text it cannot keep; a request to a private address or a `no_fetch` site | Never work around it; do only what the message or the workflow says |
 | 8 | External tool or network failure: HTTP or `quarto` | Run `caddie doctor`, retry once, then tell the user |
 | 9 | Internal error | Report it to the user |
 <!-- exit-codes:end -->
@@ -88,6 +50,8 @@ Defined in `cmd/caddie/exit.go`, the contract of
   `exit-codes.md`.
 - One file per subcommand group (e.g. `cmd/caddie/answers.go`) so that
   `main.go` stays small; every file stays under 300 lines.
+- A Go test checks that every `caddie …` command in the skill, its
+  references, `README.md` and `AGENTS.md` exists with those flags.
 - Standard library `flag` (or a single small dependency) is preferred; adding
   a CLI framework needs an ADR.
 
@@ -96,4 +60,5 @@ Defined in `cmd/caddie/exit.go`, the contract of
 1. Add or change the handler in its own file.
 2. Add a test that runs the command against `testdata/`, and assert both the
    output and the exit code.
-3. Update the CLI table in `.agents/skills/caddie/SKILL.md` if the surface changed.
+3. Update the table in `cmd/caddie/README.md` and the skill reference that
+   uses the command, if the surface changed.

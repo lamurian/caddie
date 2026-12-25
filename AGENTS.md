@@ -1,3 +1,6 @@
+**Using Caddie** (someone shares a job link, asks for a CV, salary, similar jobs, …)? Read [`.agents/skills/caddie/SKILL.md`](.agents/skills/caddie/SKILL.md) and follow it.
+**Developing Caddie** (changing its code or docs)? The rest of this file is for you.
+
 # AGENTS.md
 
 Start here if you are a coding agent (Pi, Goose, Claude Code, Codex…) or a
@@ -7,7 +10,7 @@ human contributor working on Caddie.
 
 An AI-assisted job application workflow: **one Go binary (`caddie`) plus an
 Agent Skill (`.agents/skills/caddie/SKILL.md`)**. The agent driving the skill supplies
-judgment: ranking, tailoring, writing. The binary supplies everything that
+judgment: reading requirements, writing, advising. The binary supplies everything that
 must be deterministic: parsing, verification, rendering, memory and file moves.
 The binary makes no LLM calls. Caddie never fills in or submits an
 application form. Full spec: [`PROPOSAL.md`](PROPOSAL.md) (the PRD).
@@ -71,14 +74,14 @@ nothing else in it is ever committed
 | Path | Holds | Guide |
 |------|-------|-------|
 | `postings/` | Saved postings `<slug>.md` with YAML frontmatter | [postings](postings/README.md) |
-| `applied/` | Submitted postings + resume and letter | [applied](applied/README.md) |
+| `applied/` | Sent applications: posting, briefing, documents, emails | [applied](applied/README.md) |
 | `manual/` | v2 manual checklists, read-only | [manual](manual/README.md) |
 | `resumes/`, `cover-letters/` | Tailored Markdown drafts and rendered PDFs | [resumes](resumes/README.md), [cover-letters](cover-letters/README.md) |
 | `emails/` | Email drafts `<slug>-<kind>.md`, sent by the user | [emails](emails/README.md) |
 | `reviews/` | User-maintained `reviews/<company>.md` | [reviews](reviews/README.md) |
 | `findings/` | Sourced employer facts `<company>.md`, written by `caddie` only | [findings](findings/README.md) |
 | `briefings/` | One-page briefings `<slug>.md`, written by `caddie brief` | [briefings](briefings/README.md) |
-| `.caddie/` | `seen.jsonl`, `verified/` hashes (ignored entirely) | — |
+| `.caddie/` | `seen.jsonl`, `outcomes.jsonl`, `verified/`, `fit/`, `salary/` (ignored entirely) | — |
 
 ## Configuration files
 
