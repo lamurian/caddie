@@ -23,7 +23,7 @@ const (
 )
 
 var (
-	// ErrKind marks a document kind other than resume or cover-letter.
+	// ErrKind marks an unknown kind of document to render or of email.
 	ErrKind = errors.New("unknown document kind")
 	// ErrNotVerified marks a draft whose exact content has no verified
 	// hash: it was never verified or was edited since (ADR 0004).

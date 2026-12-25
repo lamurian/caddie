@@ -19,7 +19,7 @@ in [`cmd/README.md`](../README.md) and
 | `posting_steps.go` | `caddie posting steps <slug> "<step>"…`: the `## Manual steps` checklist |
 | `move.go` | `caddie move <slug> applied\|manual [--reason …]` over `workspace.Move` |
 | `answers.go` | `caddie answers add\|show\|list` over `answers.yml`; finds a posting by slug |
-| `verify.go` | `caddie verify <doc.md> [--json]`: traces claims, records the verified hash; `readDoc` |
+| `verify.go` | `caddie verify <doc.md> [--json]`: traces claims of a draft or `emails/` email, records the verified hash; `readDoc` |
 | `fit.go` | `caddie fit <slug> --table <file\|->` over `internal/fit` |
 | `keywords.go` | `caddie keywords <posting.md> <doc.md> [--json]`: advisory keyword coverage |
 | `render.go` | `caddie render resume\|cover-letter <slug> [--json]` |

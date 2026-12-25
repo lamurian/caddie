@@ -19,11 +19,13 @@ const (
 
 // Sources are what a draft may claim: the profile, the answer values in
 // scope for the posting (global, company and posting), and the targets,
-// the posting's company and title, which a letter may name.
+// the posting's company and title, which a letter may name. Pay is set
+// only for a negotiation email.
 type Sources struct {
 	Profile profile.Profile
 	Answers []string
 	Targets []string
+	Pay     Pay
 }
 
 // Claim is one factual claim of a draft. Line is 1-based.
@@ -64,11 +66,17 @@ type verifier struct {
 // Verify extracts the factual claims of a Markdown draft and traces each
 // one to src (ADR 0004, ADR 0021). It never fails: a draft it cannot
 // read as structure is checked as prose, which is stricter.
-func Verify(doc []byte, src Sources) Report {
+func Verify(doc []byte, src Sources) Report { return verify(doc, src, false) }
+
+// verify checks a draft; email also reads a leading "Subject:" line.
+func verify(doc []byte, src Sources, email bool) Report {
 	text := strings.ReplaceAll(string(doc), "\r\n", "\n")
 	v := &verifier{c: newVerifyCorpus(src), lines: strings.Split(text, "\n"),
 		report: Report{Untraceable: []Claim{}}}
 	body := v.frontmatter()
+	if email {
+		body = v.subject(body)
+	}
 	for i := body; i < len(v.lines); {
 		i = v.line(i)
 	}

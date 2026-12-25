@@ -38,6 +38,10 @@ func cmdVerify(args []string, e env) error {
 		return usageErr("want `verify <doc.md>`")
 	}
 	path := filepath.Clean(pos[0])
+	d, err := parseDraft(path)
+	if err != nil {
+		return err
+	}
 	content, err := readDoc(path)
 	if err != nil {
 		return err
@@ -46,11 +50,11 @@ func cmdVerify(args []string, e env) error {
 	if err != nil {
 		return err
 	}
-	src, notices, err := verifySources(layout, draftSlug(path))
+	src, notices, err := verifySources(layout, d)
 	if err != nil {
 		return err
 	}
-	r := document.Verify(content, src)
+	r := d.verify(content, src)
 	out := verifyOutput{Path: path, OK: r.OK(), Claims: r.Claims,
 		Untraceable: r.Untraceable, Reworded: r.Reworded, Notices: notices}
 	if out.OK {
@@ -95,16 +99,37 @@ func readDoc(path string) ([]byte, error) {
 	return data, err
 }
 
-// draftSlug is the posting slug a draft belongs to: its file name without
-// ".md" (resumes/<slug>.md, cover-letters/<slug>.md).
-func draftSlug(path string) string {
-	return strings.TrimSuffix(filepath.Base(path), ".md")
+// draft is what a draft's path says about it: the posting slug it belongs
+// to and, for an email, its kind.
+type draft struct{ slug, email string }
+
+// parseDraft reads resumes/<slug>.md, cover-letters/<slug>.md or, for any
+// file directly in an emails/ directory, emails/<slug>-<kind>.md.
+func parseDraft(path string) (draft, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return draft{}, err
+	}
+	if filepath.Base(filepath.Dir(abs)) != workspace.DirEmails {
+		return draft{slug: strings.TrimSuffix(filepath.Base(abs), ".md")}, nil
+	}
+	slug, kind, err := document.ParseEmailName(filepath.Base(abs))
+	return draft{slug: slug, email: kind}, err
+}
+
+func (d draft) verify(content []byte, src document.Sources) document.Report {
+	if d.email != "" {
+		return document.VerifyEmail(content, src)
+	}
+	return document.Verify(content, src)
 }
 
 // verifySources gathers what the draft may claim: the profile, and the
-// answers and targets of its posting. Without a posting only the global
-// answers count, and a notice says so.
-func verifySources(layout workspace.Layout, slug string) (document.Sources, []string, error) {
+// answers and targets of its posting, and for a negotiation email the
+// posting's salary fields. Without a posting only the global answers
+// count, and a notice says so.
+func verifySources(layout workspace.Layout, d draft) (document.Sources, []string, error) {
+	slug := d.slug
 	notices := []string{}
 	prof, err := profile.Load(layout.History())
 	if err != nil {
@@ -125,6 +150,9 @@ func verifySources(layout workspace.Layout, slug string) (document.Sources, []st
 	default:
 		src.Targets = []string{p.Company, p.Title}
 		src.Answers = answerValues(a.For(slug, workspace.Slug(p.Company)))
+		if d.email == document.EmailNegotiation {
+			src.Pay = document.Pay{Min: p.SalaryMin, Max: p.SalaryMax, Currency: p.SalaryCurrency}
+		}
 	}
 	return src, notices, nil
 }
