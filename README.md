@@ -80,7 +80,7 @@ scenarios ([results](docs/harness-check/results.md)). Pi, Goose: not tried.
 
 `postings/`, `briefings/`, `findings/`, `resumes/`, `cover-letters/`,
 `emails/` and `applied/`. All are private and ignored by git; `history/` is
-tracked and public. Every command also works by hand:
+tracked and public, except `about.md`. Every command also works by hand:
 
 ```bash
 caddie validate

@@ -10,6 +10,7 @@ import (
 
 func TestNavigatorAnswers(t *testing.T) {
 	v, err := FromJSON(Questions(portals), map[string]any{
+		"about.name": "M", "about.summary": "S",
 		"visa.sponsorship":       "helpful",
 		"family.relocating_with": []any{"partner"}, "family.needs": "partner can work",
 		"family.max_travel_percent": float64(20), "career.direction": "Lead programmes",
@@ -31,7 +32,7 @@ func TestNavigatorAnswers(t *testing.T) {
 }
 
 func TestNavigatorAnswersAreOptional(t *testing.T) {
-	v, err := FromJSON(Questions(portals), map[string]any{})
+	v, err := FromJSON(Questions(portals), map[string]any{"about.name": "M", "about.summary": "S"})
 	if err != nil {
 		t.Fatal(err)
 	}

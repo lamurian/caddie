@@ -64,6 +64,13 @@ func checkList(q Question, items []string) (any, error) {
 	if q.Required && len(items) == 0 {
 		return nil, fmt.Errorf("%w: %s: an answer is required", ErrAnswer, q.ID)
 	}
+	if q.check != nil {
+		for _, it := range items {
+			if err := q.check(it); err != nil {
+				return nil, fmt.Errorf("%w: %s: %w", ErrAnswer, q.ID, err)
+			}
+		}
+	}
 	if q.Kind != KindChoices {
 		return items, nil
 	}

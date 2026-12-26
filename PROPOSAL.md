@@ -404,7 +404,9 @@ languages:
 <long-form narrative the agent rewrites per posting>
 ```
 
-Phone and email are **not** here; they come from `preferences.yml`.
+Phone and email are **not** here; they come from `preferences.yml`. The file
+is git-ignored; `caddie init` asks for it when it is missing, in the first
+chat of every fresh clone ([ADR 0044](docs/adr/0044-ask-about-in-first-chat.md)).
 
 ### 12.3 Posting (`postings/<slug>.md`)
 

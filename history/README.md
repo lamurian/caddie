@@ -1,6 +1,6 @@
 # history/
 
-The user's career history. It is **tracked and public**: it doubles as a public
+The user's career history. All but `about.md` is **tracked and public**: it doubles as a public
 CV and is the single source of truth for every resume and cover letter
 ([ADR 0009](../docs/adr/0009-history-schema.md)). `caddie verify` rejects any
 claim that cannot be traced to these files or to a stored answer.
@@ -35,7 +35,9 @@ Aug 2022 – Jun 2023
   ([ADR 0015](../docs/adr/0015-history-parser-details.md)).
 - Check your files with `caddie doctor`: errors name the file and line.
 
-`about.md` has YAML frontmatter:
+`about.md` is **private and git-ignored**. `caddie init` asks for it when it is
+missing, as in every new cloud session
+([ADR 0044](../docs/adr/0044-ask-about-in-first-chat.md)). YAML frontmatter:
 
 | Field | Values |
 |-------|--------|

@@ -17,7 +17,8 @@ stores. Run every command from the repository root (it holds `AGENTS.md`).
 ## First, in every session
 
 Run `caddie validate`. Exit 0: go on. Anything else, including "command not
-found": follow [`references/setup.md`](references/setup.md) first.
+found": follow [`references/setup.md`](references/setup.md) first. It asks
+the user who they are; a new cloud session always needs this.
 
 Run each `caddie` command on its own, exactly as written: no `cd …&&`, no
 pipe, no trailing `echo`. Some harnesses only allow plain commands.
@@ -67,13 +68,14 @@ Also:
 
 ## Asking the user
 
-Ask at most five questions, in one message, then stop and wait. For letters
-and forms use the keys `why_org`, `why_role`, `lead_story`, `start_date`,
+Ask at most five questions (setup: its own list), in one message, then stop
+and wait. For letters and forms use the keys `why_org`, `why_role`, `lead_story`, `start_date`,
 `constraints`.
 
 ## Files
 
-`history/` career facts · `preferences.yml`, `answers.yml` private settings ·
+`history/` career facts · `history/about.md`, `preferences.yml`, `answers.yml`
+private, never committed ·
 `postings/` saved jobs · `briefings/` one page per job · `findings/` employer
 facts · `reviews/` the user's notes · `resumes/`, `cover-letters/`, `emails/`
 drafts · `applied/` sent applications · `manual/` old, read only.

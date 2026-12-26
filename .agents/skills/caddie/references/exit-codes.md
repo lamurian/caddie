@@ -24,11 +24,12 @@ the message. A code not listed for a command is exit 9: report it.
 Every command exits 0 on success, 2 on a bad flag or argument and 3 on an
 invalid `.env`; those are left out below unless something else causes them.
 
-- `caddie init`: 2 no input at all, a reply that does not fit, or with
+- `caddie init`: 2 no input at all, a reply that does not fit, no name or summary, or with
   `--answers` an unknown id or bad JSON; 3 or 4 an existing settings file is
   invalid; 5 no `--answers` file.
-- `caddie validate [preferences|answers]`: 3 a file is missing (see
-  `setup.md`) or `preferences.yml` is invalid; 4 `answers.yml` is malformed.
+- `caddie validate [about|preferences|answers]`: 3 a file is missing (see
+  `setup.md`) or `preferences.yml` is invalid; 4 `about.md` or
+  `answers.yml` is malformed.
 - `caddie doctor`: 1 a `fail` line: show it and stop (`warn` is fine).
 - `caddie profile`: 3 `preferences.yml`; 4 `history/`.
 - `caddie posting save <url>|--text <file|->`: 2 not an http(s) URL, or

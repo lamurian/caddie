@@ -55,7 +55,7 @@ func byID(qs []Question) map[string]Question {
 
 func TestAskBuildsValidFiles(t *testing.T) {
 	qs := Questions(portals)
-	in := strings.Join([]string{"me@example.org", "", "intern",
+	in := strings.Join([]string{"Mira", "", "", "", "", "", "A biostatistician.", "me@example.org", "", "intern",
 		"", "weekly", "year", "70000", "85000", "wfa, hybrid", "Groningen, Remote (EU)"}, "\n") + "\n"
 	var out strings.Builder
 	v, err := Ask(qs, strings.NewReader(in), &out)
@@ -106,6 +106,7 @@ func TestAskRequiredAtEOF(t *testing.T) {
 func TestFromJSON(t *testing.T) {
 	qs := Questions(portals)
 	v, err := FromJSON(qs, map[string]any{
+		"about.name": "Mira", "about.summary": "A biostatistician.",
 		"roles.exclude": []any{"intern"}, "salary.minimum": float64(50000),
 		"sources.adzuna.countries": "nl, de", "global.notice_period": "1 month",
 	})
@@ -127,6 +128,7 @@ func TestFromJSON(t *testing.T) {
 		{"roles.exclude": []any{1}},
 		{"work_mode": "office"},
 	} {
+		bad["about.name"], bad["about.summary"] = "Mira", "S"
 		if _, err := FromJSON(qs, bad); !errors.Is(err, ErrAnswer) {
 			t.Errorf("%v: got %v", bad, err)
 		}

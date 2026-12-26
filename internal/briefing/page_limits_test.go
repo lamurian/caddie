@@ -145,8 +145,12 @@ func TestPayComparison(t *testing.T) {
 		minimum, target int
 		want            string
 	}{
-		{"EUR", 0, 0, "Set salary.minimum and salary.target"},
+		{"EUR", 0, 0, "Set salary.minimum or salary.target"},
 		{"USD", 60000, 70000, "Not compared: your minimum and target are in USD per year"},
+		{"USD", 60000, 0, "Not compared: your minimum is in USD per year"},
+		{"EUR", 60000, 0, "Against your minimum 60,000 (EUR per year): it starts at or above your minimum."},
+		{"EUR", 75000, 0, "it starts below your minimum."},
+		{"EUR", 0, 75000, "Against your target 75,000 (EUR per year): it reaches your target."},
 		{"EUR", 90000, 99000, "all of it is below your minimum"},
 		{"EUR", 50000, 60000, "all of it reaches your target"},
 		{"EUR", 60000, 99000, "it starts at or above your minimum and stays below your target"},

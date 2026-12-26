@@ -21,8 +21,9 @@ type questionsOutput struct {
 }
 
 // cmdInit is the first run: it copies .env.example to .env, then asks the
-// default questions for whichever of preferences.yml and answers.yml is
-// missing and writes them, validated; with no input at all it is exit 2. Existing files are validated and
+// default questions for whichever of history/about.md, preferences.yml and
+// answers.yml is missing and writes them, validated; with no input at all it
+// is exit 2. Existing files are validated and
 // never overwritten. --questions only prints the questions (JSON) for the
 // agent; --answers takes the agent's replies as JSON keyed by question id.
 func cmdInit(args []string, e env) error {
@@ -129,6 +130,7 @@ func askValues(qs []setup.Question, in io.Reader, out io.Writer) (setup.Values, 
 
 func writeMissing(e env, l workspace.Layout, missing []string, v setup.Values) error {
 	build := map[string]func(setup.Values) ([]byte, error){
+		setup.FileAbout:       setup.About,
 		setup.FilePreferences: setup.Preferences, setup.FileAnswers: setup.Answers,
 	}
 	for _, c := range checks(l) {
@@ -136,6 +138,9 @@ func writeMissing(e env, l workspace.Layout, missing []string, v setup.Values) e
 			continue
 		}
 		data, err := build[c.name](v)
+		if err == nil {
+			err = os.MkdirAll(filepath.Dir(c.path), 0o750)
+		}
 		if err == nil {
 			err = setup.Write(c.path, data)
 		}

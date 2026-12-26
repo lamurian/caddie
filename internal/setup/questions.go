@@ -20,13 +20,15 @@ const (
 
 // Files a question can belong to.
 const (
+	FileAbout       = "about"
 	FilePreferences = "preferences"
 	FileAnswers     = "answers"
 )
 
 // Question is one default setup question. ID is the dotted YAML path of
 // the answer inside File; Default uses the same text a user would type.
-// Max, when set, is the largest number an int question takes.
+// Max, when set, is the largest number an int question takes. Core marks
+// the few questions the agent asks in the first chat (ADR 0044).
 type Question struct {
 	ID       string   `json:"id"`
 	File     string   `json:"file"`
@@ -36,9 +38,12 @@ type Question struct {
 	Options  []string `json:"options,omitempty"`
 	Required bool     `json:"required,omitempty"`
 	Max      int      `json:"max,omitempty"`
+	Core     bool     `json:"core,omitempty"`
+
+	check func(item string) error // extra check of one list item
 }
 
-// Questions is the default question set for both files. portals are the
+// Questions is the default question set for every setup file. portals are the
 // organisation portal configs available (portals/*.yml); all are offered
 // and enabled by default. The visa, family and career questions are all
 // optional.
@@ -55,7 +60,7 @@ func Questions(portals []string) []Question {
 	modes.Options = []string{"wfo", "hybrid", "wfh", "wfa"}
 	srcs := p("sources.portals", "Organisation portals to search", KindChoices, strings.Join(portals, ", "))
 	srcs.Options = portals
-	return slices.Concat([]Question{
+	return markCore(slices.Concat(aboutQuestions(), []Question{
 		p("contact.email", "Email for applications (kept private)", KindText, ""),
 		p("contact.phone", "Phone for applications (kept private)", KindText, ""),
 		p("roles.exclude", "Title words that rule a job out", KindList, ""),
@@ -79,7 +84,21 @@ func Questions(portals []string) []Question {
 		a("right_to_work", "Right to work / visa status for your target countries", ""),
 		a("earliest_start", "Earliest start date", ""),
 		a("referees", "Referees", "Available on request"),
-	})
+	}))
+}
+
+// corePreferences are the settings the agent asks for in the first chat;
+// the others keep their default until the user wants to change one.
+var corePreferences = []string{
+	"contact.email", "contact.phone", "salary.currency", "salary.minimum",
+	"locations.preferred", "visa.sponsorship", "family.needs", "career.direction",
+}
+
+func markCore(qs []Question) []Question {
+	for i := range qs {
+		qs[i].Core = qs[i].Core || slices.Contains(corePreferences, qs[i].ID)
+	}
+	return qs
 }
 
 // For keeps the questions of the given files.

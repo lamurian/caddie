@@ -1,6 +1,6 @@
 # 0032. First-run setup: `caddie init`, `validate` and JSON schemas
 
-- **Status:** Accepted
+- **Status:** Accepted; extended to `about.md` by [0044](0044-ask-about-in-first-chat.md)
 - **Date:** 2026-11-03
 - **PRD refs:** §12.5, §12.7, §13
 

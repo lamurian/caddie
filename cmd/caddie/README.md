@@ -13,8 +13,8 @@ Flags may come before or after arguments. `verify`, `keywords`, `render`,
 
 | Setup and reading | Does |
 |-------------------|------|
-| `init [--questions] [--answers <file\|->]` | First-run files ([ADR 0032](../../docs/adr/0032-setup-init-and-schemas.md)); no input at all is exit 2 |
-| `validate [preferences\|answers]` | Checks both files |
+| `init [--questions] [--answers <file\|->]` | First-run files ([ADR 0032](../../docs/adr/0032-setup-init-and-schemas.md), [0044](../../docs/adr/0044-ask-about-in-first-chat.md)); no input at all is exit 2 |
+| `validate [about\|preferences\|answers]` | Checks the setup files |
 | `doctor [--json]` | Health checks |
 | `profile [--json] [--with-contact] [--with-family]` | `history/` and preferences |
 

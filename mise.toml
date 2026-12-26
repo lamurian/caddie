@@ -34,7 +34,7 @@ echo "caddie installed at $bin/caddie"
 """
 
 [tasks.init]
-description = "Initialise the repo: compile, then Q&A for preferences.yml and answers.yml (ADR 0032)"
+description = "Initialise the repo: compile, then Q&A for about.md, preferences.yml and answers.yml (ADR 0032, 0044)"
 depends = ["compile"]
 raw = true # the Q&A reads the terminal
 run = """

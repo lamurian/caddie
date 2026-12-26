@@ -8,9 +8,10 @@ import (
 
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/memory"
+	"github.com/lamurian/caddie/internal/profile"
 )
 
-// ErrMissing marks a preferences or answers file that does not exist yet;
+// ErrMissing marks a setup file that does not exist yet;
 // it wraps config.ErrConfig, so the CLI exits 3.
 var ErrMissing = fmt.Errorf("%w: file not found", config.ErrConfig)
 
@@ -18,6 +19,19 @@ var ErrMissing = fmt.Errorf("%w: file not found", config.ErrConfig)
 func Exists(path string) bool {
 	_, err := os.Stat(path)
 	return err == nil
+}
+
+// CheckAbout validates history/about.md, the identity file.
+func CheckAbout(path string) error {
+	if !Exists(path) {
+		return fmt.Errorf("%w: %s (run caddie init)", ErrMissing, path)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	_, _, err = profile.ParseAbout(path, data)
+	return err
 }
 
 // CheckPreferences validates preferences.yml as every command loads it.

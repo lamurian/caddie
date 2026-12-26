@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/salary"
 )
 
@@ -200,83 +199,4 @@ func doubts(f salary.Figure, file string) string {
 		out = append(out, "**Warning:** "+md(s.Warnings[0], 120)+more(len(s.Warnings), 1, file))
 	}
 	return strings.Join(out, " ")
-}
-
-// compare places the quoted figures against the user's minimum and target,
-// on one line and without converting currency or period.
-func (p *page) compare(in inputs, figures ...salary.Figure) {
-	s := in.Preferences.Salary
-	mine := fmt.Sprintf("%s per %s", md(cmp.Or(s.Currency, "no currency"), 12), md(s.Period, 12))
-	if s.Minimum == 0 || s.Target == 0 {
-		p.add("- Set salary.minimum and salary.target in preferences.yml to compare.")
-		return
-	}
-	var placed []string
-	compared := false
-	for _, f := range figures {
-		place, ok := placeOf(s, f)
-		compared = compared || ok
-		if f.Caveat != "" {
-			place += " (net base only, take-home is higher)"
-		}
-		if f.Grade != "" {
-			place = "grade " + md(f.Grade, 12) + ", " + place
-		}
-		placed = append(placed, place)
-	}
-	switch {
-	case compared:
-		p.add("- Against your minimum %s and target %s (%s): %s. Your figures do not say gross or net.",
-			amount(float64(s.Minimum)), amount(float64(s.Target)), mine, strings.Join(placed, "; "))
-	case !single(figures[0]):
-		p.add("- Not compared with your minimum and target: there is no single figure.")
-	default:
-		p.add("- Not compared: your minimum and target are in %s, this figure is not. Convert it yourself.", mine)
-	}
-}
-
-// placeOf says where a figure lies, or why it cannot be said.
-func placeOf(s config.Salary, f salary.Figure) (string, bool) {
-	low, high, ok := bounds(f)
-	switch {
-	case !ok:
-		return "not compared, no single figure", false
-	case !strings.EqualFold(s.Currency, f.Currency) || s.Period != f.Period:
-		return "not compared, another currency or period", false
-	}
-	return position(low, high, float64(s.Minimum), float64(s.Target)), true
-}
-
-func single(f salary.Figure) bool {
-	_, _, ok := bounds(f)
-	return ok
-}
-
-func bounds(f salary.Figure) (low, high float64, ok bool) {
-	switch {
-	case f.Range != nil:
-		return f.Range.Low, f.Range.High, true
-	case f.Median != nil:
-		return *f.Median, *f.Median, true
-	case f.Mean != nil:
-		return *f.Mean, *f.Mean, true
-	}
-	return 0, 0, false
-}
-
-func position(low, high, minimum, target float64) string {
-	switch {
-	case high < minimum:
-		return "all of it is below your minimum"
-	case low >= target:
-		return "all of it reaches your target"
-	}
-	from := "it starts at or above your minimum"
-	if low < minimum {
-		from = "it starts below your minimum"
-	}
-	if high >= target {
-		return from + " and reaches your target"
-	}
-	return from + " and stays below your target"
 }
