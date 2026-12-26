@@ -1,6 +1,6 @@
 # 0026. Move: archive layout, rollback, trace mount and manual steps
 
-- **Status:** Accepted
+- **Status:** Accepted; `move` and trace superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-11-03
 - **PRD refs:** §6.4, §6.5, §12.3, D8, D11, D12
 

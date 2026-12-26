@@ -3,10 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
@@ -18,8 +16,17 @@ import (
 func workspaceWith(t *testing.T, prefs string, history map[string]string) map[string]string {
 	t.Helper()
 	root := t.TempDir()
-	for _, d := range []string{"postings", "applied", "manual", "resumes", "cover-letters",
-		"reviews", "history", "handoff", ".caddie/trace"} {
+	for _, d := range []string{
+		"postings",
+		"applied",
+		"resumes",
+		"cover-letters",
+		"emails",
+		"reviews",
+		"findings",
+		"briefings",
+		"history",
+	} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -47,17 +54,24 @@ func workspaceWith(t *testing.T, prefs string, history map[string]string) map[st
 	return map[string]string{"CADDIE_WORKSPACE": root}
 }
 
+const prefs = "apply: {follow_up_days: 14}\n"
+
+// No Docker and no Quarto: a healthy workspace still exits 0.
 func TestDoctorHealthy(t *testing.T) {
-	r := runCaddie(t, workspaceWith(t, "apply: {require_gate: true}\n", nil), "doctor")
+	r := runCaddie(t, workspaceWith(t, prefs, nil), "doctor")
 	if r.code != exitOK || !strings.Contains(r.stdout, "warn  quarto") {
 		t.Errorf("got %+v", r)
 	}
+	for _, gone := range []string{"docker", "browser-stack", "proxy-", "ports", "trace", "gate"} {
+		if strings.Contains(r.stdout, "  "+gone) {
+			t.Errorf("doctor still reports %s:\n%s", gone, r.stdout)
+		}
+	}
 }
 
-func TestDoctorGateDisabled(t *testing.T) {
-	r := runCaddie(t, workspaceWith(t, "apply: {require_gate: false}\n", nil), "doctor")
-	if r.code != exitCheckFailed || !strings.Contains(r.stdout, "fail  gate") ||
-		!strings.Contains(r.stdout, "apply.require_gate is false") {
+func TestDoctorFailureCount(t *testing.T) {
+	r := runCaddie(t, workspaceWith(t, "apply: {follow_up_days: -1}\n", nil), "doctor")
+	if r.code != exitCheckFailed || !strings.Contains(r.stdout, "fail  preferences") {
 		t.Errorf("got %+v", r)
 	}
 	if !strings.Contains(r.stderr, "1 problem(s) found") {
@@ -66,7 +80,7 @@ func TestDoctorGateDisabled(t *testing.T) {
 }
 
 func TestDoctorMalformedHistory(t *testing.T) {
-	vars := workspaceWith(t, "apply: {require_gate: true}\n",
+	vars := workspaceWith(t, prefs,
 		map[string]string{"teaching.md": "## Teaching\n### TA\nUniversity\nsometime\n"})
 	r := runCaddie(t, vars, "doctor", "--json")
 	if r.code != exitCheckFailed {
@@ -87,19 +101,10 @@ func TestDoctorMalformedHistory(t *testing.T) {
 	t.Errorf("no history failure naming teaching.md:4 in %+v", rep)
 }
 
-// doctorWithQuarto runs doctor with every tool found, q as quarto and the
-// browser in local mode, so no stack check runs.
+// doctorWithQuarto runs doctor with every tool found and q as quarto.
 func doctorWithQuarto(t *testing.T, q document.Quarto) result {
 	t.Helper()
-	return doctorWith(t, q, &fakeBrowser{err: errors.New("browser must not run")}, "local")
-}
-
-// doctorWith runs doctor with every tool found, q as quarto, b as the
-// browser (docker) and the given CADDIE_BROWSER_MODE.
-func doctorWith(t *testing.T, q document.Quarto, b *fakeBrowser, mode string) result {
-	t.Helper()
-	vars := workspaceWith(t, "apply: {require_gate: true}\n", nil)
-	vars["CADDIE_BROWSER_MODE"] = mode
+	vars := workspaceWith(t, prefs, nil)
 	var out, errOut bytes.Buffer
 	code := run([]string{"doctor"}, env{
 		stdout: &out, stderr: &errOut,
@@ -112,7 +117,6 @@ func doctorWith(t *testing.T, q document.Quarto, b *fakeBrowser, mode string) re
 			}
 			return q
 		},
-		browser: b,
 	})
 	return result{code, out.String(), errOut.String()}
 }
@@ -133,16 +137,5 @@ func TestDoctorQuartoBroken(t *testing.T) {
 	if r.code != exitCheckFailed || !strings.Contains(r.stdout, "fail  quarto") ||
 		!strings.Contains(r.stdout, "ERROR: compile failed") {
 		t.Errorf("got %+v", r)
-	}
-}
-
-func TestDoctorChecksStackThroughBrowser(t *testing.T) {
-	b := &fakeBrowser{err: errors.New("exit status 1")}
-	r := doctorWith(t, &fakeQuarto{}, b, "compose")
-	if r.code != exitCheckFailed || !strings.Contains(r.stdout, "fail  browser-stack  cannot read") {
-		t.Errorf("got %+v", r)
-	}
-	if len(b.calls) != 1 || !slices.Equal(b.calls[0][:3], []string{"docker", "compose", "-f"}) {
-		t.Errorf("browser calls %q", b.calls)
 	}
 }

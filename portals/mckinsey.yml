@@ -1,11 +1,18 @@
 # McKinsey & Company careers (www.mckinsey.com, applications on Avature).
-# Search is skipped with a notice; `posting save` recognises job pages.
+# `similar` skips it with a notice; `posting save --text --url` recognises job
+# pages, and nothing on this domain is ever requested.
 # Tests: internal/source/portal_mckinsey_test.go (no fixture: nothing is fetched).
 name: McKinsey & Company
 listing_url: https://www.mckinsey.com/careers/search-jobs
 detail_url: https://www.mckinsey.com/careers/search-jobs/jobs/{id}
 ats: avature
 skip_reason: the terms forbid automated collection
+no_fetch: true
+# No `research:` list (ADR 0034): McKinsey's terms forbid automated
+# collection (see notes), so its pages must be read by hand and pasted, and
+# `finding add` and `posting save` refuse URLs on mckinsey.com. Found by web search on
+# 2026-12-25, not loaded: https://www.mckinsey.com/about-us/overview and
+# https://www.mckinsey.com/about-us/media
 notes: >-
   Unsupported for search because of the terms, not the markup: McKinsey's
   terms of use (section 3, last updated 2025-01-28) say you may not
@@ -13,9 +20,10 @@ notes: >-
   crawling or scraping, from the Site ... by any means (automated or
   otherwise) without McKinsey's express written permission" (read via
   tostracker.app; www.mckinsey.com itself was unreachable). So this config
-  calls nothing (PRD §3) and skips search via skip_reason (the search page
-  also needs JavaScript). Browse listing_url by
-  hand and give caddie posting save the job page URL.
+  calls nothing (PRD §3) and `similar` skips it via skip_reason (the search page
+  also needs JavaScript). Read listing_url
+  yourself, then give caddie posting save --text the copied job text, with
+  --url the job page; caddie requests nothing on mckinsey.com.
   VERIFIED live 2026-11-03 with caddie's own user agent: www.mckinsey.com
   (Akamai) resets this container's connections, robots.txt included, so
   robots.txt is unknown. The Next.js search page reads its list from
@@ -32,4 +40,4 @@ notes: >-
   page script and third-party scrapers; not fetched). With written
   permission, a JSON config would be json_path docs, fields id friendlyURL,
   title title, location cities, this detail_url. Applying needs an Avature
-  account, so it ends in the manual checklist.
+  account, which the user creates and uses.

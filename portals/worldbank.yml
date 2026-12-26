@@ -6,9 +6,16 @@ name: World Bank Group
 listing_url: https://worldbankgroup.csod.com/ux/ats/careersite/1/home?c=worldbankgroup
 detail_url: https://worldbankgroup.csod.com/ux/ats/careersite/1/home/requisition/{id}?c=worldbankgroup
 ats: cornerstone
+pay_scales: [world-bank-group]
 js_rendered: true
+# Official pages, loaded 2026-12-25 (ADR 0034): annual report (with the
+# financial statements), WBG Finances One, news.
+research:
+  - https://www.worldbank.org/en/about/annual-report
+  - https://financesone.worldbank.org/
+  - https://www.worldbank.org/ext/en/news
 notes: >-
-  Unsupported for search, so caddie search skips it with a notice; posting
+  Unsupported for listing, so caddie similar skips it with a notice; posting
   save still recognises its job pages. VERIFIED live 2026-11-03 with
   caddie's own user agent: www.worldbank.org/en/about/careers redirects to
   /ext/en/careers, whose "find jobs" links go to Cornerstone career site 1
@@ -23,5 +30,5 @@ notes: >-
   JavaScript, so a real id was not seen). robots.txt on
   worldbankgroup.csod.com has no Disallow, only "Crawl-delay: 10200", and
   the page is marked noindex; no terms on automated access were found.
-  Applying needs a Cornerstone candidate account, so it ends in the manual
-  checklist.
+  Applying needs a Cornerstone candidate account, so the user applies there
+  themselves.

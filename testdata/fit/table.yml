@@ -1,0 +1,42 @@
+# Fictional fit table for senior-data-scientist-at-acme (PRD §12.10).
+requirements:
+  - text: "Survival analysis"
+    level: must
+    status: met
+    evidence: "Built a survival analysis pipeline in R"
+  - text: "Statistical analysis plans for clinical trials"
+    level: must
+    status: met
+    evidence: >
+      lead the **statistical analysis plan**
+      for three multi-centre trials
+  - text: "Fluent English"
+    level: must
+    dealbreaker: true
+    status: met
+    evidence: "English"
+  - text: "Experience mentoring analysts"
+    level: must
+    status: partial
+    evidence: "Mentor two junior analysts"
+  - text: "Kubernetes in production"
+    level: must
+    status: met
+    evidence: "Ran Kubernetes clusters in production"
+  - text: "Peer-reviewed publications"
+    level: desirable
+    status: met
+    evidence: "Joint models for sparse longitudinal biomarkers"
+  - text: "Spanish"
+    level: desirable
+    status: missing
+needs:
+  - need: "work permit for the Netherlands"
+    kind: visa
+    importance: required
+    status: met
+    source: "history/about.md work_authorization"
+  - need: "school near the office"
+    kind: family
+    importance: helpful
+    status: unknown

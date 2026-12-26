@@ -9,22 +9,19 @@ type Keys struct {
 	AdzunaAppID, AdzunaAppKey string
 }
 
-// Build returns the sources enabled in preferences.yml, restricted to only
-// when it is not empty: the boards in Names order, then portals, which are
-// the configs loaded for PortalOrgs in sources.portals order. A disabled or
-// unconfigured source is not an error: it is skipped and explained in
-// notices.
-func Build(prefs config.Sources, keys Keys, only string, c Doer, portals []Portal) ([]Source, []string) {
+// Build returns the sources enabled in preferences.yml: the boards in Names
+// order, then the portals, which are the configs loaded for sources.portals
+// in that order. A disabled or unconfigured source is not an error: it is
+// skipped and explained in notices.
+func Build(prefs config.Sources, keys Keys, c Doer, portals []Portal) ([]Source, []string) {
 	var srcs []Source
 	var notices []string
 	add := func(s Source, skip string) {
-		switch {
-		case only != "" && only != s.Name():
-		case skip != "":
+		if skip != "" {
 			notices = append(notices, s.Name()+": skipped: "+skip)
-		default:
-			srcs = append(srcs, s)
+			return
 		}
+		srcs = append(srcs, s)
 	}
 	add(&adzuna{client: c, keys: keys, countries: prefs.Adzuna.Countries}, adzunaSkip(prefs.Adzuna, keys))
 	add(&remotive{client: c}, toggleSkip(prefs.Remotive.Enabled))
@@ -32,7 +29,7 @@ func Build(prefs config.Sources, keys Keys, only string, c Doer, portals []Porta
 	add(&greenhouse{client: c, boards: prefs.GreenhouseBoards},
 		listSkip(prefs.GreenhouseBoards, "sources.greenhouse_boards"))
 	add(&lever{client: c, boards: prefs.LeverBoards}, listSkip(prefs.LeverBoards, "sources.lever_boards"))
-	ps, pn := portalSources(prefs.Portals, portals, only, c)
+	ps, pn := portalSources(portals, c)
 	return append(srcs, ps...), append(notices, pn...)
 }
 

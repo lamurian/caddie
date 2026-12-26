@@ -21,7 +21,7 @@ func loadWorldBank(t *testing.T) Portal {
 
 // The saved Cornerstone career site is an empty JavaScript shell: its list
 // comes from a token-authorised API that ADR 0019 cannot call. So the
-// tracked portals/worldbank.yml is js_rendered: search skips it with a
+// tracked portals/worldbank.yml is js_rendered: `similar` skips it with a
 // notice and sends no request.
 func TestPortalWorldBank(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(portalDir, "worldbank/listing.html"))
@@ -37,7 +37,7 @@ func TestPortalWorldBank(t *testing.T) {
 		t.Errorf("config: %+v", p)
 	}
 	d := &portalDoer{t: t, routes: map[string]string{p.ListingURL: "worldbank/listing.html"}}
-	srcs, notices := portalSources([]string{"worldbank"}, []Portal{p}, "portal:worldbank", d)
+	srcs, notices := portalSources([]Portal{p}, d)
 	want := "portal:worldbank: skipped: listing needs JavaScript (see portals/worldbank.yml notes)"
 	if len(srcs) != 0 || !reflect.DeepEqual(notices, []string{want}) || len(d.reqs) != 0 {
 		t.Errorf("sources %v, notices %v, requests %d", names(srcs), notices, len(d.reqs))
@@ -45,7 +45,7 @@ func TestPortalWorldBank(t *testing.T) {
 }
 
 // A World Bank Group job page is recognised as the worldbank portal, with
-// its requisition ID and ats, though search skips the portal.
+// its requisition ID and ats, though `similar` skips the portal.
 func TestPortalWorldBankMatches(t *testing.T) {
 	p := loadWorldBank(t)
 	if got := p.Hosts(); !reflect.DeepEqual(got, []string{"worldbankgroup.csod.com"}) {

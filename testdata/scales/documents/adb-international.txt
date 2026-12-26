@@ -1,0 +1,11 @@
+             ADB International Staff
+             Effective 1 January 2026
+                    ($ per year)
+ADB Grade   Minimum           Midpoint   Maximum
+   TI1      100,000           120,000     140,000
+   TI2      110,000           130,000     150,000
+   TI3      120,000           140,000     160,000
+   TI4      130,000           150,000     170,000
+   M1       140,000           160,000     180,000
+   M2       150,000           170,000     190,000
+   M3       160,000           180,000     200,000

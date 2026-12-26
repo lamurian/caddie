@@ -1,11 +1,14 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/lamurian/caddie/internal/config"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files in testdata/golden")
@@ -51,6 +54,31 @@ func TestProfileOmitsContactByDefault(t *testing.T) {
 	r = runCaddie(t, fixtureVars, "profile", "--with-contact")
 	if !strings.Contains(r.stdout, `"email": "mira@example.org"`) || !strings.Contains(r.stdout, "+00 0 00000000") {
 		t.Errorf("--with-contact output lacks contact details:\n%s", r.stdout)
+	}
+}
+
+func TestProfileOmitsFamilyByDefault(t *testing.T) {
+	r := runCaddie(t, fixtureVars, "profile")
+	for _, private := range []string{`"family"`, "relocating_with", "partner can work", "max_travel_percent"} {
+		if strings.Contains(r.stdout, private) {
+			t.Errorf("default profile output contains %q", private)
+		}
+	}
+	for _, want := range []string{`"visa"`, `"career"`} {
+		if !strings.Contains(r.stdout, want) {
+			t.Errorf("profile output lacks %q", want)
+		}
+	}
+	r = runCaddie(t, fixtureVars, "profile", "--with-family")
+	var out struct{ Family config.Family }
+	if err := json.Unmarshal([]byte(r.stdout), &out); err != nil || r.code != exitOK {
+		t.Fatalf("exit %d, %v: %s", r.code, err, r.stderr)
+	}
+	if out.Family.MaxTravelPercent != 25 || len(out.Family.Needs) != 1 || out.Family.Needs[0].Need != "partner can work" {
+		t.Errorf("--with-family: %+v", out.Family)
+	}
+	if strings.Contains(r.stdout, `"contact"`) {
+		t.Error("--with-family must not add contact details")
 	}
 }
 

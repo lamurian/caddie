@@ -1,7 +1,7 @@
 # testdata/sources/
 
 Recorded job board responses, replayed by the `internal/source` tests and
-the `cmd/caddie` search and `posting save` tests through a fake HTTP client.
+the `cmd/caddie` `similar` and `posting save` tests through a fake HTTP client.
 **Everything here is fictional**: companies, people, IDs and URLs.
 
 | File | Recorded from (shape only) |
@@ -17,6 +17,8 @@ the `cmd/caddie` search and `posting save` tests through a fake HTTP client.
 | `lever-globex-posting.json` | Lever single posting with `salaryRange` and `lists` |
 | `page-jsonld.html` | A careers page with schema.org `JobPosting` JSON-LD in an `@graph` |
 | `page-plain.html` | A careers page without JSON-LD: bold and colon headings |
+| `job-plain.html` | A job page that states no deadline and no closing text (`caddie similar` checks) |
+| `finding-budget.html` | An official budget page `caddie finding add` checks a quote against |
 
 ## Contributing
 

@@ -19,11 +19,13 @@ const (
 
 // Sources are what a draft may claim: the profile, the answer values in
 // scope for the posting (global, company and posting), and the targets,
-// the posting's company and title, which a letter may name.
+// the posting's company and title, which a letter may name. Pay is set
+// only for a negotiation email.
 type Sources struct {
 	Profile profile.Profile
 	Answers []string
 	Targets []string
+	Pay     Pay
 }
 
 // Claim is one factual claim of a draft. Line is 1-based.
@@ -33,15 +35,18 @@ type Claim struct {
 	Text string `json:"text"`
 }
 
-// Report is the result of Verify: how many claims were checked and the
-// ones that do not trace, in line order (never nil).
+// Report is the result of Verify: how many claims were checked, the ones
+// that do not trace and the entry bullets that are not worded as in the
+// history, both in line order (never nil).
 type Report struct {
-	Claims      int     `json:"claims"`
-	Untraceable []Claim `json:"untraceable"`
+	Claims      int         `json:"claims"`
+	Untraceable []Claim     `json:"untraceable"`
+	Reworded    []Rewording `json:"reworded"`
 }
 
-// OK reports whether every claim traced.
-func (r Report) OK() bool { return len(r.Untraceable) == 0 }
+// OK reports whether the draft states at least one claim and every claim
+// traced. Rewordings are notices and do not count.
+func (r Report) OK() bool { return r.Claims > 0 && len(r.Untraceable) == 0 }
 
 var (
 	verifyHeadingRe = regexp.MustCompile(`^(#{1,6})\s+(.*)$`)
@@ -61,13 +66,21 @@ type verifier struct {
 // Verify extracts the factual claims of a Markdown draft and traces each
 // one to src (ADR 0004, ADR 0021). It never fails: a draft it cannot
 // read as structure is checked as prose, which is stricter.
-func Verify(doc []byte, src Sources) Report {
+func Verify(doc []byte, src Sources) Report { return verify(doc, src, false) }
+
+// verify checks a draft; email also reads a leading "Subject:" line.
+func verify(doc []byte, src Sources, email bool) Report {
 	text := strings.ReplaceAll(string(doc), "\r\n", "\n")
 	v := &verifier{c: newVerifyCorpus(src), lines: strings.Split(text, "\n"),
 		report: Report{Untraceable: []Claim{}}}
-	for i := v.frontmatter(); i < len(v.lines); {
+	body := v.frontmatter()
+	if email {
+		body = v.subject(body)
+	}
+	for i := body; i < len(v.lines); {
 		i = v.line(i)
 	}
+	v.report.Reworded = v.c.reworded(v.lines, body)
 	sort.SliceStable(v.report.Untraceable, func(a, b int) bool {
 		return v.report.Untraceable[a].Line < v.report.Untraceable[b].Line
 	})
@@ -142,18 +155,9 @@ func (v *verifier) prose(i int, t string, inside bool) {
 		!strings.HasSuffix(end, "?") && !strings.HasSuffix(end, "…")
 }
 
-// entry checks a "###" title and the field lines that directly follow it
-// (at most three, up to a blank line, list item or heading), as one claim.
+// entry checks a "###" title and its field lines as one claim.
 func (v *verifier) entry(i int, title string) int {
-	var fields []verifyLine
-	j := i + 1
-	for ; j < len(v.lines) && len(fields) < 3; j++ {
-		t := strings.TrimSpace(v.lines[j])
-		if t == "" || strings.HasPrefix(t, "#") || verifyMarkerRe.MatchString(t) {
-			break
-		}
-		fields = append(fields, verifyLine{n: j + 1, text: t})
-	}
+	fields, next := entryFields(v.lines, i)
 	v.add(v.c.checkEntry(verifyLine{n: i + 1, text: title}, fields))
-	return j
+	return next
 }

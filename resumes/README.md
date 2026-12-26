@@ -3,8 +3,7 @@
 Tailored resume drafts (`<slug>.md`) and the PDFs rendered from them.
 A draft renders only after `caddie verify` passes and stays unchanged
 ([ADR 0004](../docs/adr/0004-fidelity-check.md),
-[0022](../docs/adr/0022-render-naming-and-gate.md)). The PDF is also copied
-to `handoff/` for upload.
+[0022](../docs/adr/0022-render-naming-and-gate.md)).
 
 ## Contributing
 

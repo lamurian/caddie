@@ -10,7 +10,8 @@ import (
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
-const postingUsage = "want `posting save <url>` or `posting steps <slug> \"<step>\"…`"
+const postingUsage = "want `posting save <url>|--text <file|->`, " +
+	"`posting add-page <slug> <url>|--text <file|->` or `posting check <slug>`"
 
 func cmdPosting(args []string, e env) error {
 	if len(args) == 0 {
@@ -19,8 +20,10 @@ func cmdPosting(args []string, e env) error {
 	switch args[0] {
 	case "save":
 		return postingSave(args[1:], e)
-	case "steps":
-		return postingSteps(args[1:], e)
+	case "add-page":
+		return postingAddPage(args[1:], e)
+	case "check":
+		return postingCheck(args[1:], e)
 	}
 	return usageErr(postingUsage)
 }
@@ -28,30 +31,88 @@ func cmdPosting(args []string, e env) error {
 func postingSave(args []string, e env) error {
 	fs := newFlags("posting save", e)
 	fs.Bool("json", true, "print JSON (always on)")
+	force := fs.Bool("force", false, "save even when the posting is closed")
+	var in posting.Text
+	text := fs.String("text", "", "save pasted text from this file, or - for stdin")
+	fs.StringVar(&in.URL, "url", "", "with --text: where the text was copied from")
+	fs.StringVar(&in.Title, "title", "", "with --text: the job title")
+	fs.StringVar(&in.Company, "company", "", "with --text: the employer")
+	pos, err := parseArgs(fs, args)
+	if err != nil {
+		return err
+	}
+	if *text != "" {
+		return saveText(*text, in, pos, *force, e)
+	}
+	if in != (posting.Text{}) {
+		return usageErr("--url, --title and --company go with --text")
+	}
+	if len(pos) != 1 {
+		return usageErr("want exactly one URL")
+	}
+	if !isWebURL(pos[0]) {
+		return usageErr("%q is not an http(s) URL", pos[0])
+	}
+	o, err := postingOptions(e)
+	if err != nil {
+		return err
+	}
+	o.Force = *force
+	res, err := posting.Save(context.Background(), pos[0], o)
+	if err != nil {
+		return err
+	}
+	return writeJSON(e.stdout, res)
+}
+
+func isWebURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
+}
+
+// postingCheck re-reads a saved posting's availability.
+func postingCheck(args []string, e env) error {
+	fs := newFlags("posting check", e)
+	fs.Bool("json", true, "print JSON (always on)")
 	pos, err := parseArgs(fs, args)
 	if err != nil {
 		return err
 	}
 	if len(pos) != 1 {
-		return usageErr("want exactly one URL")
+		return usageErr("want `posting check <slug>`")
 	}
-	if u, err := url.Parse(pos[0]); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return usageErr("%q is not an http(s) URL", pos[0])
+	if err := checkSlug(pos[0]); err != nil {
+		return err
 	}
-	_, layout, err := loadLayout(e)
+	o, err := postingOptions(e)
 	if err != nil {
 		return err
+	}
+	res, err := posting.Check(context.Background(), pos[0], o)
+	if err != nil {
+		return err
+	}
+	res.Path = wsPath(o.Layout, res.Path)
+	return writeJSON(e.stdout, res)
+}
+
+// postingOptions is the workspace and every portal config, for posting
+// commands that fetch.
+func postingOptions(e env) (posting.Options, error) {
+	_, layout, err := loadLayout(e)
+	if err != nil {
+		return posting.Options{}, err
 	}
 	portals, err := source.LoadAllPortals(layout.Dir(workspace.DirPortals))
 	if err != nil {
-		return err
+		return posting.Options{}, err
 	}
-	res, err := posting.Save(context.Background(), pos[0], posting.Options{
+	o := posting.Options{
 		Layout: layout, Store: memory.Store{Dir: layout.State}, Client: e.client, Today: e.today(),
 		Portals: portals,
-	})
-	if err != nil {
-		return err
 	}
-	return writeJSON(e.stdout, res)
+	if bin, err := e.lookPath("pdftotext"); err == nil {
+		o.PDF = posting.PDFToText(bin)
+	}
+	return o, nil
 }

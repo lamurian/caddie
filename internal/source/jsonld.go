@@ -1,6 +1,7 @@
 package source
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -14,6 +15,7 @@ func ldDetail(o map[string]any) Detail {
 		Location: ldLocation(o["jobLocation"]),
 		Deadline: Date(str(o["validThrough"])),
 		Posted:   Date(str(o["datePosted"])),
+		Contract: ldContract(o["employmentType"]),
 	}
 	if strings.EqualFold(str(o["jobLocationType"]), "TELECOMMUTE") {
 		j.WorkMode = "wfh"
@@ -21,7 +23,31 @@ func ldDetail(o map[string]any) Detail {
 		j.WorkMode = WorkMode(j.Location, j.Title)
 	}
 	ldSalary(obj(o["baseSalary"])).apply(&j)
-	return Detail{Job: j, HTML: desc}
+	return Detail{Job: j, HTML: desc, ValidThrough: str(o["validThrough"])}
+}
+
+// ldTypes are schema.org's employmentType values in words; OTHER says
+// nothing. Any other value is kept as the page writes it.
+var ldTypes = map[string]string{"FULL_TIME": "full-time", "PART_TIME": "part-time",
+	"CONTRACTOR": "contractor", "TEMPORARY": "temporary", "INTERN": "internship",
+	"VOLUNTEER": "volunteer", "PER_DIEM": "per diem", "OTHER": ""}
+
+func ldContract(v any) string {
+	list, ok := v.([]any)
+	if !ok {
+		list = []any{v}
+	}
+	var out []string
+	for _, x := range list {
+		s := str(x)
+		if word, known := ldTypes[strings.ToUpper(s)]; known {
+			s = word
+		}
+		if s != "" {
+			out = append(out, s)
+		}
+	}
+	return strings.Join(out, ", ")
 }
 
 func orgName(v any) string {
@@ -92,6 +118,32 @@ func ldSalary(m map[string]any) Salary {
 		s.Max = s.Min
 	}
 	return s
+}
+
+// ldNames are the schema.org names ldDetail reads. Some sites capitalise
+// them (the World Bank Group writes "Title").
+var ldNames = []string{"address", "addressCountry", "addressLocality", "addressRegion", "baseSalary",
+	"currency", "datePosted", "description", "employmentType", "hiringOrganization", "jobLocation",
+	"jobLocationType", "maxValue", "minValue", "name", "title", "unitText", "validThrough", "value"}
+
+// canonicalKeys rewrites the keys of ldNames to their schema.org spelling.
+func canonicalKeys(v any) any {
+	switch t := v.(type) {
+	case []any:
+		for i, x := range t {
+			t[i] = canonicalKeys(x)
+		}
+	case map[string]any:
+		out := make(map[string]any, len(t))
+		for k, x := range t {
+			if i := slices.IndexFunc(ldNames, func(n string) bool { return strings.EqualFold(n, k) }); i >= 0 {
+				k = ldNames[i]
+			}
+			out[k] = canonicalKeys(x)
+		}
+		return out
+	}
+	return v
 }
 
 func obj(v any) map[string]any {

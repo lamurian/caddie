@@ -19,12 +19,12 @@ func Load(dir string) (Profile, error) {
 	aboutPath := filepath.Join(dir, "about.md")
 	data, err := os.ReadFile(aboutPath)
 	if errors.Is(err, fs.ErrNotExist) {
-		return p, errAt(aboutPath, 0, "missing: about.md is the identity source (see history/README.md)")
+		return p, errAt(aboutPath, 0, "missing: it holds your name and summary (run caddie init)")
 	}
 	if err != nil {
 		return p, err
 	}
-	if p.Identity, p.About, err = parseAbout(aboutPath, data); err != nil {
+	if p.Identity, p.About, err = ParseAbout(aboutPath, data); err != nil {
 		return p, err
 	}
 	files, err := sectionFiles(dir)

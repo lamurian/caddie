@@ -1,25 +1,21 @@
 # manual/
 
-Postings the user finishes **by hand**. Caddie routes a posting here instead
-of submitting it when it meets a login wall, a CAPTCHA, an unsupported portal
-(most international organisations), an unverifiable confirmation, or when the
-user replies `manual` at the submit gate
-([ADR 0006](../docs/adr/0006-portals-and-manual.md)). This is a designed
-outcome, not a failure.
+**Read-only.** Postings an earlier version of Caddie archived to be finished
+by hand. Nothing new is routed here
+([ADR 0033](../docs/adr/0033-navigator-scope.md)), and a workspace does not
+need this directory.
 
 ## What a file holds
 
-The posting `<slug>.md` (with `status: manual` and `manual_reason`), moved
-together with its resume, cover letter and trace. The posting gains a
-`## Manual steps` section of `- [ ]` items: what the agent learned about the
-form, as a checklist.
+The posting `<slug>.md` (with `status: manual` and `manual_reason`), beside
+its resume and cover letter in `<slug>/`. The posting may hold a
+`## Manual steps` section of `- [ ]` items: what was left to do.
 
-## Lifecycle
+## What still reads it
 
-1. The agent writes the checklist, then runs
-   `caddie move <slug> manual --reason "<one line>"`.
-2. The user applies on the portal and ticks the items.
-3. `caddie follow-ups` lists entries with unticked items or a near deadline.
+- `caddie follow-ups` lists entries with unticked items or a near deadline.
+- `caddie outcome add <slug> applied` logs that you applied; the files stay
+  here. Once the last outcome ends the process, `follow-ups` skips the entry.
 
 ## Contributing
 

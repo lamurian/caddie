@@ -1,0 +1,61 @@
+# Downloaded by `caddie scales fetch` from the organisation's own documents,
+# for your personal use. Do not publish or redistribute it (ADR 0043).
+name: World Bank Group, Washington DC salary scale (FY27)
+source: https://thedocs.worldbank.org/en/doc/0f839f2120471a88529a3f5176b50bcf-0220012026/original/FY27-WBG-Salary-Scales.pdf
+effective: "2026-07-01"
+fetched_at: "2026-12-25"
+note: 'Washington DC (headquarters) only, net of tax. Country offices have their own scales, mostly in local currency (other rows of the same document): do not use these figures for a post outside Washington. A range has no steps and no fixed entry point. The midpoint is the point the World Bank aims to align with the 75th percentile of comparator pay; it is not a median or a mean of staff pay. The Annual Report says only a relatively small minority of staff reach the upper third of a range.'
+currency: USD
+period: year
+basis: net
+applies_to: [staff, open-ended, term, extended-term-consultant, extended-term-temporary]
+excludes: [consultancy, short-term-consultant, short-term-temporary, individual-contractor, independent-contractor, internship]
+grades:
+  GA:
+    min: 20000
+    mid: 25000
+    max: 30000
+  GB:
+    min: 30000
+    mid: 35000
+    max: 40000
+  GC:
+    min: 40000
+    mid: 45000
+    max: 50000
+  GD:
+    min: 50000
+    mid: 55000
+    max: 60000
+  GE:
+    min: 60000
+    mid: 65000
+    max: 70000
+  GF:
+    min: 70000
+    mid: 75000
+    max: 80000
+  GG:
+    min: 80000
+    mid: 85000
+    max: 90000
+  GH:
+    min: 90000
+    mid: 95000
+    max: 100000
+  GI:
+    min: 100000
+    mid: 105000
+    max: 110000
+  GJ:
+    min: 110000
+    mid: 115000
+    max: 120000
+  GK:
+    min: 120000
+    mid: 125000
+    max: 130000
+stations:
+  covers: Washington DC
+  places: [Washington DC, Washington D.C., District of Columbia]
+  broader: [Washington, Headquarters, United States, United States of America, USA, US]

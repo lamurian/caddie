@@ -1,0 +1,41 @@
+# Recipe: ADB local staff at headquarters. No figures here:
+# `caddie scales fetch asian-development-bank-hq-local` downloads the document
+# for personal use (ADR 0043). Ranges, not steps: no entry step, and `mid` is
+# the printed midpoint, never a median. TL (technical local) are the grades of
+# local staff at headquarters in Manila. Field office structures are not read.
+#
+# Exclusions: consultants and contractors are not staff (footnote 3 of the
+# first document); nor are secondees, interns and temporary staff (Appendix 12
+# of the second); international staff have their own structure (the third):
+# https://www.adb.org/sites/default/files/institutional-document/1155501/review-adb-internal-justice-system-and-proposed-amendments-statute-adbat.pdf
+# https://www.adb.org/sites/default/files/institutional-document/545721/part-1-staff-instruction-adb-administered-procurement-glossary-toc.pdf
+# https://www.adb.org/work-with-us/careers/what-we-offer
+name: Asian Development Bank, local staff at headquarters
+currency: PHP
+period: year
+basis: gross
+note: >-
+  Headquarters (Manila) only. Gross salaries. Some countries tax the ADB salary
+  of their own citizens or nationals
+  (https://www.adb.org/work-with-us/careers/what-we-offer): check your own tax
+  position.
+stations:
+  covers: Manila
+  places: [Manila, Mandaluyong, ADB Headquarters, Asian Development Bank Headquarters]
+  broader: [Headquarters, Philippines]
+applies_to: [local-staff, national-staff, administrative-staff]
+excludes:
+  - consultancy
+  - individual-contractor
+  - internship
+  - secondment
+  - temporary
+  - international-staff
+fetch:
+  format: adb
+  index: https://www.adb.org/work-with-us/careers/what-we-offer
+  file: adb-hq-local-staff-salary-structure
+  title: ADB Local Staff at Headquarters
+  unit: (₱ per year)
+  states: Salary structure reflects gross salaries.
+  grades: [TL1, TL2, TL3, TL4, TL5, TL6, TL7, TL8]

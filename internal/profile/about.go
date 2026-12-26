@@ -7,9 +7,9 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// parseAbout reads the about.md frontmatter (identity) and its "## About"
+// ParseAbout reads the about.md frontmatter (identity) and its "## About"
 // narrative. YAML errors carry line numbers that match the file.
-func parseAbout(file string, data []byte) (Identity, string, error) {
+func ParseAbout(file string, data []byte) (Identity, string, error) {
 	lines := strings.Split(string(data), "\n")
 	if len(lines) == 0 || strings.TrimSpace(lines[0]) != "---" {
 		return Identity{}, "", errAt(file, 1, "about.md must start with --- frontmatter")

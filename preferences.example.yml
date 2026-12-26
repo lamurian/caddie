@@ -26,21 +26,35 @@ locations:
     - Switzerland
   excluded:
     - United States
-# caddie search sends roles.include as search terms (Greenhouse and Lever
-# boards match them on title and department only) and drops jobs whose
-# title contains a roles.exclude entry or whose company is excluded.
+# caddie similar drops jobs whose title contains a roles.exclude entry or
+# whose company is excluded.
 roles:
-  include:
-    - data scientist
-    - biostatistician
-    - epidemiologist
-    - research scientist
-    - statistical consultant
   exclude:
     - sales engineer
 companies:
   exclude:
     - ExampleCorp
+# visa, family and career are optional. family is private: caddie profile
+# prints it only with --with-family.
+visa:
+  sponsorship: required # required | helpful | not_needed
+  notes: "Partner needs the right to work"
+family: # every key optional
+  relocating_with:
+    - partner
+    - child
+  needs:
+    - need: international school
+      importance: required # required | helpful
+    - need: partner can work
+      importance: helpful
+  max_travel_percent: 20 # 0: not stated
+career:
+  direction: "Lead health-data programmes at an international organisation"
+  want_more_of:
+    - programme leadership
+  want_less_of:
+    - routine reporting
 # A disabled source, or adzuna without CADDIE_ADZUNA_APP_ID/APP_KEY in
 # .env, is skipped with a notice. Boards are company slugs from their URLs.
 sources:
@@ -59,7 +73,7 @@ sources:
     - globex
   lever_boards: []
   # See portals/. All eight are configured; worldbank, bain and mckinsey
-  # are discovery-only, so search skips them with a notice.
+  # are discovery-only, so similar skips them with a notice.
   portals:
     - who
     - un
@@ -69,14 +83,6 @@ sources:
     - mckinsey
     - bcg
     - bain
-ranking:
-  top_n: 10
-  weights:
-    skills_match: 0.4
-    salary_fit: 0.2
-    work_mode_fit: 0.2
-    location_fit: 0.2
 apply:
-  require_gate: true # must stay true; cron runs never apply
   follow_up_days: 21
   deadline_warning_days: 7

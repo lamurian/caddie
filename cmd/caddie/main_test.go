@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lamurian/caddie/internal/browse"
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/document"
 	"github.com/lamurian/caddie/internal/posting"
@@ -83,9 +82,11 @@ func TestUsage(t *testing.T) {
 		{[]string{"profile", "--bogus"}, exitUsage, "flag provided but not defined"},
 		{[]string{"doctor", "extra"}, exitUsage, `unexpected argument "extra"`},
 		{[]string{"doctor", "-h"}, exitOK, "-json"},
-		{[]string{"search", "--source", "bogus"}, exitUsage, `unknown source "bogus"`},
-		{[]string{"search", "--source", "portal:WHO"}, exitUsage, "portal[:<org>]"},
-		{[]string{"search", "--limit", "-1"}, exitUsage, "--limit"},
+		{[]string{"search"}, exitUsage, `unknown command "search"`},
+		{[]string{"similar"}, exitUsage, "similar <slug>"},
+		{[]string{"similar", "a", "b"}, exitUsage, "similar <slug>"},
+		{[]string{"similar", "../x"}, exitUsage, "not a posting slug"},
+		{[]string{"similar", "a", "--limit", "-1"}, exitUsage, "--limit"},
 		{[]string{"seen"}, exitUsage, "seen add <id…>"},
 		{[]string{"seen", "forget"}, exitUsage, `unknown subcommand "forget"`},
 		{[]string{"seen", "add", "a:1"}, exitUsage, "exactly one of --shown or --rejected"},
@@ -115,15 +116,12 @@ func TestExitCodeMapping(t *testing.T) {
 		{config.ErrConfig, exitConfig},
 		{&profile.ParseError{File: "f.md", Line: 1, Msg: "x"}, exitMalformed},
 		{workspace.ErrBadPosting, exitMalformed},
-		{workspace.Transition(workspace.StatusSaved, workspace.StatusApplied), exitIllegalState},
+		{workspace.Transition(workspace.StatusSaved, workspace.StatusManual), exitIllegalState},
 		{fmt.Errorf("x: %w", posting.ErrNoPosting), exitNotFound},
 		{fmt.Errorf("x: %w", source.ErrFetch), exitExternal},
 		{fmt.Errorf("x: %w", document.ErrNotVerified), exitRefused},
 		{fmt.Errorf("x: %w", document.ErrQuarto), exitExternal},
 		{fmt.Errorf("x: %w", document.ErrKind), exitUsage},
-		{fmt.Errorf("x: %w", browse.ErrInvalidSession), exitRefused},
-		{fmt.Errorf("x: %w", browse.ErrUploadOutsideHandoff), exitRefused},
-		{fmt.Errorf("%w: %w", browse.ErrExec, browse.ErrTimeout), exitExternal},
 		{errors.New("surprise"), exitInternal},
 	}
 	for _, c := range cases {
@@ -134,12 +132,16 @@ func TestExitCodeMapping(t *testing.T) {
 }
 
 func TestConfigErrorExitCode(t *testing.T) {
-	r := runCaddie(t, map[string]string{"CADDIE_BROWSER_MODE": "remote"}, "profile")
-	if r.code != exitConfig || !strings.Contains(r.stderr, "CADDIE_BROWSER_MODE") {
+	r := runCaddie(t, map[string]string{"CADDIE_LOG_LEVEL": "loud"}, "profile")
+	if r.code != exitConfig || !strings.Contains(r.stderr, "CADDIE_LOG_LEVEL") {
 		t.Errorf("got %+v", r)
 	}
-	r = runCaddie(t, map[string]string{"CADDIE_BROWSER_MODE": "remote"}, "browse", "a.org", "snapshot")
-	if r.code != exitConfig {
-		t.Errorf("browse with a bad mode: got %+v", r)
+}
+
+// browse is gone (ADR 0033): it is a usage error like any unknown command.
+func TestBrowseIsUnknown(t *testing.T) {
+	r := runCaddie(t, nil, "browse", "a.org", "snapshot")
+	if r.code != exitUsage || !strings.Contains(r.stderr, `unknown command "browse"`) {
+		t.Errorf("got %+v", r)
 	}
 }

@@ -1,0 +1,19 @@
+# Fictional preferences for the briefing golden page.
+salary:
+  currency: EUR
+  period: year
+  minimum: 70000
+  target: 80000
+visa:
+  sponsorship: not_needed
+family:
+  relocating_with:
+    - partner
+    - child
+  needs:
+    - need: international school nearby
+      importance: required
+    - need: partner can work
+      importance: helpful
+career:
+  direction: "Lead a fictional trial statistics team"

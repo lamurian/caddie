@@ -26,12 +26,13 @@ var (
 	ErrIllegalTransition = errors.New("illegal status transition")
 )
 
-// transitions: saved → tailored → rendered → applied, and any pre-applied
-// state → manual. applied and manual are terminal.
+// transitions: saved → tailored → rendered → applied, and applied from any
+// state before it. applied and manual are terminal; nothing becomes manual
+// any more (ADR 0033), the value remains for v2 files.
 var transitions = map[Status][]Status{
-	StatusSaved:    {StatusTailored, StatusManual},
-	StatusTailored: {StatusRendered, StatusManual},
-	StatusRendered: {StatusApplied, StatusManual},
+	StatusSaved:    {StatusTailored, StatusApplied},
+	StatusTailored: {StatusRendered, StatusApplied},
+	StatusRendered: {StatusApplied},
 }
 
 // ParseStatus validates a status string.

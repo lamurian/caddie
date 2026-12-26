@@ -20,17 +20,15 @@ func loadMcKinsey(t *testing.T) Portal {
 }
 
 // The tracked portals/mckinsey.yml is discovery-only: McKinsey's terms bar
-// automated collection, so search skips it with a notice and sends no request.
+// automated collection, so it is skipped with a notice and sends no request.
 func TestPortalMcKinseySkipped(t *testing.T) {
 	p := loadMcKinsey(t)
 	if p.SkipReason == "" || p.Name != "McKinsey & Company" || p.ATS != "avature" ||
 		p.JSONPath != "" || p.ItemSelector != "" {
 		t.Fatalf("config: %+v", p)
 	}
-	prefs := allEnabled()
-	prefs.Portals = []string{"mckinsey"}
 	d := &portalDoer{t: t}
-	srcs, notices := Build(prefs, Keys{"id", "key"}, "portal:mckinsey", d, []Portal{p})
+	srcs, notices := portalSources([]Portal{p}, d)
 	want := "portal:mckinsey: skipped: the terms forbid automated collection (see portals/mckinsey.yml notes)"
 	if len(srcs) != 0 || len(notices) != 1 || notices[0] != want || len(d.reqs) != 0 {
 		t.Errorf("sources %v, notices %v, requests %d", names(srcs), notices, len(d.reqs))

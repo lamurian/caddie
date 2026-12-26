@@ -13,6 +13,11 @@ salary_max: 95000
 salary_currency: EUR
 salary_period: year
 deadline: 2026-11-14
+grade:
+contract: full-time
+availability: open
+availability_evidence: deadline 2026-11-14 on boards.greenhouse.io/acme/jobs/123
+checked_at: 2026-10-28
 status: saved
 saved_at: 2026-10-28
 applied_at:

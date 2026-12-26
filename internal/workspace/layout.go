@@ -14,7 +14,10 @@ const (
 	DirManual       = "manual"
 	DirResumes      = "resumes"
 	DirCoverLetters = "cover-letters"
+	DirEmails       = "emails"
 	DirReviews      = "reviews"
+	DirFindings     = "findings"
+	DirBriefings    = "briefings" // one-page briefings (PRD §6.2)
 	DirHistory      = "history"
 	DirPortals      = "portals" // tracked configs, not runtime state
 )
@@ -22,7 +25,6 @@ const (
 // Layout resolves workspace paths from the configuration.
 type Layout struct {
 	Root        string
-	Handoff     string
 	State       string
 	Preferences string
 	Answers     string
@@ -32,7 +34,6 @@ type Layout struct {
 func New(cfg config.Config) Layout {
 	return Layout{
 		Root:        cfg.Workspace,
-		Handoff:     cfg.Resolve(cfg.HandoffDir),
 		State:       cfg.Resolve(cfg.StateDir),
 		Preferences: cfg.Resolve(cfg.Preferences),
 		Answers:     cfg.Resolve(cfg.Answers),
@@ -48,13 +49,22 @@ func (l Layout) History() string { return l.Dir(DirHistory) }
 // Required lists the directories that must exist in a healthy workspace.
 // The state directory is not required: Caddie creates it on first write.
 func (l Layout) Required() []string {
-	dirs := []string{DirPostings, DirApplied, DirManual, DirResumes,
-		DirCoverLetters, DirReviews, DirHistory}
-	out := make([]string, 0, len(dirs)+1)
+	dirs := []string{
+		DirPostings,
+		DirApplied,
+		DirResumes,
+		DirCoverLetters,
+		DirEmails,
+		DirReviews,
+		DirFindings,
+		DirBriefings,
+		DirHistory,
+	}
+	out := make([]string, 0, len(dirs))
 	for _, d := range dirs {
 		out = append(out, l.Dir(d))
 	}
-	return append(out, l.Handoff)
+	return out
 }
 
 // Missing returns the required directories that do not exist.

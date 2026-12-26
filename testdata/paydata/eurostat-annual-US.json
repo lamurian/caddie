@@ -1,0 +1,19 @@
+{
+  "class":"dataset",
+  "source":"ESTAT",
+  "updated":"2026-02-09T23:00:00+0100",
+  "value":{},
+  "id":["freq","nace_r2","isco08","worktime","age","sex","indic_se","geo","time"],
+  "size":[1,1,1,1,1,1,4,0,2],
+  "dimension":{
+    "freq":{"category":{"index":{"A":0}}},
+    "nace_r2":{"category":{"index":{"B-S_X_O":0}}},
+    "isco08":{"category":{"index":{"OC2":0}}},
+    "worktime":{"category":{"index":{"TOT_FTE":0}}},
+    "age":{"category":{"index":{"TOTAL":0}}},
+    "sex":{"category":{"index":{"T":0}}},
+    "indic_se":{"category":{"index":{"MEAN_E_EUR":0,"MED_E_EUR":1,"D1_E_EUR":2,"D9_E_EUR":3}}},
+    "geo":{"category":{"index":{}}},
+    "time":{"category":{"index":{"2018":0,"2022":1}}}
+  }
+}

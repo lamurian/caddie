@@ -31,10 +31,10 @@ func TestSlug(t *testing.T) {
 
 func TestLayout(t *testing.T) {
 	root := t.TempDir()
-	cfg := config.Config{Workspace: root, HandoffDir: "handoff", StateDir: ".caddie",
+	cfg := config.Config{Workspace: root, StateDir: ".caddie",
 		Preferences: "preferences.yml", Answers: "/abs/answers.yml"}
 	l := New(cfg)
-	if l.Handoff != filepath.Join(root, "handoff") || l.Answers != "/abs/answers.yml" {
+	if l.State != filepath.Join(root, ".caddie") || l.Answers != "/abs/answers.yml" {
 		t.Errorf("paths not resolved: %+v", l)
 	}
 	if n := len(l.Missing()); n != len(l.Required()) {

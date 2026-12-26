@@ -1,6 +1,6 @@
 # 0002. Sandboxed headless browser behind an egress allowlist
 
-- **Status:** Accepted
+- **Status:** Superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-10-28
 - **PRD refs:** §9, §10, D4, D5, D6, D7
 

@@ -12,6 +12,11 @@ testdata/
 ├── portals/      # portal configs (valid, invalid) and saved listings per organisation
 ├── sources/      # recorded board API responses (adzuna, remotive, …)
 ├── documents/    # fictional tailored resumes and cover letters to verify
+├── fit/          # requirement tables for `caddie fit`
+├── briefing/     # inputs of the golden briefing page
+├── paydata/      # Eurostat responses, invented Adzuna ones
+├── scales/       # invented pay documents and scale files
+├── harness/      # settings and records of the harness check's workspace
 └── golden/       # expected outputs: keyword reports, profile JSON, PDF text
 ```
 
@@ -20,6 +25,9 @@ Each directory has its own README: [config](config/README.md),
 [reviews](reviews/README.md), [portals](portals/README.md),
 [sources](sources/README.md), [documents](documents/README.md),
 [golden](golden/README.md).
+Also [fit](fit/README.md) and [briefing](briefing/README.md).
+Pay sources: [paydata](paydata/README.md), [scales](scales/README.md).
+Harness check: [harness](harness/README.md).
 
 ## Rules
 

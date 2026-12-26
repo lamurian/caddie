@@ -73,10 +73,38 @@ func TestPostingSavePortal(t *testing.T) {
 	}
 }
 
+// A closed posting is refused with its evidence unless --force; `posting
+// check` then re-reads it, and a network failure is exit 8.
+func TestPostingClosedAndCheck(t *testing.T) {
+	vars := newWorkspace(t, "")
+	u := "https://jobs.example.org/7"
+	page := fakeHTTP{u: "page-plain.html"}
+	// The fixture's closing date, 5 December 2026, is in the future.
+	r := runWith(t, vars, page, "posting", "save", u)
+	if r.code != exitOK || !strings.Contains(r.stdout, `"availability": "open"`) {
+		t.Fatalf("exit %d: %s%s", r.code, r.stdout, r.stderr)
+	}
+	slug := "research-scientist-at-cyberdyne"
+	r = runWith(t, vars, fakeHTTP{}, "posting", "check", slug)
+	if r.code != exitOK || !strings.Contains(r.stdout, `"availability_evidence": "HTTP 404`) ||
+		!strings.Contains(r.stdout, `"path": "postings/`+slug+`.md"`) {
+		t.Errorf("check: %+v", r)
+	}
+	for args, code := range map[string]int{"nope": exitNotFound, "../x": exitUsage} {
+		if r = runWith(t, vars, page, "posting", "check", args); r.code != code {
+			t.Errorf("check %s: %+v", args, r)
+		}
+	}
+}
+
+// A page that is gone is refused, with or without --force.
 func TestPostingSaveErrors(t *testing.T) {
 	vars := newWorkspace(t, "")
-	r := runCaddie(t, vars, "posting", "save", "https://example.org/gone")
-	if r.code != exitExternal || !strings.Contains(r.stderr, "HTTP 404") {
-		t.Errorf("404: %+v", r)
+	for _, args := range [][]string{{"https://example.org/gone"}, {"https://example.org/gone", "--force"}} {
+		r := runCaddie(t, vars, append([]string{"posting", "save"}, args...)...)
+		if r.code != exitRefused || !strings.Contains(r.stderr, "HTTP 404 from example.org/gone") ||
+			!strings.Contains(r.stderr, "--force cannot save") {
+			t.Errorf("404: %+v", r)
+		}
 	}
 }

@@ -38,32 +38,3 @@ func TestBoardsIgnoreBoilerplateDescriptions(t *testing.T) {
 		}
 	}
 }
-
-func board(id, company string) Job {
-	return Job{ID: id, URL: id, Source: Greenhouse, Title: "Analyst", Company: company}
-}
-
-// --limit is shared round-robin across boards and sources, so a long first
-// board cannot crowd out later ones; kept jobs stay in their order.
-func TestLimitIsSharedAcrossFeeds(t *testing.T) {
-	srcs := []Source{
-		stubSource{name: "a", jobs: []Job{{ID: "a:1", URL: "a1", Source: "a"}, {ID: "a:2", URL: "a2", Source: "a"}}},
-		stubSource{name: Greenhouse, jobs: []Job{board("g:1", "Hooli"), board("g:2", "Hooli"),
-			board("g:3", "Hooli"), board("g:4", "Vandelay")}},
-	}
-	cases := map[int][]string{
-		3: {"a:1", "g:1", "g:4"},
-		4: {"a:1", "a:2", "g:1", "g:4"},
-		5: {"a:1", "a:2", "g:1", "g:2", "g:4"},
-		0: {"a:1", "a:2", "g:1", "g:2", "g:3", "g:4"},
-	}
-	for n, want := range cases {
-		res, err := Search(context.Background(), srcs, nil, Filter{Limit: n})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := ids(res.Jobs); !reflect.DeepEqual(got, want) {
-			t.Errorf("limit %d: %v, want %v", n, got, want)
-		}
-	}
-}

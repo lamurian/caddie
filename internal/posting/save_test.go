@@ -27,8 +27,8 @@ const (
 	plainURL = "https://www.example.net/rs"
 )
 
-// fakeDoer serves recorded responses from testdata/sources/, or inline
-// HTML when the value starts with "<"; other URLs 404.
+// fakeDoer serves recorded responses from testdata/sources/, or the value
+// itself when it starts with "<" (HTML) or "%PDF"; other URLs 404.
 type fakeDoer map[string]string
 
 func (f fakeDoer) Do(req *http.Request) (*http.Response, error) {
@@ -36,7 +36,7 @@ func (f fakeDoer) Do(req *http.Request) (*http.Response, error) {
 	if !ok {
 		return &http.Response{StatusCode: http.StatusNotFound, Body: io.NopCloser(bytes.NewReader(nil))}, nil
 	}
-	if strings.HasPrefix(file, "<") {
+	if strings.HasPrefix(file, "<") || strings.HasPrefix(file, "%PDF") {
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(file))}, nil
 	}
 	data, err := os.ReadFile(filepath.Join("../../testdata/sources", file))
@@ -176,7 +176,7 @@ func TestSaveUsesRememberedJob(t *testing.T) {
 func TestSaveErrors(t *testing.T) {
 	o := newOptions(t, false)
 	o.Client = fakeDoer{"https://example.org/empty": "<html><body><p>Cookies?</p></body></html>"}
-	if _, err := Save(context.Background(), "https://example.org/gone", o); !errors.Is(err, source.ErrFetch) {
+	if _, err := Save(context.Background(), "https://example.org/gone", o); !errors.Is(err, ErrClosed) {
 		t.Errorf("404: got %v", err)
 	}
 	if _, err := Save(context.Background(), "https://example.org/empty", o); !errors.Is(err, ErrNoPosting) {

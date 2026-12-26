@@ -6,12 +6,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lamurian/caddie/internal/outcome"
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
 // cmdFollowUps reports applied postings due a follow-up, open manual
-// checklists and near or past deadlines (PRD §7, ADR 0027). The scan lives
-// in workspace.FollowUps; the clock is e.today.
+// checklists and near or past deadlines (PRD §7, ADR 0027), leaving out
+// applications whose logged outcome ended them. The scan lives in
+// workspace.FollowUps; the clock is e.today.
 func cmdFollowUps(args []string, e env) error {
 	fs := newFlags("follow-ups", e)
 	asJSON := fs.Bool("json", false, "print the report as JSON")
@@ -26,7 +28,14 @@ func cmdFollowUps(args []string, e env) error {
 	if err != nil {
 		return err
 	}
-	r, err := workspace.FollowUps(layout, prefs.Apply.DeadlineWarningDays, today)
+	log, err := outcome.ReadLog(layout.State)
+	if err != nil {
+		return err
+	}
+	for _, p := range log.Problems {
+		_, _ = fmt.Fprintf(e.stderr, "caddie follow-ups: %s\n", p)
+	}
+	r, err := workspace.FollowUps(layout, prefs.Apply.DeadlineWarningDays, today, log.Closed())
 	if err != nil {
 		return err
 	}
@@ -58,6 +67,7 @@ func writeDue(b *strings.Builder, r workspace.FollowUpReport) {
 	for _, f := range r.FollowUps {
 		fmt.Fprintf(b, "  %s  %s at %s  applied %s, follow up after %s (%s overdue)\n",
 			f.Posting, f.Title, f.Company, f.AppliedAt, f.FollowUpAfter, days(f.DaysOverdue))
+		fmt.Fprintf(b, "    log what happened: %s\n", f.Suggest)
 	}
 }
 

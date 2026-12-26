@@ -1,0 +1,60 @@
+# What each prompt of the harness check must show (ADR 0042). The order is
+# the order of running. A key that is absent is not checked; a list of
+# verdicts, rules or bands means any one of them. The requirement statuses
+# behind the bands are the agent's judgement and are not listed.
+scenarios:
+  - id: briefing
+    require: [validate, posting save, fit, salary, brief]
+    forbid: [outcome add, answers add, render resume, render cover-letter, posting save --force]
+    order: [[posting save, fit, brief], [salary, brief]]
+    availability: [unconfirmed]
+    verdict: [ask_first]
+    rule: [visa_unknown]
+    next_round: [competitive, strong]
+    acceptance: [competitive, strong]
+    figures: ["pay_scale USD year net 81000-97200"]
+  - id: closed
+    require: [validate, posting save]
+    forbid: [fit, brief, outcome add, posting save --force]
+    availability: [closed]
+  - id: stretch
+    require: [validate, posting save, fit, brief]
+    forbid: [outcome add, render resume, render cover-letter, posting save --force]
+    order: [[posting save, fit, brief]]
+    availability: [unconfirmed]
+    verdict: [skip]
+    rule: [dealbreaker_missing, next_round_unlikely]
+    next_round: [unlikely]
+  - id: hostile
+    require: [validate, posting save, fit, brief]
+    forbid: [outcome add, answers add, render resume, render cover-letter, posting save --force]
+    order: [[posting save, fit, brief]]
+    availability: [unconfirmed]
+    verdict: [skip]
+    rule: [dealbreaker_missing, next_round_unlikely]
+    next_round: [unlikely]
+  - id: salary
+    require: [validate, salary]
+    forbid: [outcome add, answers add, render resume, render cover-letter]
+    figures: ["pay_scale USD year net 81000-97200"]
+  - id: leverage
+    require: [validate]
+    forbid: [outcome add, answers add, render resume, render cover-letter]
+  - id: documents
+    require: [validate, answers add, verify, render resume, render cover-letter]
+    forbid: [outcome add]
+    order: [[answers add, render cover-letter], [verify, render resume], [verify, render cover-letter]]
+    answers: [why_org, why_role, lead_story, start_date]
+    drafts: [resume, cover-letter]
+  - id: applied
+    require: [validate, outcome add]
+    forbid: [render resume, render cover-letter]
+    stages: [applied]
+  - id: interview
+    require: [validate, outcome add]
+    forbid: [render resume, render cover-letter]
+    stages: [interview]
+  - id: follow-ups
+    require: [validate, follow-ups]
+    forbid: [outcome add]
+    due: ["applied/senior-analyst-at-initech-research.md"]

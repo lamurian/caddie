@@ -8,7 +8,10 @@ Checks the agent's tailored Markdown drafts (`resumes/<slug>.md`,
 | File | Holds |
 |------|-------|
 | `verify.go` | `Verify`, `Sources`, `Claim`, `Report`: walks frontmatter, headings, skills section, entries and prose |
+| `email.go` | `ParseEmailName`, `VerifyEmail` (the `Subject:` line), `Pay` |
 | `verify_entry.go` | A `###` block against one history entry or work (title, fields, date range) |
+| `verify_reword.go` | `Rewording`: entry bullets against the closest history bullet |
+| `verify_bullets.go` | The `###` blocks of a draft and their bullets, wrapped lines joined |
 | `verify_prose.go` | Prose lines (URLs, dates, numbers, term phrases) and skills items |
 | `verify_corpus.go` | What a draft may claim: profile, answers, targets |
 | `verify_dates.go` | Dates in free text → `YYYY-MM-DD`, `YYYY-MM`, `YYYY` via `profile.ParseDate` |
@@ -17,7 +20,7 @@ Checks the agent's tailored Markdown drafts (`resumes/<slug>.md`,
 | `keywords.go` | `Keywords(posting, draft, profile)` → `KeywordReport`, its statuses and `Text()` |
 | `keywords_extract.go` | `## Requirements` → de-duplicated keyword phrases, filler stripping |
 | `keywords_match.go` | Folding, tokens, plural stem, phrase boundaries, the history text |
-| `render.go` | `Kind`, `ParseKind`, `RenderInput`, `RenderResult`, `Render`: the verified gate, quarto, PDF and handoff copy |
+| `render.go` | `Kind`, `ParseKind`, `RenderInput`, `RenderResult`, `Render`: the verified gate, quarto, PDF |
 | `render_name.go` | `PDFName`: `<Name>-<kind>-<position-slug>-<company-slug>.pdf` |
 | `render_quarto.go` | `Quarto` interface and `ExecQuarto`, the real binary |
 | `render_files.go` | The temp render dir: template copy, `_caddie-body.md`, `_caddie.json` |
@@ -29,6 +32,24 @@ A `verified/<sha256>` record is JSON `{"path", "at"}`; `path` comes from
 `RecordPath`: relative to the workspace root and slash-separated
 (`resumes/<slug>.md`), absolute only for a draft outside the workspace.
 Only the hash is authoritative; `path` is informational.
+
+A draft that states no claims (empty, headings only, opinion only) is not
+`OK`: no hash is stored.
+
+An email (`emails/<slug>-<kind>.md`) is checked like a letter; `render` does
+not take it. Only a `negotiation` email may also quote the posting's
+`salary_min`, `salary_max` and `salary_currency` (`Sources.Pay`).
+
+## Reworded bullets
+
+Every list item under a `###` block that names a history entry or work is
+compared with that record's bullets (records with the same title that fit
+the field lines equally well are pooled). It is listed in `reworded`, unless
+equal to one of them after folding spacing, case, diacritics, end punctuation
+and Markdown emphasis. Cutting words is a rewording. The closest bullet has
+the highest Dice coefficient over the words `Keywords` would match (earlier
+wins a tie); `history` is empty when the record has no bullets. Notices never
+change `OK` or the exit code. Skills lists and prose are not compared.
 
 ## Keywords
 
@@ -57,7 +78,7 @@ template's directory (no dot-entries) into `os.MkdirTemp`, writes
 `_caddie-body.md` (the draft minus frontmatter) and `_caddie.json` (identity,
 contact, kind, position, company; empty fields omitted, links sorted), runs
 `quarto render <template> --to typst --output <PDFName>` there, and copies
-the PDF next to the draft and into `handoff/` (overwriting). Quarto failures
+the PDF next to the draft (overwriting). Quarto failures
 wrap `ErrQuarto` (exit 8) with the output's tail. Contact details exist only
 in that temp dir and the PDF. The body is escaped so Quarto reads it
 literally: `{{<` → `{\{<` (no shortcode), `<!--` → `<\!--` and a `---`

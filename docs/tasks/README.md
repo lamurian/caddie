@@ -2,7 +2,7 @@
 
 One file is one development phase. Phases are sequential: each builds on the
 previous one and ends in something demonstrable. They are derived from
-[PROPOSAL.md §15](../../PROPOSAL.md#15-milestones) (milestones M1–M5), with
+[PROPOSAL.md §15](../../PROPOSAL.md#15-milestones) (milestones M1–M10), with
 M2, M3 and M4 each split in two.
 
 | # | Phase | PRD milestone | Status |
@@ -15,9 +15,17 @@ M2, M3 and M4 each split in two.
 | 06 | [Browser sandbox](06-browser-sandbox.md) | M4 | Done |
 | 07 | [Apply and archive](07-apply-and-archive.md) | M4 | Done |
 | 08 | [Follow-through](08-follow-through.md) | M5 | Done |
+| 09 | [Navigator base](09-navigator-base.md) | M6 | Done |
+| 10 | [Intake](10-intake.md) | M7 | Done |
+| 11 | [Briefing](11-briefing.md) | M8 | Done |
+| 12 | [Documents and outcomes](12-documents-and-outcomes.md) | M9 | Done |
+| 13 | [Similar and consistency](13-similar-and-consistency.md) | M10 | Done |
 
 Status values: `Todo` → `In progress` → `Done`. Update them in this table and
 in the phase file.
+
+From phase 09 on, a phase is split into numbered tasks (9.1, 9.2…). Each is
+one atomic change with its own Definition of Done.
 
 ## Phase file format
 

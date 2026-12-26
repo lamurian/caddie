@@ -4,17 +4,20 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 
 	"github.com/lamurian/caddie/internal/setup"
 	"github.com/lamurian/caddie/internal/workspace"
 )
 
-const validateUsage = "want `validate`, `validate preferences` or `validate answers`"
+const validateUsage = "want `validate`, `validate about`, `validate preferences` or `validate answers`"
 
-// cmdValidate checks preferences.yml and answers.yml with the loaders every
+// cmdValidate checks history/about.md, preferences.yml and
+// answers.yml with the loaders every
 // command uses (schemas/ documents the same rules for editors). It prints
-// one ok/fail line per file; a missing file or bad preferences exits 3,
-// malformed answers exit 4.
+// one ok/fail line per file, then a note per removed preferences key (which
+// does not change the exit code); a missing file or bad preferences exits 3,
+// a malformed about.md or answers.yml exits 4.
 func cmdValidate(args []string, e env) error {
 	pos, err := parseArgs(newFlags("validate", e), args)
 	if err != nil {
@@ -27,7 +30,7 @@ func cmdValidate(args []string, e env) error {
 	if len(pos) == 1 {
 		which = pos[0]
 	}
-	if which != "" && which != setup.FilePreferences && which != setup.FileAnswers {
+	if known := []string{"", setup.FileAbout, setup.FilePreferences, setup.FileAnswers}; !slices.Contains(known, which) {
 		return usageErr("unknown file %q: %s", which, validateUsage)
 	}
 	_, layout, err := loadLayout(e)
@@ -39,7 +42,7 @@ func cmdValidate(args []string, e env) error {
 		if which != "" && which != c.name {
 			continue
 		}
-		errs = append(errs, report(e, c.name, c.path, c.check(c.path)))
+		errs = append(errs, validateFile(e, c))
 	}
 	return errors.Join(errs...)
 }
@@ -51,9 +54,22 @@ type fileCheck struct {
 
 func checks(l workspace.Layout) []fileCheck {
 	return []fileCheck{
+		{setup.FileAbout, filepath.Join(l.History(), "about.md"), setup.CheckAbout},
 		{setup.FilePreferences, l.Preferences, setup.CheckPreferences},
 		{setup.FileAnswers, l.Answers, setup.CheckAnswers},
 	}
+}
+
+// validateFile checks one file, reports it and, for preferences, notes the
+// keys that no longer do anything.
+func validateFile(e env, c fileCheck) error {
+	err := report(e, c.name, c.path, c.check(c.path))
+	if err == nil && c.name == setup.FilePreferences {
+		for _, note := range setup.Notices(c.path) {
+			_, _ = fmt.Fprintf(e.stdout, "note %s: %s\n", c.name, note)
+		}
+	}
+	return err
 }
 
 // report prints the ok or fail line for one file and passes err on.

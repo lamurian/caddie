@@ -4,21 +4,31 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/lamurian/caddie/internal/document"
 )
 
-const gateOn = "apply: {require_gate: true}\n"
+const minimalPrefs = "apply: {follow_up_days: 14}\n"
 
 // newWorkspace builds a complete workspace in a temp dir with the fixture
 // history, the given preferences and any history file overrides.
 func newWorkspace(t *testing.T, prefs string, history map[string]string) string {
 	t.Helper()
 	root := t.TempDir()
-	for _, d := range []string{"postings", "applied", "manual", "resumes", "cover-letters",
-		"reviews", "history", "handoff", ".caddie/trace"} {
+	for _, d := range []string{
+		"postings",
+		"applied",
+		"resumes",
+		"cover-letters",
+		"emails",
+		"reviews",
+		"findings",
+		"briefings",
+		"history",
+	} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -69,8 +79,7 @@ func options(root string, found bool, q *fakeQuarto) Options {
 			}
 			return "", errors.New("not found")
 		},
-		Quarto:  func(bin string) document.Quarto { q.bin = bin; return q },
-		Browser: healthyStack(),
+		Quarto: func(bin string) document.Quarto { q.bin = bin; return q },
 	}
 }
 
@@ -84,34 +93,37 @@ func status(r Report, name string) Check {
 }
 
 func TestHealthy(t *testing.T) {
-	r := run(newWorkspace(t, gateOn, nil), true)
+	r := run(newWorkspace(t, minimalPrefs, nil), true)
 	if !r.OK {
 		t.Fatalf("expected healthy: %+v", r.Checks)
 	}
-	for _, name := range []string{"config", "workspace", "preferences", "gate", "history", "quarto", "docker"} {
+	for _, name := range []string{"config", "workspace", "preferences", "history", "quarto", "pdftotext"} {
 		if c := status(r, name); c.Status != StatusOK {
 			t.Errorf("%s: %+v", name, c)
 		}
 	}
 }
 
+// A healthy workspace needs no tool: without Quarto (or Docker) doctor
+// only warns, and it runs none of the browser checks of v2 (ADR 0033).
 func TestMissingToolsAreWarnings(t *testing.T) {
-	r := run(newWorkspace(t, gateOn, nil), false)
-	if !r.OK || status(r, "quarto").Status != StatusWarn || status(r, "docker").Status != StatusWarn {
-		t.Errorf("missing tools must warn, not fail: %+v", r.Checks)
+	r := run(newWorkspace(t, minimalPrefs, nil), false)
+	if !r.OK || status(r, "quarto").Status != StatusWarn || status(r, "pdftotext").Status != StatusWarn {
+		t.Errorf("a missing quarto must warn, not fail: %+v", r.Checks)
 	}
-}
-
-func TestGateDisabledFails(t *testing.T) {
-	r := run(newWorkspace(t, "apply: {require_gate: false}\n", nil), true)
-	c := status(r, "gate")
-	if r.OK || c.Status != StatusFail || !strings.Contains(c.Message, "require_gate is false") {
-		t.Errorf("got %+v", c)
+	var names []string
+	for _, c := range r.Checks {
+		names = append(names, c.Name)
+	}
+	want := []string{"config", "workspace", "preferences", "answers", "history", "quarto", "pdftotext",
+		"pay_scales"}
+	if !slices.Equal(names, want) {
+		t.Errorf("checks %q, want %q", names, want)
 	}
 }
 
 func TestMalformedHistoryFails(t *testing.T) {
-	root := newWorkspace(t, gateOn, map[string]string{"employment.md": "## Employment\n\n### Analyst\nOrg\n"})
+	root := newWorkspace(t, minimalPrefs, map[string]string{"employment.md": "## Employment\n\n### Analyst\nOrg\n"})
 	c := status(run(root, true), "history")
 	if c.Status != StatusFail || !strings.Contains(c.Message, "employment.md:3:") {
 		t.Errorf("got %+v", c)
@@ -119,28 +131,25 @@ func TestMalformedHistoryFails(t *testing.T) {
 }
 
 func TestMissingDirsAndPreferences(t *testing.T) {
-	root := newWorkspace(t, gateOn, nil)
-	for _, p := range []string{"handoff", "preferences.yml"} {
+	root := newWorkspace(t, minimalPrefs, nil)
+	for _, p := range []string{"reviews", "preferences.yml"} {
 		if err := os.Remove(filepath.Join(root, p)); err != nil {
 			t.Fatal(err)
 		}
 	}
 	r := run(root, true)
-	if r.OK || !strings.Contains(status(r, "workspace").Message, "handoff") {
+	if r.OK || !strings.Contains(status(r, "workspace").Message, "reviews") {
 		t.Errorf("workspace: %+v", status(r, "workspace"))
 	}
 	if c := status(r, "preferences"); c.Status != StatusFail || !strings.Contains(c.Message, "preferences.example.yml") {
 		t.Errorf("preferences: %+v", c)
-	}
-	if status(r, "gate").Status != StatusFail {
-		t.Error("gate must fail when preferences do not load")
 	}
 }
 
 func TestBadConfigStops(t *testing.T) {
 	root := t.TempDir()
 	dotenv := filepath.Join(root, ".env")
-	if err := os.WriteFile(dotenv, []byte("CADDIE_BROWSER_MODE=remote\n"), 0o600); err != nil {
+	if err := os.WriteFile(dotenv, []byte("CADDIE_LOG_LEVEL=loud\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	r := Run(Options{DotEnv: dotenv, Lookup: func(string) (string, bool) { return "", false }})
@@ -149,8 +158,32 @@ func TestBadConfigStops(t *testing.T) {
 	}
 }
 
+// Doctor warns until a scale is downloaded, and never fails for it.
+func TestPayScalesCheck(t *testing.T) {
+	root := newWorkspace(t, minimalPrefs, nil)
+	for to, from := range map[string]string{"pay-scales": "../../pay-scales", ".caddie": ""} {
+		if from != "" {
+			if err := os.CopyFS(filepath.Join(root, to), os.DirFS(from)); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	r := run(root, true)
+	if c := status(r, "pay_scales"); !r.OK || c.Status != StatusWarn ||
+		!strings.Contains(c.Message, "caddie scales fetch") {
+		t.Errorf("nothing downloaded: %+v", c)
+	}
+	dir := filepath.Join(root, ".caddie", "pay-scales")
+	if err := os.CopyFS(dir, os.DirFS("../../testdata/scales/fetched")); err != nil {
+		t.Fatal(err)
+	}
+	if c := status(run(root, true), "pay_scales"); c.Status != StatusOK || !strings.Contains(c.Message, "4 of 4") {
+		t.Errorf("downloaded: %+v", c)
+	}
+}
+
 func TestAnswersCheck(t *testing.T) {
-	root := newWorkspace(t, gateOn, nil)
+	root := newWorkspace(t, minimalPrefs, nil)
 	if c := status(run(root, true), "answers"); c.Status != StatusWarn || !strings.Contains(c.Message, "caddie init") {
 		t.Errorf("missing answers.yml: %+v", c)
 	}

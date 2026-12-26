@@ -54,7 +54,8 @@ const fuWantJSON = `{
       "posting": "applied/due.md",
       "applied_at": "2026-10-07",
       "follow_up_after": "2026-10-21",
-      "days_overdue": 7
+      "days_overdue": 7,
+      "suggest": "caddie outcome add due <stage>"
     }
   ],
   "manual_steps": [
@@ -110,6 +111,7 @@ func TestFollowUpsText(t *testing.T) {
 	r := runCaddie(t, fuAll(t), "follow-ups")
 	want := `Follow-ups due (2026-10-28):
   applied/due.md  Analyst at Initech  applied 2026-10-07, follow up after 2026-10-21 (7 days overdue)
+    log what happened: caddie outcome add due <stage>
 Open manual checklists:
   manual/steps.md  Analyst at Initech  2 open (login wall)
     - [ ] Upload the resume

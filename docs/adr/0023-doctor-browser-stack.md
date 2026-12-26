@@ -1,6 +1,6 @@
 # 0023. Doctor checks the browser stack, and a stopped stack fails
 
-- **Status:** Accepted
+- **Status:** Superseded by [0033](0033-navigator-scope.md)
 - **Date:** 2026-11-03
 - **PRD refs:** §9, §10, §13, D4–D7
 

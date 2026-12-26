@@ -39,6 +39,18 @@ accepted ADR without superseding it.
 | [0030](0030-portal-offset-paging.md) | Portal offset paging: `{offset}` and `page_size` | §7, §11, D11 |
 | [0031](0031-portal-detail-slug.md) | Portal `detail_url`: optional trailing `{slug}` | §7, §11, D11 |
 | [0032](0032-setup-init-and-schemas.md) | First-run setup: `caddie init`, `validate`, JSON schemas | §12.5, §12.7, §13 |
+| [0033](0033-navigator-scope.md) | Caddie is a navigator, not a form-filler | §1–§9, D21, D22, D27, D28 |
+| [0034](0034-findings.md) | Employer facts live in `findings/`, apart from `reviews/` | §6.2, §12.9, D23 |
+| [0035](0035-fit-bands-and-outcomes.md) | Selection chances are bands; outcomes are logged | §6.2, §6.5, §12.10, D24, D26 |
+| [0036](0036-salary-sources.md) | Salary figures name their source, in a fixed order | §6.2, §12.11, D25 |
+| [0037](0037-similar-matching-and-scoring.md) | `similar`: what counts as similar, the score, the page limit | §6.6, §7, D27 |
+| [0038](0038-salary-lookup.md) | Which pay scale a posting gets, and where a scale applies | §7, §12.11, D25 |
+| [0039](0039-briefing-page.md) | The briefing page: slots, gates and staleness | §6.2, §7, D22 |
+| [0040](0040-posting-fields.md) | Fields a job page shows are read, never guessed | §6.1, §12.3 |
+| [0041](0041-status-and-outcomes.md) | Posting status: applied from any open state, outcomes logged | §6.5, §12.3 |
+| [0042](0042-duty-stations.md) | Placing a duty station, and saying when it is not placed | §12.11, D25 |
+| [0043](0043-pay-scales-not-tracked.md) | Pay figures are downloaded by the user, never tracked | §7, §12.11, D25 |
+| [0044](0044-ask-about-in-first-chat.md) | Ask who the user is in the first chat; store nothing in the repository | §12.2, §12.7, D16 |
 
 ## Writing a new ADR
 

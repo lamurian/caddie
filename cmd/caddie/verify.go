@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -17,12 +18,13 @@ import (
 // verifyOutput is what `caddie verify --json` prints. Hash is set only on
 // a pass; the arrays are never null.
 type verifyOutput struct {
-	Path        string           `json:"path"`
-	OK          bool             `json:"ok"`
-	Claims      int              `json:"claims"`
-	Untraceable []document.Claim `json:"untraceable"`
-	Hash        string           `json:"hash,omitempty"`
-	Notices     []string         `json:"notices"`
+	Path        string               `json:"path"`
+	OK          bool                 `json:"ok"`
+	Claims      int                  `json:"claims"`
+	Untraceable []document.Claim     `json:"untraceable"`
+	Reworded    []document.Rewording `json:"reworded"`
+	Hash        string               `json:"hash,omitempty"`
+	Notices     []string             `json:"notices"`
 }
 
 func cmdVerify(args []string, e env) error {
@@ -36,6 +38,10 @@ func cmdVerify(args []string, e env) error {
 		return usageErr("want `verify <doc.md>`")
 	}
 	path := filepath.Clean(pos[0])
+	d, err := parseDraft(path)
+	if err != nil {
+		return err
+	}
 	content, err := readDoc(path)
 	if err != nil {
 		return err
@@ -44,12 +50,13 @@ func cmdVerify(args []string, e env) error {
 	if err != nil {
 		return err
 	}
-	src, notices, err := verifySources(layout, draftSlug(path))
+	src, notices, err := verifySources(layout, d)
 	if err != nil {
 		return err
 	}
-	r := document.Verify(content, src)
-	out := verifyOutput{Path: path, OK: r.OK(), Claims: r.Claims, Untraceable: r.Untraceable, Notices: notices}
+	r := d.verify(content, src)
+	out := verifyOutput{Path: path, OK: r.OK(), Claims: r.Claims,
+		Untraceable: r.Untraceable, Reworded: r.Reworded, Notices: notices}
 	if out.OK {
 		if out.Hash, err = recordVerified(layout, path, content, e.today()); err != nil {
 			return err
@@ -58,10 +65,18 @@ func cmdVerify(args []string, e env) error {
 	if err := printVerify(e.stdout, out, *asJSON); err != nil {
 		return err
 	}
-	if !out.OK {
-		return fmt.Errorf("%w: %d untraceable claim(s) in %s", errCheckFailed, len(out.Untraceable), path)
+	return verifyFailure(out)
+}
+
+// verifyFailure is the error of a draft that did not pass, else nil.
+func verifyFailure(out verifyOutput) error {
+	switch {
+	case out.OK:
+		return nil
+	case out.Claims == 0:
+		return fmt.Errorf("%w: the draft states no claims: %s", errCheckFailed, out.Path)
 	}
-	return nil
+	return fmt.Errorf("%w: %d untraceable claim(s) in %s", errCheckFailed, len(out.Untraceable), out.Path)
 }
 
 // recordVerified records content as verified under the draft's path
@@ -84,16 +99,37 @@ func readDoc(path string) ([]byte, error) {
 	return data, err
 }
 
-// draftSlug is the posting slug a draft belongs to: its file name without
-// ".md" (resumes/<slug>.md, cover-letters/<slug>.md).
-func draftSlug(path string) string {
-	return strings.TrimSuffix(filepath.Base(path), ".md")
+// draft is what a draft's path says about it: the posting slug it belongs
+// to and, for an email, its kind.
+type draft struct{ slug, email string }
+
+// parseDraft reads resumes/<slug>.md, cover-letters/<slug>.md or, for any
+// file directly in an emails/ directory, emails/<slug>-<kind>.md.
+func parseDraft(path string) (draft, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return draft{}, err
+	}
+	if filepath.Base(filepath.Dir(abs)) != workspace.DirEmails {
+		return draft{slug: strings.TrimSuffix(filepath.Base(abs), ".md")}, nil
+	}
+	slug, kind, err := document.ParseEmailName(filepath.Base(abs))
+	return draft{slug: slug, email: kind}, err
+}
+
+func (d draft) verify(content []byte, src document.Sources) document.Report {
+	if d.email != "" {
+		return document.VerifyEmail(content, src)
+	}
+	return document.Verify(content, src)
 }
 
 // verifySources gathers what the draft may claim: the profile, and the
-// answers and targets of its posting. Without a posting only the global
-// answers count, and a notice says so.
-func verifySources(layout workspace.Layout, slug string) (document.Sources, []string, error) {
+// answers and targets of its posting, and for a negotiation email the
+// posting's salary fields. Without a posting only the global answers
+// count, and a notice says so.
+func verifySources(layout workspace.Layout, d draft) (document.Sources, []string, error) {
+	slug := d.slug
 	notices := []string{}
 	prof, err := profile.Load(layout.History())
 	if err != nil {
@@ -114,6 +150,9 @@ func verifySources(layout workspace.Layout, slug string) (document.Sources, []st
 	default:
 		src.Targets = []string{p.Company, p.Title}
 		src.Answers = answerValues(a.For(slug, workspace.Slug(p.Company)))
+		if d.email == document.EmailNegotiation {
+			src.Pay = document.Pay{Min: p.SalaryMin, Max: p.SalaryMax, Currency: p.SalaryCurrency}
+		}
 	}
 	return src, notices, nil
 }
@@ -135,7 +174,8 @@ func answerValues(list []memory.Answer) []string {
 }
 
 // printVerify prints the report: each untraceable claim as
-// "<path>:<line>: <kind>: <text>", then notes, then one summary line.
+// "<path>:<line>: <kind>: <text>", a three-line block per reworded bullet,
+// then notes, then one summary line.
 func printVerify(w io.Writer, out verifyOutput, asJSON bool) error {
 	if asJSON {
 		return writeJSON(w, out)
@@ -144,14 +184,25 @@ func printVerify(w io.Writer, out verifyOutput, asJSON bool) error {
 	for _, c := range out.Untraceable {
 		fmt.Fprintf(&b, "%s:%d: %s: %s\n", out.Path, c.Line, c.Kind, c.Text)
 	}
+	for _, r := range out.Reworded {
+		fmt.Fprintf(&b, "reworded (not a failure) %s:%d\n  draft:   %s\n  history: %s\n",
+			out.Path, r.Line, r.Text, cmp.Or(r.History, "(no bullet in this entry)"))
+	}
 	for _, n := range out.Notices {
 		fmt.Fprintf(&b, "note: %s\n", n)
 	}
-	if out.OK {
-		fmt.Fprintf(&b, "verified %s: %d claims traced, hash %s\n", out.Path, out.Claims, out.Hash)
-	} else {
-		fmt.Fprintf(&b, "%s: %d of %d claims untraceable\n", out.Path, len(out.Untraceable), out.Claims)
-	}
+	b.WriteString(verifySummary(out))
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+// verifySummary is the last line of the text report.
+func verifySummary(out verifyOutput) string {
+	switch {
+	case out.OK:
+		return fmt.Sprintf("verified %s: %d claims traced, hash %s\n", out.Path, out.Claims, out.Hash)
+	case out.Claims == 0:
+		return fmt.Sprintf("%s: not verified: the draft states no claims\n", out.Path)
+	}
+	return fmt.Sprintf("%s: %d of %d claims untraceable\n", out.Path, len(out.Untraceable), out.Claims)
 }

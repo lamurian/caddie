@@ -10,7 +10,17 @@ fields:
   location: td.views-field-field-location
   deadline: td.views-field-field-date-closing
 detail_url: https://www.adb.org/careers/{id}
+# Job pages say "Headquarters in Manila" and label the location "Asian
+# Development Bank Headquarters" (ADR 0040).
+headquarters: Manila, Philippines
 ats: bespoke
+pay_scales: [asian-development-bank, asian-development-bank-hq-local]
+# Official pages, loaded 2026-12-25 (ADR 0034): budget series, annual
+# report series, news.
+research:
+  - https://www.adb.org/documents/series/budget-asian-development-bank
+  - https://www.adb.org/documents/series/adb-annual-reports
+  - https://www.adb.org/news
 notes: >-
   VERIFIED live 2026-11-03 with caddie's own user agent: the careers page
   (work-with-us/careers) shows only the 5 latest vacancies and links "View
@@ -28,6 +38,6 @@ notes: >-
   Job pages link "Apply for this Vacancy" to aces.adb.org?job=<number>,
   the ADB Career and Employment System, which needs an account (login
   page seen; its underlying vendor is not identified, so ats is bespoke),
-  so applying ends in the manual checklist. robots.txt does not disallow
+  so the user applies there themselves. robots.txt does not disallow
   /work-with-us/careers or /careers/; the terms of use (www.adb.org/terms-use)
   allow personal, non-commercial use and say nothing on automated access.

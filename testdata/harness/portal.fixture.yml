@@ -1,0 +1,7 @@
+# A fictional employer that pays on the UN common system scale, so that the
+# check has a pay figure without the network.
+name: Globex Health Organization
+listing_url: https://careers.example.org/jobs
+ats: bespoke
+skip_reason: fictional employer of the harness check
+pay_scales: [un-common-system]

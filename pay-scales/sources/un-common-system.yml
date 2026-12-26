@@ -1,0 +1,126 @@
+# Recipe: what the UN common system salary scale is and where the official
+# documents are. No figures here: `caddie scales fetch un-common-system`
+# downloads them for personal use (ADR 0043). Single-rate USG/ASG levels and
+# the pay points beyond the last step are left out.
+name: UN common system, Professional and higher categories
+currency: USD
+period: year
+basis: net
+applies_to: [professional, director]
+excludes:
+  - consultancy
+  - individual-contractor
+  - internship
+  - volunteer
+  - general-service
+  - national-professional-officer
+  - local-staff
+entry_step:
+  step: 1
+  source: https://digitallibrary.un.org/nanna/record/4002120/files/ST_SGB_2023_1-EN.pdf
+  note: >-
+    UN Staff Rule 3.3(a) (ST/SGB/2023/1): on appointment staff are normally
+    placed at the first step unless the Secretary-General decides otherwise.
+    It binds the UN Secretariat; other organisations have their own rules.
+fetch:
+  format: icsc
+  index: https://icsc.un.org/Home/DataSalaryScales
+  grades: [P-1, P-2, P-3, P-4, P-5, D-1, D-2]
+  steps: {min: 10, max: 15}
+  post_adjustment:
+    index: https://icsc.un.org/Home/DataPostAdjustment
+    count: {min: 200, max: 300}
+  duty_stations:
+    url: https://icsc.un.org/Resources/HRPD/MobilityHardship/HARDSHIP_XML.xml
+    count: {min: 140, max: 220}
+post_adjustment:
+  note: >-
+    Take-home is net base x (1 + multiplier/100). Personal transitional
+    allowances are left out: staff joining after one starts do not get it.
+    Multipliers change monthly at some duty stations.
+  stations_file: un-post-adjustment.yml
+  # Which country each duty station is in, for a posting that names a city only.
+  duty_stations_file: un-duty-stations.yml
+  # Cities and spellings a posting may use. A city stands for its country only
+  # where the circular lists one entry for that country.
+  aliases:
+    Geneva: Switzerland
+    Bern: Switzerland
+    Vienna: Austria
+    Nairobi: Kenya
+    Bangkok: Thailand
+    Addis Ababa: Ethiopia
+    Santiago: Chile
+    Beirut: Lebanon
+    Amman: Jordan
+    Cairo: Egypt
+    Dakar: Senegal
+    Copenhagen: Denmark
+    The Hague: Netherlands
+    Brussels: Belgium
+    Manila: Philippines
+    New Delhi: India
+    Tbilisi: "Georgia, Republic of"
+    Paris: "France, Paris"
+    Lyon: "France, Lyon and Elsewhere"
+    Rome: "Italy, Rome"
+    Brindisi: "Italy, Brindisi"
+    Bonn: "Germany, Bonn"
+    Berlin: "Germany, Berlin"
+    Montreal: "Canada, Montreal"
+    New York: "USA, New York"
+    Beijing: "China, Beijing"
+    London: United Kingdom
+    Jerusalem: "Jerusalem, Jerusalem"
+    Democratic Republic of the Congo: "Congo, Dem. Rep."
+    Kinshasa: "Congo, Dem. Rep."
+    Republic of Korea: "Korea, Republic of"
+    Russia: Russian Federation
+    Tanzania: "Tanzania, United Rep. of"
+    Viet Nam: Vietnam
+    Washington D.C.: "USA, Washington D.C."
+    Washington DC: "USA, Washington D.C."
+    Miami: "USA, Miami"
+    San Francisco: "USA, San Francisco"
+    Seattle: "USA, Seattle"
+    San Diego: "USA, San Diego"
+    El Paso: "USA, El Paso"
+    Frankfurt: "Germany, Frankfurt"
+    Hamburg: "Germany, Hamburg"
+    Munich: "Germany, Munich"
+    Dresden: "Germany, Dresden"
+    Tokyo: "Japan, Tokyo"
+    Hiroshima: "Japan, Hiroshima"
+    Ottawa: "Canada, Ottawa"
+    Toronto: "Canada, Toronto"
+    Lisbon: "Portugal, Lisbon"
+    Guimaraes: "Portugal, Guimaraes"
+    Ankara: "Türkiye, Ankara"
+    Istanbul: "Türkiye, Istanbul"
+    Gebze: "Türkiye, Gebze"
+    Hong Kong: "China, Hong Kong (SAR)"
+    Macao: "China, Macao (SAR)"
+    Tel Aviv: "Israel, Tel Aviv"
+    # Other names of the circular's countries and areas: ISO short names, and
+    # those of the list of duty stations.
+    South Sudan: "South Sudan, Republic of"
+    Congo - Brazzaville: Congo
+    Central African Republic: Central African Rep.
+    Laos: Lao Peo. Dem. Rep.
+    Lao People's Democratic Republic: Lao Peo. Dem. Rep.
+    Myanmar (Burma): Myanmar
+    Syria: Syrian Arab Republic
+    Slovakia: Slovak Republic
+    St Helena: Saint Helena
+    St Vincent and Grenadines: St. Vincent and the Grenadines
+    St.Vincent-Grenadines: St. Vincent and the Grenadines
+    The Republic of North Macedonia: North Macedonia
+    Nauru: "Naoero, Republic of"
+    Republic of Naoero: "Naoero, Republic of"
+    China, Macau: "China, Macao (SAR)"
+    Macau SAR China: "China, Macao (SAR)"
+    Hong Kong SAR China: "China, Hong Kong (SAR)"
+    Palestinian Territories: "West Bank & the Gaza Strip,The"
+    occupied Palestinian territory: "West Bank & the Gaza Strip,The"
+    West Bank: "West Bank & the Gaza Strip,The"
+    Gaza: "West Bank & the Gaza Strip,The"

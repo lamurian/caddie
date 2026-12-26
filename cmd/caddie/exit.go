@@ -4,13 +4,20 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lamurian/caddie/internal/browse"
+	"github.com/lamurian/caddie/internal/briefing"
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/document"
+	"github.com/lamurian/caddie/internal/finding"
+	"github.com/lamurian/caddie/internal/fit"
 	"github.com/lamurian/caddie/internal/memory"
+	"github.com/lamurian/caddie/internal/outcome"
+	"github.com/lamurian/caddie/internal/paydata"
 	"github.com/lamurian/caddie/internal/posting"
 	"github.com/lamurian/caddie/internal/profile"
+	"github.com/lamurian/caddie/internal/salary"
+	"github.com/lamurian/caddie/internal/scales"
 	"github.com/lamurian/caddie/internal/setup"
+	"github.com/lamurian/caddie/internal/similar"
 	"github.com/lamurian/caddie/internal/source"
 	"github.com/lamurian/caddie/internal/workspace"
 )
@@ -48,27 +55,46 @@ var exitCodes = []struct {
 	{errCheckFailed, exitCheckFailed},
 	{errUsage, exitUsage},
 	{document.ErrKind, exitUsage},
+	{finding.ErrInput, exitUsage},
 	{setup.ErrAnswer, exitUsage},
 	{config.ErrConfig, exitConfig},
 	{profile.ErrMalformed, exitMalformed},
 	{workspace.ErrBadPosting, exitMalformed},
 	{workspace.ErrUnknownStatus, exitMalformed},
+	{finding.ErrMalformed, exitMalformed},
 	{memory.ErrMalformedAnswers, exitMalformed},
-	{workspace.ErrBadMove, exitUsage},
-	{posting.ErrNoSteps, exitUsage},
-	{posting.ErrEmptyStep, exitUsage},
+	{fit.ErrMalformed, exitMalformed},
+	{workspace.ErrBadArchive, exitUsage},
+	{outcome.ErrInvalid, exitUsage},
+	{posting.ErrInput, exitUsage},
 	{workspace.ErrIllegalTransition, exitIllegalState},
 	{workspace.ErrDestExists, exitIllegalState},
+	{outcome.ErrState, exitIllegalState},
 	{posting.ErrNoPosting, exitNotFound},
 	{errNotFound, exitNotFound},
+	{fit.ErrNotFound, exitNotFound},
+	{outcome.ErrNotFound, exitNotFound},
+	{similar.ErrNoSeed, exitNotFound},
 	{document.ErrNotVerified, exitRefused},
-	{browse.ErrInvalidSession, exitRefused},
-	{browse.ErrUploadOutsideHandoff, exitRefused},
-	{browse.ErrScreenshotOutsideTrace, exitRefused},
-	{browse.ErrBatchRefused, exitRefused},
-	{browse.ErrFlagRefused, exitRefused},
-	{browse.ErrExec, exitExternal},
+	{posting.ErrClosed, exitRefused},
+	{finding.ErrQuoteAbsent, exitRefused},
+	{finding.ErrRefused, exitRefused},
+	{finding.ErrNoFetch, exitRefused},
+	{briefing.ErrSlot, exitRefused},
 	{source.ErrFetch, exitExternal},
+	// `salary` reports most of these as gaps; the codes are for other callers.
+	{salary.ErrInput, exitUsage},
+	{paydata.ErrInput, exitUsage},
+	{salary.ErrBadScale, exitConfig},
+	{paydata.ErrNotConfigured, exitConfig},
+	{salary.ErrNoScale, exitNotFound},
+	{scales.ErrNoRecipe, exitNotFound},
+	{scales.ErrNoneFetched, exitExternal},
+	{salary.ErrUnknownGrade, exitNotFound},
+	{salary.ErrNotCovered, exitNotFound},
+	{salary.ErrNotFound, exitNotFound},
+	{paydata.ErrNoData, exitNotFound},
+	{salary.ErrExcluded, exitRefused},
 	{document.ErrQuarto, exitExternal},
 }
 

@@ -23,16 +23,15 @@ const renderUsage = "want `render resume|cover-letter <slug>`"
 // renderOutput is what `caddie render --json` prints; paths are relative
 // to the workspace root where possible.
 type renderOutput struct {
-	Kind    document.Kind    `json:"kind"`
-	Slug    string           `json:"slug"`
-	PDF     string           `json:"pdf"`
-	Handoff string           `json:"handoff"`
-	Status  workspace.Status `json:"status"`
+	Kind   document.Kind    `json:"kind"`
+	Slug   string           `json:"slug"`
+	PDF    string           `json:"pdf"`
+	Status workspace.Status `json:"status"`
 }
 
-// cmdRender renders a verified draft to PDF, copies it to handoff/ and
-// advances the posting to `rendered` (ADR 0022). The gate lives in
-// document.Render; this is wiring only.
+// cmdRender renders a verified draft to PDF and advances the posting to
+// `rendered` (ADR 0022). Without --json it prints the PDF path only. The
+// gate lives in document.Render; this is wiring only.
 func cmdRender(args []string, e env) error {
 	fs := newFlags("render", e)
 	asJSON := fs.Bool("json", false, "print the result as JSON")
@@ -71,14 +70,14 @@ func cmdRender(args []string, e env) error {
 		return err
 	}
 	out := renderOutput{Kind: kind, Slug: slug, Status: p.Status,
-		PDF: wsPath(layout, res.PDF), Handoff: wsPath(layout, res.Handoff)}
+		PDF: wsPath(layout, res.PDF)}
 	return printRender(e.stdout, out, *asJSON)
 }
 
 // renderInput checks everything that can fail before quarto runs: the
 // draft, the posting and its status, history/ and the template.
 func renderInput(cfg config.Config, layout workspace.Layout, kind document.Kind, slug string) (document.RenderInput, string, error) {
-	in := document.RenderInput{Kind: kind, StateDir: layout.State, HandoffDir: layout.Handoff}
+	in := document.RenderInput{Kind: kind, StateDir: layout.State}
 	in.Source = filepath.Join(layout.Dir(draftDir(kind)), slug+".md")
 	if err := needDraft(layout, in.Source); err != nil {
 		return in, "", err
@@ -167,6 +166,6 @@ func printRender(w io.Writer, out renderOutput, asJSON bool) error {
 	if asJSON {
 		return writeJSON(w, out)
 	}
-	_, err := fmt.Fprintf(w, "rendered %s\nhandoff %s\nstatus %s\n", out.PDF, out.Handoff, out.Status)
+	_, err := fmt.Fprintln(w, out.PDF)
 	return err
 }

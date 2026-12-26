@@ -20,23 +20,22 @@ const (
 )
 
 // Preferences renders preferences.yml from v. Keys no question covers
-// take the example file's values; apply.require_gate is always true. The
-// result is validated with the same loader every command uses.
+// take the example file's values. The result is validated with the same
+// loader every command uses.
 func Preferences(v Values) ([]byte, error) {
 	doc := map[string]any{
 		"sources": map[string]any{
 			"remotive":  map[string]any{"enabled": true},
 			"arbeitnow": map[string]any{"enabled": true},
 		},
-		"ranking": map[string]any{"weights": map[string]any{
-			"skills_match": 0.4, "salary_fit": 0.2, "work_mode_fit": 0.2, "location_fit": 0.2,
-		}},
-		"apply": map[string]any{"require_gate": true},
 	}
 	for _, q := range For(Questions(nil), FilePreferences) {
 		if val, ok := v[q.ID]; ok {
 			setPath(doc, q.ID, val)
 		}
+	}
+	if needs, ok := v["family.needs"].([]string); ok {
+		setPath(doc, "family.needs", requiredNeeds(needs))
 	}
 	countries, _ := v["sources.adzuna.countries"].([]string)
 	setPath(doc, "sources.adzuna.enabled", len(countries) > 0)
@@ -48,8 +47,17 @@ func Preferences(v Values) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	p.Apply.RequireGate = true
 	return encode(prefsHeader, p)
+}
+
+// requiredNeeds turns the answer to the family.needs question into needs
+// the user must have met; nice-to-haves are added by editing the file.
+func requiredNeeds(items []string) []config.Need {
+	needs := make([]config.Need, 0, len(items))
+	for _, it := range items {
+		needs = append(needs, config.Need{Need: it, Importance: config.ImportanceRequired})
+	}
+	return needs
 }
 
 // Answers renders answers.yml from the global answers in v; empty ones

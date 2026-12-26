@@ -18,6 +18,11 @@ fields:
   location: location
 detail_url: https://careers.bcg.com/global/en/job/{id}/{slug}
 ats: phenom
+# Official pages, loaded 2026-12-25 (ADR 0034): the firm and its newsroom
+# (revenue is announced there). BCG is private and publishes no budget.
+research:
+  - https://www.bcg.com/about/overview
+  - https://www.bcg.com/about/corporate-newsroom
 notes: >-
   careers.bcg.com is a Phenom People site. The search-results page embeds
   only its first 10 openings in a phApp.ddo script and fills the list with
@@ -42,7 +47,7 @@ notes: >-
   "City, State, Country" strings would join unreadably). Applying leaves
   careers.bcg.com for experiencedtalent.bcg.com or studenttalent.bcg.com
   (Eightfold career hubs) or platinion.avature.net, all needing an account,
-  so it ends in the manual checklist. robots.txt disallows apply, chatbot,
+  so the user applies there themselves. robots.txt disallows apply, chatbot,
   jobcart and tracking paths, not /widgets or /global/en/job/. The linked
   terms (www.bcg.com/about/terms-of-use) allow viewing for personal,
   noncommercial use and name no rule on automated access.

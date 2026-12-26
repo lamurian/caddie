@@ -40,9 +40,14 @@ type Portal struct {
 	DetailURL    string            `yaml:"detail_url"`  // job page pattern with {id}, optional trailing /{slug}
 	ATS          string            `yaml:"ats"`         // taleo, oracle, successfactors, workday, inspira, bespoke…
 	JSRendered   bool              `yaml:"js_rendered"` // listing needs JavaScript: skipped with a notice
-	SkipReason   string            `yaml:"skip_reason"` // any other reason search skips it: the notice says why
+	SkipReason   string            `yaml:"skip_reason"` // any other reason `similar` skips it: the notice says why
 	DeadlineTZ   string            `yaml:"deadline_tz"` // IANA zone for timestamp deadlines (ADR 0029)
 	Notes        string            `yaml:"notes"`
+	Research     []string          `yaml:"research"`     // official pages for `finding add` (ADR 0034)
+	NoFetch      bool              `yaml:"no_fetch"`     // terms forbid automated collection (ADR 0034)
+	PayScales    []string          `yaml:"pay_scales"`   // names in pay-scales/sources/
+	Headquarters string            `yaml:"headquarters"` // city a bare "Headquarters" location means (ADR 0040)
+	Job          *JobAPI           `yaml:"job"`          // one job from the employer's API (ADR 0040)
 }
 
 // PortalFields maps Job fields to selectors (HTML) or key paths (JSON).
@@ -102,10 +107,10 @@ func LoadPortals(dir string, orgs []string) ([]Portal, []string, error) {
 	return portals, notices, nil
 }
 
-// SourceName is the portal's Job.Source and --source value, "portal:<org>".
+// SourceName is the portal's Job.Source, "portal:<org>".
 func (p Portal) SourceName() string { return PortalFamily + ":" + p.Org }
 
-// Skip says why search skips the portal: skip_reason when set, else
+// Skip says why `similar` skips the portal: skip_reason when set, else
 // "listing needs JavaScript" for a js_rendered config.
 func (p Portal) Skip() (string, bool) {
 	if r := strings.TrimSpace(p.SkipReason); r != "" {
@@ -121,7 +126,8 @@ type problem struct{ field, msg string }
 // "<file>: <field>: <problem>". A skipped config (js_rendered or
 // skip_reason) is never fetched, so it needs only name, listing_url and ats.
 func (p Portal) Validate() error {
-	checks := []func() *problem{p.checkBasics, p.checkRequest, p.checkPages, p.checkHeaders, p.checkDeadlineTZ}
+	checks := []func() *problem{p.checkBasics, p.checkRequest, p.checkPages, p.checkHeaders, p.checkDeadlineTZ,
+		p.checkResearch, p.checkNoFetch, p.checkPayScales, p.checkJob}
 	if _, skipped := p.Skip(); !skipped {
 		checks = append(checks, p.checkExtraction, p.checkJSONPaths, p.checkLinks, p.checkSelectors)
 	}
@@ -153,6 +159,15 @@ func (p Portal) checkRequest() *problem {
 		return &problem{"method", fmt.Sprintf("%q is not one of GET|POST", p.Method)}
 	case p.Body != "" && p.Method != "POST":
 		return &problem{"body", "only allowed with method: POST"}
+	}
+	return nil
+}
+
+func (p Portal) checkResearch() *problem {
+	for _, raw := range p.Research {
+		if !absoluteHTTP(raw) {
+			return &problem{"research", fmt.Sprintf("%q is not an absolute http(s) URL", raw)}
+		}
 	}
 	return nil
 }
@@ -193,7 +208,7 @@ func absoluteHTTP(raw string) bool {
 }
 
 // Hosts lists the sorted, unique hostnames of listing_url and detail_url,
-// which seed the browser's egress allowlist (phase 06).
+// the hosts the config contacts or recognises.
 func (p Portal) Hosts() []string {
 	var hosts []string
 	for _, raw := range []string{p.ListingURL, p.DetailURL} {

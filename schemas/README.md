@@ -5,7 +5,7 @@ JSON Schemas (draft 2020-12) for the two private config files
 
 | File | Describes |
 |------|-----------|
-| [`preferences.schema.json`](preferences.schema.json) | `preferences.yml`: search, ranking and `apply` rules (PRD §12.7) |
+| [`preferences.schema.json`](preferences.schema.json) | `preferences.yml`: search, visa, family, career and follow-up settings (PRD §12.7) |
 | [`answers.schema.json`](answers.schema.json) | `answers.yml`: `global`, `company`, `posting` answers ([ADR 0007](../docs/adr/0007-plain-file-memory.md)) |
 
 Editors with the YAML language server pick them up from the
@@ -21,4 +21,5 @@ needed at runtime.
   fail when keys or enums drift apart.
 - Keep `additionalProperties: false` on every preferences object: unknown
   keys are errors in the loader too.
-- `apply.require_gate` stays `const: true` ([ADR 0003](../docs/adr/0003-human-submit-gate.md)).
+- Removed keys (`ranking`, `roles.include`, `apply.require_gate`) are not in the schema;
+  the loader still accepts and ignores them.

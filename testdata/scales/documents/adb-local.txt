@@ -1,0 +1,13 @@
+                  ADB Local Staff at Headquarters
+                        Effective 1 January 2026
+                               (₱ per year)
+  ADB Grade           Minimum             Midpoint   Maximum
+      TL1             1,000,000         1,200,000    1,400,000
+      TL2             1,100,000         1,300,000    1,500,000
+      TL3             1,200,000         1,400,000    1,600,000
+      TL4             1,300,000         1,500,000    1,700,000
+      TL5             1,400,000         1,600,000    1,800,000
+      TL6             1,500,000         1,700,000    1,900,000
+      TL7             1,600,000         1,800,000    2,000,000
+      TL8             1,700,000         1,900,000    2,100,000
+Salary structure reflects gross salaries.

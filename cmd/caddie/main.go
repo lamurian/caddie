@@ -7,12 +7,10 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"time"
 
-	"github.com/lamurian/caddie/internal/browse"
 	"github.com/lamurian/caddie/internal/config"
 	"github.com/lamurian/caddie/internal/document"
 	"github.com/lamurian/caddie/internal/source"
@@ -25,25 +23,28 @@ type env struct {
 	lookup         config.LookupFunc
 	dotenv         string
 	lookPath       func(string) (string, error)
-	client         source.Doer   // HTTP for search and posting save
+	client         source.Doer   // HTTP for similar and posting
 	today          func() string // the date as YYYY-MM-DD
 	quarto         func(bin string) document.Quarto
-	browser        browse.Exec // runs agent-browser for `caddie browse`
 }
 
 type command func(args []string, e env) error
 
 var commands = map[string]command{
 	"profile":    cmdProfile,
-	"search":     cmdSearch,
+	"similar":    cmdSimilar,
 	"seen":       cmdSeen,
 	"posting":    cmdPosting,
+	"finding":    cmdFinding,
 	"answers":    cmdAnswers,
 	"verify":     cmdVerify,
 	"keywords":   cmdKeywords,
+	"fit":        cmdFit,
+	"salary":     cmdSalary,
+	"scales":     cmdScales,
+	"brief":      cmdBrief,
 	"render":     cmdRender,
-	"browse":     cmdBrowse,
-	"move":       cmdMove,
+	"outcome":    cmdOutcome,
 	"follow-ups": cmdFollowUps,
 	"doctor":     cmdDoctor,
 	"init":       cmdInit,
@@ -57,13 +58,22 @@ Commands:
                                       first run: ask the setup questions, write
                                       .env, preferences.yml and answers.yml if missing
   validate [preferences|answers]      check both files against their schema
-  profile [--json] [--with-contact]   JSON summary of history/ + preferences.yml
-  search [--source s] [--limit n] [--include-seen]
-                                      JSON jobs from enabled boards and portals
+  profile [--json] [--with-contact] [--with-family]
+                                      JSON summary of history/ + preferences.yml
+  similar <slug> [--limit n] [--include-seen]
+                                      JSON openings like a saved posting, and whether open
   seen add <id…> --shown|--rejected   record jobs shown to or rejected by the user
   seen list [--rejected]              JSON of seen.jsonl, one entry per job
-  posting save <url>                  fetch a posting into postings/<slug>.md
-  posting steps <slug> "<step>"…      add steps to a posting's manual checklist
+  posting save <url> [--force]        fetch a posting and the pages it links to
+                                      into postings/<slug>.md
+  posting save --text <file|-> [--url u] [--title t] [--company c]
+                                      save a posting from pasted text
+  posting add-page <slug> <url>       add one page to a saved posting
+                                      (or --text <file|-> [--url u])
+  posting check <slug>                re-check whether a saved posting is open
+  finding add <company> --kind k --source <url> --date d --quote "…" "<fact>"
+                                      store an employer fact if its quote is on the page
+  finding show <company>              JSON findings, missing kinds, research pages
   answers add --key k --scope global|company:<x>|posting:<slug> "<text>"
                                       store an answer in answers.yml
   answers show [--for <slug>] [--form]
@@ -72,13 +82,18 @@ Commands:
   verify <doc.md> [--json]            trace every claim of a draft to history/ and answers
   keywords <posting.md> <doc.md> [--json]
                                       keyword coverage of a draft against a posting
+  fit <slug> --table <file|->         check evidence in history/, compute the bands
+  salary <slug> [--country cc] [--isco code]
+                                      pay from the posting, scales, adverts and survey
+  scales fetch [<scale>…] | list      download the official pay scales for your own
+                                      use, or say which are downloaded
+  brief <slug>                        write the one-page briefing, ending in a verdict
   render resume|cover-letter <slug> [--json]
-                                      verified draft to PDF, copied to handoff/
-  browse <session> <agent-browser args…>
-                                      run agent-browser in the sandbox; session =
-                                      portal hostname, uploads only from /handoff
-  move <slug> applied|manual [--reason "<one line>"]
-                                      archive a posting and its documents (JSON)
+                                      verified draft to PDF
+  outcome add <slug> <stage> [--on <date>] [--note "…"]
+                                      log applied|test|interview|offer|accepted|
+                                      rejected|withdrawn|no_reply; applied archives
+  outcome list [<slug>] | stats       JSON of the logged outcomes, or their counts
   follow-ups [--json]                 follow-ups due, open manual steps, deadlines
   doctor [--json]                     check configuration, workspace and history
   help                                show this help
@@ -90,10 +105,9 @@ func main() {
 	os.Exit(run(os.Args[1:], env{
 		stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr, lookup: os.LookupEnv,
 		dotenv: ".env", lookPath: exec.LookPath,
-		client:  &http.Client{Timeout: 30 * time.Second},
-		today:   func() string { return time.Now().Format("2006-01-02") },
-		quarto:  func(bin string) document.Quarto { return document.ExecQuarto{Bin: bin} },
-		browser: browse.OSExec{},
+		client: source.NewClient(30 * time.Second),
+		today:  func() string { return time.Now().Format("2006-01-02") },
+		quarto: func(bin string) document.Quarto { return document.ExecQuarto{Bin: bin} },
 	}))
 }
 

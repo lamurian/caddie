@@ -34,7 +34,7 @@ echo "caddie installed at $bin/caddie"
 """
 
 [tasks.init]
-description = "Initialise the repo: compile, then Q&A for preferences.yml and answers.yml (ADR 0032)"
+description = "Initialise the repo: compile, then Q&A for about.md, preferences.yml and answers.yml (ADR 0032, 0044)"
 depends = ["compile"]
 raw = true # the Q&A reads the terminal
 run = """
@@ -74,22 +74,6 @@ run = "actionlint"
 [tasks.secrets]
 description = "Scan committed history for secrets (staged files: pre-commit)"
 run = "gitleaks git --redact --no-banner"
-
-[tasks."stack:up"]
-description = "Start the sandboxed browser stack (prepares .caddie/trace)"
-run = "scripts/stack.sh up"
-
-[tasks."stack:down"]
-description = "Stop the browser stack; the browser-state volume is kept"
-run = "scripts/stack.sh down"
-
-[tasks."stack:status"]
-description = "Show the browser stack's containers"
-run = "scripts/stack.sh status"
-
-[tasks."stack:logs"]
-description = "Show the last 100 log lines of the browser stack"
-run = "scripts/stack.sh logs"
 
 [tasks.lint]
 description = "Run every linter"

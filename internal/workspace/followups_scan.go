@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -15,6 +16,9 @@ type postingFile struct {
 	posting Posting
 	body    []byte
 }
+
+// slug is the file name without .md: what `caddie outcome add` takes.
+func (f postingFile) slug() string { return strings.TrimSuffix(path.Base(f.rel), ".md") }
 
 // readPostings parses every <dir>/*.md posting, in name order. README.md,
 // dot files and subdirectories (the <slug>/ artefact directories) are
@@ -50,8 +54,8 @@ func readPostings(l Layout, dir string) ([]postingFile, error) {
 	return out, nil
 }
 
-// manualHeading opens the checklist that `caddie posting steps` writes
-// (ADR 0026); stepRe matches one of its items.
+// manualHeading opens the checklist of a v2 manual/ posting (ADR 0026);
+// stepRe matches one of its items.
 const manualHeading = "## Manual steps"
 
 var stepRe = regexp.MustCompile(`^\s*[-*] \[([ xX])\] (.*)$`)
