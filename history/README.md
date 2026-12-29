@@ -7,7 +7,7 @@ claim that cannot be traced to these files or to a stored answer.
 
 ## Files
 
-`about.md` (identity + narrative), `employment.md`, `consultancies.md`,
+`about.md` (identity + narrative), `employment.md`, `ventures.md`, `consultancies.md`,
 `education.md`, `research.md`, `teaching.md`, `publication.md`,
 `presentation.md`.
 
